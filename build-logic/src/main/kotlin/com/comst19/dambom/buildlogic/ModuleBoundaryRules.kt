@@ -94,6 +94,9 @@ private fun violationReason(edge: ModuleDependencyEdge): String? {
                 target in DATA_LAYER_MODULES ->
                     "Feature impl modules cannot depend on data layer modules"
 
+                target == ":core:network" ->
+                    "Feature impl modules cannot depend on :core:network"
+
                 FEATURE_IMPL_REGEX.matches(target) && target != source ->
                     "Feature impl modules cannot depend on another feature impl module; depend on its :api module"
 

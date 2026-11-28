@@ -136,5 +136,51 @@ class ModuleBoundaryRulesTest {
     fun `edge encoding round-trips cleanly`() {
         val edge = ModuleDependencyEdge(":feature:library:impl", "debugImplementation", ":core:data")
         assertEquals(edge, ModuleDependencyEdge.decode(edge.encode()))
+        val externalEdge =
+            ExternalDependencyEdge(":feature:detection:impl", "implementation", "com.squareup.okhttp3", "okhttp")
+        assertEquals(externalEdge, ExternalDependencyEdge.decode(externalEdge.encode()))
+    }
+
+    @Test
+    fun `allowed external dependencies produce no violations`() {
+        val edges =
+            listOf(
+                ExternalDependencyEdge(":core:network", "implementation", "com.squareup.okhttp3", "okhttp"),
+                ExternalDependencyEdge(":core:network", "implementation", "com.squareup.okhttp3", "logging-interceptor"),
+                ExternalDependencyEdge(":core:data", "implementation", "com.squareup.okhttp3", "okhttp"),
+                ExternalDependencyEdge(":core:data", "implementation", "androidx.media3", "media3-datasource-okhttp"),
+                ExternalDependencyEdge(":core:common-ui", "implementation", "io.coil-kt.coil3", "coil-network-okhttp"),
+                ExternalDependencyEdge(":core:domain", "implementation", "javax.inject", "javax.inject"),
+                ExternalDependencyEdge(":feature:detection:impl", "implementation", "androidx.media3", "media3-datasource"),
+                ExternalDependencyEdge(":feature:library:impl", "testImplementation", "com.squareup.okhttp3", "mockwebserver"),
+                ExternalDependencyEdge(
+                    ":feature:detection:impl",
+                    "androidTestImplementation",
+                    "androidx.media3",
+                    "media3-datasource-okhttp",
+                ),
+            )
+        assertTrue(findExternalDependencyBoundaryViolations(edges).isEmpty())
+    }
+
+    @Test
+    fun `restricted modules cannot directly declare okhttp or media3 okhttp datasource in production`() {
+        val edges =
+            listOf(
+                ExternalDependencyEdge(":core:domain", "implementation", "com.squareup.okhttp3", "okhttp"),
+                ExternalDependencyEdge(":feature:library:api", "api", "com.squareup.okhttp3", "okhttp-bom"),
+                ExternalDependencyEdge(":feature:library:impl", "implementation", "com.squareup.okhttp3", "okhttp"),
+                ExternalDependencyEdge(
+                    ":feature:detection:impl",
+                    "googlePlayDebugImplementation",
+                    "androidx.media3",
+                    "media3-datasource-okhttp",
+                ),
+                ExternalDependencyEdge(":presentation", "releaseRuntimeOnly", "com.squareup.okhttp3", "logging-interceptor"),
+                ExternalDependencyEdge(":presentation", "implementation", "androidx.media3", "media3-datasource-okhttp"),
+            )
+        val violations = findExternalDependencyBoundaryViolations(edges)
+        assertEquals(edges.size, violations.size)
+        assertEquals(edges.map { it.source to it.coordinate }.toSet(), violations.map { it.edge.source to it.edge.coordinate }.toSet())
     }
 }

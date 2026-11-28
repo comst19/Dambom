@@ -16,11 +16,38 @@ data class ModuleDependencyEdge(
     }
 }
 
+data class ExternalDependencyEdge(
+    val source: String,
+    val configuration: String,
+    val group: String,
+    val name: String,
+) {
+    val coordinate: String
+        get() = "$group:$name"
+
+    fun encode(): String = "$source|$configuration|$group|$name"
+
+    companion object {
+        fun decode(encoded: String): ExternalDependencyEdge {
+            val parts = encoded.split('|')
+            require(parts.size == 4) { "Invalid external dependency entry: $encoded" }
+            return ExternalDependencyEdge(parts[0], parts[1], parts[2], parts[3])
+        }
+    }
+}
+
 data class ModuleBoundaryViolation(
     val edge: ModuleDependencyEdge,
     val reason: String,
 ) {
     fun format(): String = "${edge.source} (${edge.configuration}) -> ${edge.target}: $reason"
+}
+
+data class ExternalDependencyBoundaryViolation(
+    val edge: ExternalDependencyEdge,
+    val reason: String,
+) {
+    fun format(): String = "${edge.source} (${edge.configuration}) -> ${edge.coordinate}: $reason"
 }
 
 private val PRODUCTION_SUFFIXES =
@@ -38,6 +65,9 @@ private val FEATURE_IMPL_REGEX = Regex("^:feature:[^:]+:impl$")
 private val FEATURE_API_REGEX = Regex("^:feature:[^:]+:api$")
 private val DATA_LAYER_MODULES = setOf(":core:data", ":core:database", ":core:datastore")
 private val UPPER_LAYER_MODULES = setOf(":presentation", ":app")
+private const val OKHTTP_GROUP = "com.squareup.okhttp3"
+private const val MEDIA3_OKHTTP_GROUP = "androidx.media3"
+private const val MEDIA3_OKHTTP_NAME = "media3-datasource-okhttp"
 
 fun isProductionDependencyConfiguration(name: String): Boolean {
     if (name.isEmpty()) return false
@@ -63,6 +93,17 @@ fun findModuleBoundaryViolations(edges: Iterable<ModuleDependencyEdge>): List<Mo
         .filter { isProductionDependencyConfiguration(it.configuration) }
         .mapNotNull { edge -> violationReason(edge)?.let { reason -> ModuleBoundaryViolation(edge, reason) } }
         .sortedWith(compareBy({ it.edge.source }, { it.edge.configuration }, { it.edge.target }))
+        .toList()
+
+fun findExternalDependencyBoundaryViolations(
+    edges: Iterable<ExternalDependencyEdge>,
+): List<ExternalDependencyBoundaryViolation> =
+    edges
+        .asSequence()
+        .filter { isProductionDependencyConfiguration(it.configuration) }
+        .mapNotNull { edge ->
+            externalViolationReason(edge)?.let { reason -> ExternalDependencyBoundaryViolation(edge, reason) }
+        }.sortedWith(compareBy({ it.edge.source }, { it.edge.configuration }, { it.edge.coordinate }))
         .toList()
 
 private fun violationReason(edge: ModuleDependencyEdge): String? {
@@ -123,3 +164,23 @@ private fun violationReason(edge: ModuleDependencyEdge): String? {
         else -> null
     }
 }
+
+private fun externalViolationReason(edge: ExternalDependencyEdge): String? {
+    if (!isRestrictedExternalHttpModule(edge.source)) return null
+    return if (isForbiddenExternalHttpDependency(edge.group, edge.name)) {
+        "${edge.source} cannot directly declare external HTTP client dependency ${edge.coordinate}"
+    } else {
+        null
+    }
+}
+
+private fun isRestrictedExternalHttpModule(source: String): Boolean =
+    source == ":core:domain" ||
+        FEATURE_API_REGEX.matches(source) ||
+        FEATURE_IMPL_REGEX.matches(source) ||
+        source == ":presentation"
+
+private fun isForbiddenExternalHttpDependency(
+    group: String,
+    name: String,
+): Boolean = group == OKHTTP_GROUP || (group == MEDIA3_OKHTTP_GROUP && name == MEDIA3_OKHTTP_NAME)

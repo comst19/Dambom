@@ -11,6 +11,7 @@ dependencies {
     implementation(libs.compose.gradle.plugin)
     implementation(libs.ksp.gradle.plugin)
     implementation(libs.hilt.gradle.plugin)
+    testImplementation(gradleTestKit())
     testImplementation(libs.junit)
 }
 

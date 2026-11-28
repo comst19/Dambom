@@ -25,14 +25,17 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,6 +109,74 @@ class DownloadQueueWorkerTest {
 
             assertEquals("UNSUPPORTED_FORMAT", database.downloadTaskDao().getById(task.id)?.failureReason)
             assertNull(database.downloadTaskDao().getById(task.id)?.localFileName)
+        }
+
+    @Test
+    fun `resumed extensionless 206 validates mp4 signature from partial file and completes`() =
+        runTest {
+            val header = byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray()
+            val tail = "0123456789ab".toByteArray()
+            val totalSize = header.size + tail.size
+            successfulServer.enqueue(
+                MockResponse()
+                    .setResponseCode(206)
+                    .setHeader("Content-Type", "application/octet-stream")
+                    .setHeader("Content-Range", "bytes ${header.size}-${totalSize - 1}/$totalSize")
+                    .setHeader("ETag", "\"v1\"")
+                    .setBody(okio.Buffer().write(tail)),
+            )
+            val task = entity("resumed-mp4", successfulServer.url("/signed?token=resume").toString())
+            database.downloadTaskDao().insert(task)
+            fileStore.partialFile(task.id).writeBytes(header)
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            val saved = database.downloadTaskDao().getById(task.id)
+            assertEquals(DownloadStatus.COMPLETED.name, saved?.status)
+            assertEquals(
+                (header + tail).toList(),
+                fileStore.completedFile(task.id, task.url, task.mimeType).readBytes().toList(),
+            )
+        }
+
+    @Test
+    fun `partial mp4 signature read failure is classified as storage failure without network retry`() =
+        runTest {
+            val header = byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray()
+            val tail = "tail".toByteArray()
+            val totalSize = header.size + tail.size
+            val task = entity("unreadable-partial-mp4", successfulServer.url("/signed?token=broken").toString())
+            database.downloadTaskDao().insert(task)
+            val partialFile = fileStore.partialFile(task.id)
+            partialFile.writeBytes(header)
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+            var observedRange: String? = null
+            var deletedBeforeResponse = false
+            successfulServer.dispatcher =
+                object : Dispatcher() {
+                    override fun dispatch(request: RecordedRequest): MockResponse {
+                        observedRange = request.getHeader("Range")
+                        deletedBeforeResponse = partialFile.delete()
+                        return MockResponse()
+                            .setResponseCode(206)
+                            .setHeader("Content-Type", "application/octet-stream")
+                            .setHeader("Content-Range", "bytes ${header.size}-${totalSize - 1}/$totalSize")
+                            .setHeader("ETag", "\"v1\"")
+                            .setBody(okio.Buffer().write(tail))
+                    }
+                }
+
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            assertEquals("bytes=${header.size}-", observedRange)
+            assertTrue(deletedBeforeResponse)
+            val saved = database.downloadTaskDao().getById(task.id)
+            assertEquals(DownloadStatus.FAILED.name, saved?.status)
+            assertEquals("STORAGE", saved?.failureReason)
+            assertEquals(0, saved?.retryCount)
+            assertEquals(1, successfulServer.requestCount)
+            assertFalse(partialFile.exists())
         }
 
     @Test

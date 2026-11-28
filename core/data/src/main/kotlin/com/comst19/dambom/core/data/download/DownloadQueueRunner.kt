@@ -2,10 +2,8 @@ package com.comst19.dambom.core.data.download
 
 import android.content.Context
 import android.os.SystemClock
-import com.comst19.dambom.core.common.net.hasVideoFileExtension
 import com.comst19.dambom.core.coroutine.IoDispatcher
 import com.comst19.dambom.core.data.media.MP4_SIGNATURE_BYTES
-import com.comst19.dambom.core.data.media.hasMp4FileTypeBox
 import com.comst19.dambom.core.database.download.DownloadTaskDao
 import com.comst19.dambom.core.database.download.DownloadTaskEntity
 import com.comst19.dambom.core.domain.model.DownloadFailureReason
@@ -332,7 +330,9 @@ internal class DownloadQueueRunner
                             }
 
                             is DownloadResponseDisposition.Write -> {
-                                validateResponse(task, response)
+                                validateDownloadResponse(task.url, response) {
+                                    readPartialMp4Prefix(task.id)
+                                }?.let { reason -> throw DownloadFailureException(reason) }
                                 saveResponse(task, response, disposition, progressReporter)
                             }
                         }
@@ -445,58 +445,13 @@ internal class DownloadQueueRunner
             }
         }
 
-        @Suppress("ThrowsCount")
-        private fun validateResponse(
-            task: DownloadTaskEntity,
-            response: Response,
-        ) {
-            when (response.code) {
-                HTTP_UNAUTHORIZED, HTTP_FORBIDDEN -> {
-                    throw DownloadFailureException(DownloadFailureReason.ACCESS_RESTRICTED)
+        private fun readPartialMp4Prefix(id: String): ByteArray =
+            storageOperation {
+                fileStore.partialFile(id).inputStream().use { input ->
+                    val prefix = ByteArray(MP4_SIGNATURE_BYTES.toInt())
+                    input.read(prefix)
+                    prefix
                 }
-
-                HTTP_RANGE_NOT_SATISFIABLE -> {
-                    throw DownloadFailureException(DownloadFailureReason.SERVER)
-                }
-            }
-            if (!response.isSuccessful) throw DownloadFailureException(DownloadFailureReason.SERVER)
-            val contentType = response.body.contentType()?.toString()
-            if (contentType?.startsWith("text/") == true || contentType?.contains("json") == true) {
-                throw DownloadFailureException(DownloadFailureReason.UNSUPPORTED_FORMAT)
-            }
-            val hasVideoType = contentType?.startsWith("video/") == true || task.url.hasVideoFileExtension()
-            val hasMp4Signature = !hasVideoType && hasMp4Signature(task.id, response)
-            if (!hasVideoType && !hasMp4Signature) {
-                throw DownloadFailureException(DownloadFailureReason.UNSUPPORTED_FORMAT)
-            }
-            if (response.code != HTTP_PARTIAL_CONTENT) {
-                val prefix =
-                    response
-                        .peekBody(ERROR_DOCUMENT_PREFIX_BYTES)
-                        .string()
-                        .trimStart('\uFEFF', ' ', '\t', '\r', '\n')
-                        .lowercase()
-                val isTextPrefix = prefix.none { it < ' ' && it !in "\t\r\n" }
-                if (isTextPrefix && ERROR_DOCUMENT_PREFIXES.any(prefix::startsWith)) {
-                    throw DownloadFailureException(DownloadFailureReason.UNSUPPORTED_FORMAT)
-                }
-            }
-        }
-
-        private fun hasMp4Signature(
-            id: String,
-            response: Response,
-        ): Boolean =
-            if (response.contentRangeStart()?.let { it > 0L } == true) {
-                storageOperation {
-                    fileStore.partialFile(id).inputStream().use { input ->
-                        val prefix = ByteArray(MP4_SIGNATURE_BYTES.toInt())
-                        input.read(prefix)
-                        prefix.hasMp4FileTypeBox()
-                    }
-                }
-            } else {
-                response.peekBody(MP4_SIGNATURE_BYTES).bytes().hasMp4FileTypeBox()
             }
 
         private suspend fun checkpoint(
@@ -669,12 +624,8 @@ internal fun shouldCheckpoint(
     bytesSinceLastCheckpoint > 0L &&
         millisSinceLastCheckpoint >= CHECKPOINT_INTERVAL_MILLIS
 
-private val ERROR_DOCUMENT_PREFIXES = listOf("<!doctype html", "<html", "{", "[")
-private const val ERROR_DOCUMENT_PREFIX_BYTES = 512L
 private const val MAX_CONCURRENT_DOWNLOADS = 3
 private const val MAX_CONCURRENT_PER_HOST = 2
 private const val MAX_NETWORK_RETRIES = 2
 private const val BUFFER_SIZE = 64 * 1024
 private const val CHECKPOINT_INTERVAL_MILLIS = 500L
-private const val HTTP_UNAUTHORIZED = 401
-private const val HTTP_FORBIDDEN = 403

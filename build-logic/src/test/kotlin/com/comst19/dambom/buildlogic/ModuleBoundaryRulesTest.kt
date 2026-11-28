@@ -62,7 +62,6 @@ class ModuleBoundaryRulesTest {
                 ModuleDependencyEdge(":feature:detection:impl", "implementation", ":feature:detection:api"),
                 ModuleDependencyEdge(":feature:detection:impl", "implementation", ":feature:home:api"),
                 ModuleDependencyEdge(":feature:detection:impl", "implementation", ":core:domain"),
-                ModuleDependencyEdge(":feature:detection:impl", "implementation", ":core:network"),
                 ModuleDependencyEdge(":feature:library:api", "api", ":core:navigation"),
                 ModuleDependencyEdge(":presentation", "implementation", ":feature:library:impl"),
                 ModuleDependencyEdge(":presentation", "implementation", ":feature:library:api"),
@@ -76,12 +75,14 @@ class ModuleBoundaryRulesTest {
     }
 
     @Test
-    fun `feature impl cannot depend on data layer or other feature impl across variants`() {
+    fun `feature impl cannot depend on data layer network or other feature impl across variants`() {
         val edges =
             listOf(
                 ModuleDependencyEdge(":feature:library:impl", "implementation", ":core:data"),
                 ModuleDependencyEdge(":feature:library:impl", "debugImplementation", ":core:database"),
                 ModuleDependencyEdge(":feature:library:impl", "googlePlayReleaseRuntimeOnly", ":core:datastore"),
+                ModuleDependencyEdge(":feature:detection:impl", "implementation", ":core:network"),
+                ModuleDependencyEdge(":feature:library:impl", "googlePlayDebugImplementation", ":core:network"),
                 ModuleDependencyEdge(":feature:home:impl", "implementation", ":feature:web:impl"),
                 ModuleDependencyEdge(":feature:web:impl", "releaseImplementation", ":presentation"),
                 ModuleDependencyEdge(":feature:web:impl", "implementation", ":app"),

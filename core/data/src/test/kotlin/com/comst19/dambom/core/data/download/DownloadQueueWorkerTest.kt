@@ -566,6 +566,34 @@ class DownloadQueueWorkerTest {
         }
 
     @Test
+    fun `range not satisfiable restarts without range headers and completes with fresh file`() =
+        runTest {
+            successfulServer.enqueue(MockResponse().setResponseCode(416))
+            successfulServer.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "video/mp4")
+                    .setHeader("ETag", "\"v2\"")
+                    .setBody("fresh-video"),
+            )
+            val task = entity("range-416", successfulServer.url("/range-416.mp4").toString())
+            database.downloadTaskDao().insert(task)
+            fileStore.partialFile(task.id).writeText("stale-bytes")
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            val firstRequest = successfulServer.takeRequest()
+            assertEquals("bytes=11-", firstRequest.getHeader("Range"))
+            assertEquals("\"v1\"", firstRequest.getHeader("If-Range"))
+            val secondRequest = successfulServer.takeRequest()
+            assertEquals(null, secondRequest.getHeader("Range"))
+            assertEquals(null, secondRequest.getHeader("If-Range"))
+            assertEquals("fresh-video", fileStore.completedFile(task.id, task.url, task.mimeType).readText())
+            assertFalse(fileStore.partialFile(task.id).exists())
+            assertFalse(fileStore.partialValidatorFile(task.id).exists())
+        }
+
+    @Test
     fun `resumed download sends the saved validator with if range`() =
         runTest {
             successfulServer.enqueue(
@@ -620,6 +648,40 @@ class DownloadQueueWorkerTest {
             val request = successfulServer.takeRequest()
             assertEquals(null, request.getHeader("If-Range"))
             assertEquals(null, request.getHeader("Range"))
+            assertEquals("replacement", fileStore.completedFile(task.id, task.url, task.mimeType).readText())
+        }
+
+    @Test
+    fun `blank etag on interrupted 206 clears saved validator and restarts without range headers`() =
+        runTest {
+            successfulServer.enqueue(
+                MockResponse()
+                    .setResponseCode(206)
+                    .setHeader("Content-Type", "video/mp4")
+                    .setHeader("Content-Range", "bytes 3-8/9")
+                    .setHeader("ETag", "")
+                    .setBody("abcdef")
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY),
+            )
+            successfulServer.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "video/mp4")
+                    .setBody("replacement"),
+            )
+            val task = entity("blank-etag-206", successfulServer.url("/blank-etag.mp4").toString())
+            database.downloadTaskDao().insert(task)
+            fileStore.partialFile(task.id).writeText("old")
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+
+            assertEquals(ListenableWorker.Result.retry(), createWorker().doWork())
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            val firstRequest = successfulServer.takeRequest()
+            assertEquals("bytes=3-", firstRequest.getHeader("Range"))
+            assertEquals("\"v1\"", firstRequest.getHeader("If-Range"))
+            val secondRequest = successfulServer.takeRequest()
+            assertEquals(null, secondRequest.getHeader("Range"))
+            assertEquals(null, secondRequest.getHeader("If-Range"))
             assertEquals("replacement", fileStore.completedFile(task.id, task.url, task.mimeType).readText())
         }
 

@@ -31,7 +31,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import okhttp3.Response
 import java.io.Closeable
 import java.io.File
@@ -287,16 +286,21 @@ internal class DownloadQueueRunner
                     return@coroutineScope
                 }
                 val partialFile = fileStore.partialFile(task.id)
-                val rangeStart = partialFile.length().coerceAtLeast(0L)
                 val validatorFile = fileStore.partialValidatorFile(task.id)
-                val validator =
-                    storageOperation { validatorFile.takeIf(File::isFile)?.readText() }
-                        ?.takeIf { it.isNotBlank() && !it.startsWith("W/") }
-                if (rangeStart > 0L && validator == null) {
-                    fileStore.clearPartial(task.id)
-                    return@coroutineScope download(task, networkSession, progressReporter, allowRestart = false)
-                }
-                val request = buildDownloadRequest(task.url, rangeStart, validator)
+                val rawValidator = storageOperation { validatorFile.takeIf(File::isFile)?.readText() }
+                val prepared =
+                    when (val decision = prepareDownloadRequest(task.url, partialFile.length(), rawValidator)) {
+                        DownloadResumeDecision.RestartWithoutPartial -> {
+                            fileStore.clearPartial(task.id)
+                            return@coroutineScope download(task, networkSession, progressReporter, allowRestart = false)
+                        }
+
+                        is DownloadResumeDecision.RequestReady -> {
+                            decision
+                        }
+                    }
+                val rangeStart = prepared.rangeStart
+                val request = prepared.request
                 val requestClient = mediaRequestClient(client, task.url, decodeDownloadHeaders(task.requestHeaders))
                 val call = requestClient.bindToNetworkCallFactory(networkSession).newCall(request)
                 val stopWatcher =
@@ -313,20 +317,25 @@ internal class DownloadQueueRunner
                 try {
                     requireActiveTask(task.id)
                     call.execute().use { response ->
-                        if (rangeStart > 0L && response.requiresRestart(rangeStart)) {
-                            fileStore.clearPartial(task.id)
-                            if (allowRestart) {
-                                return@coroutineScope download(
-                                    task,
-                                    networkSession,
-                                    progressReporter,
-                                    allowRestart = false,
-                                )
+                        when (val disposition = response.resolveDownloadDisposition(rangeStart)) {
+                            DownloadResponseDisposition.Restart -> {
+                                fileStore.clearPartial(task.id)
+                                if (allowRestart) {
+                                    return@coroutineScope download(
+                                        task,
+                                        networkSession,
+                                        progressReporter,
+                                        allowRestart = false,
+                                    )
+                                }
+                                throw DownloadFailureException(DownloadFailureReason.SERVER)
                             }
-                            throw DownloadFailureException(DownloadFailureReason.SERVER)
+
+                            is DownloadResponseDisposition.Write -> {
+                                validateResponse(task, response)
+                                saveResponse(task, response, disposition, progressReporter)
+                            }
                         }
-                        validateResponse(task, response)
-                        saveResponse(task, response, rangeStart, progressReporter)
                     }
                 } catch (failure: IOException) {
                     requireActiveTask(task.id)
@@ -385,25 +394,22 @@ internal class DownloadQueueRunner
         private suspend fun saveResponse(
             task: DownloadTaskEntity,
             response: Response,
-            rangeStart: Long,
+            disposition: DownloadResponseDisposition.Write,
             progressReporter: DownloadProgressReporter,
         ) {
             val partialFile = fileStore.partialFile(task.id)
             val validatorFile = fileStore.partialValidatorFile(task.id)
-            val append = rangeStart > 0L && response.code == HTTP_PARTIAL_CONTENT
-            val initialBytes = if (append) rangeStart else 0L
-            val totalBytes = response.totalBytes(initialBytes)
             val body = response.body
-            if (!append) validatorFile.delete()
-            val output = storageOperation { FileOutputStream(partialFile, append) }
+            if (!disposition.append) validatorFile.delete()
+            val output = storageOperation { FileOutputStream(partialFile, disposition.append) }
             Closeable { storageOperation(output::close) }.use {
                 requireSpaceFor(BUFFER_SIZE)
-                storageOperation { response.downloadValidator()?.let(validatorFile::writeText) }
-                checkpoint(task, initialBytes, totalBytes, progressReporter)
+                storageOperation { disposition.validator?.let(validatorFile::writeText) }
+                checkpoint(task, disposition.initialBytes, disposition.totalBytes, progressReporter)
                 val input = body.byteStream()
                 val buffer = ByteArray(BUFFER_SIZE)
-                var downloadedBytes = initialBytes
-                var lastCheckpointBytes = initialBytes
+                var downloadedBytes = disposition.initialBytes
+                var lastCheckpointBytes = disposition.initialBytes
                 var lastCheckpointAtMillis = SystemClock.elapsedRealtime()
                 while (true) {
                     currentCoroutineContext().ensureActive()
@@ -415,14 +421,14 @@ internal class DownloadQueueRunner
                     val nowMillis = SystemClock.elapsedRealtime()
                     val deltaBytes = downloadedBytes - lastCheckpointBytes
                     if (shouldCheckpoint(deltaBytes, nowMillis - lastCheckpointAtMillis)) {
-                        checkpoint(task, downloadedBytes, totalBytes, progressReporter)
+                        checkpoint(task, downloadedBytes, disposition.totalBytes, progressReporter)
                         lastCheckpointBytes = downloadedBytes
                         lastCheckpointAtMillis = nowMillis
                     }
                 }
                 storageOperation { output.fd.sync() }
-                checkpoint(task, downloadedBytes, totalBytes, progressReporter)
-                if (totalBytes != null && downloadedBytes < totalBytes) {
+                checkpoint(task, downloadedBytes, disposition.totalBytes, progressReporter)
+                if (disposition.totalBytes != null && downloadedBytes < disposition.totalBytes) {
                     throw IOException("Download ended early")
                 }
                 if (downloadedBytes == 0L) {
@@ -649,47 +655,11 @@ internal fun selectNextDownload(
         task.id !in runningIds && activeHosts.getOrDefault(task.host, 0) < MAX_CONCURRENT_PER_HOST
     }
 
-private fun Response.totalBytes(initialBytes: Long): Long? {
-    val contentRangeTotal =
-        header("Content-Range")
-            ?.substringAfter('/')
-            ?.takeIf { it != "*" }
-            ?.toLongOrNull()
-    if (contentRangeTotal != null) return contentRangeTotal
-    return body.contentLength().takeIf { it >= 0L }?.plus(initialBytes)
-}
-
-private fun Response.contentRangeStart(): Long? =
-    header("Content-Range")
-        ?.substringAfter("bytes ", missingDelimiterValue = "")
-        ?.substringBefore('-')
-        ?.toLongOrNull()
-
-private fun buildDownloadRequest(
-    url: String,
-    rangeStart: Long,
-    validator: String?,
-): Request =
-    Request
-        .Builder()
-        .url(url)
-        .apply {
-            if (rangeStart > 0L) {
-                header("Range", "bytes=$rangeStart-")
-                header("If-Range", checkNotNull(validator))
-            }
-        }.build()
-
 private inline fun <T> storageOperation(block: () -> T): T =
     try {
         block()
     } catch (failure: IOException) {
         throw DownloadFailureException(failure.storageFailureReason(), failure)
-    }
-
-private fun Response.downloadValidator(): String? =
-    (header("ETag") ?: header("Last-Modified"))?.takeUnless {
-        it.startsWith("W/")
     }
 
 internal fun shouldCheckpoint(
@@ -699,9 +669,6 @@ internal fun shouldCheckpoint(
     bytesSinceLastCheckpoint > 0L &&
         millisSinceLastCheckpoint >= CHECKPOINT_INTERVAL_MILLIS
 
-private fun Response.requiresRestart(rangeStart: Long): Boolean =
-    code == HTTP_RANGE_NOT_SATISFIABLE || (code == HTTP_PARTIAL_CONTENT && contentRangeStart() != rangeStart)
-
 private val ERROR_DOCUMENT_PREFIXES = listOf("<!doctype html", "<html", "{", "[")
 private const val ERROR_DOCUMENT_PREFIX_BYTES = 512L
 private const val MAX_CONCURRENT_DOWNLOADS = 3
@@ -709,7 +676,5 @@ private const val MAX_CONCURRENT_PER_HOST = 2
 private const val MAX_NETWORK_RETRIES = 2
 private const val BUFFER_SIZE = 64 * 1024
 private const val CHECKPOINT_INTERVAL_MILLIS = 500L
-private const val HTTP_PARTIAL_CONTENT = 206
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403
-private const val HTTP_RANGE_NOT_SATISFIABLE = 416

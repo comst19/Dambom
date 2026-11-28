@@ -63,6 +63,17 @@ object NetworkModule {
     @MediaPreviewHttpClient
     fun provideMediaPreviewOkHttpClient(): OkHttpClient = OkHttpClient()
 
+    @Provides
+    @Singleton
+    @GemmaModelHttpClient
+    fun provideGemmaModelOkHttpClient(): OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .readTimeout(GEMMA_MODEL_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .followSslRedirects(false)
+            .build()
+
     private const val CONNECT_TIMEOUT_SECONDS = 10L
     private const val READ_TIMEOUT_SECONDS = 20L
+    private const val GEMMA_MODEL_READ_TIMEOUT_SECONDS = 30L
 }

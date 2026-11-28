@@ -3,6 +3,8 @@ package com.comst19.dambom.feature.library.subtitle
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.test.core.app.ApplicationProvider
+import com.comst19.dambom.core.common.net.GemmaModelDescriptor
+import com.comst19.dambom.core.common.net.GemmaModelTransfer
 import com.comst19.dambom.core.testing.MainDispatcherRule
 import com.comst19.dambom.feature.library.subtitle.data.GemmaModelStore
 import com.comst19.dambom.feature.library.subtitle.inference.GemmaSubtitleEngine
@@ -44,7 +46,7 @@ class SubtitleInferenceBoundaryTest {
                         return super.getNoBackupFilesDir()
                     }
                 }
-            val models = GemmaModelStore(wrapper, main.dispatcher)
+            val models = GemmaModelStore(wrapper, main.dispatcher, UnusedGemmaModelTransfer)
             assertEquals(0, reads)
             models.installed()
             assertEquals(1, reads)
@@ -115,7 +117,7 @@ class SubtitleInferenceBoundaryTest {
             context,
             main.dispatcher,
             VideoAudioDecoder(main.dispatcher),
-            GemmaModelStore(context, main.dispatcher),
+            GemmaModelStore(context, main.dispatcher, UnusedGemmaModelTransfer),
             SubtitleRuntimeDelivery(context),
         )
 
@@ -124,4 +126,14 @@ class SubtitleInferenceBoundaryTest {
             "hello",
             listOf(SpeechRecognizerResponse.WordTiming("hello", 0)),
         )
+}
+
+private object UnusedGemmaModelTransfer : GemmaModelTransfer {
+    override suspend fun fetchCatalog(): GemmaModelDescriptor = error("Model transfer must not be called")
+
+    override suspend fun downloadVerified(
+        descriptor: GemmaModelDescriptor,
+        destination: File,
+        onBytes: (Long) -> Unit,
+    ): Unit = error("Model transfer must not be called")
 }

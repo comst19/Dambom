@@ -1,277 +1,155 @@
 package com.comst19.dambom.feature.library.subtitle
 
-import com.comst19.dambom.feature.library.subtitle.data.GemmaModelDescriptor
-import com.comst19.dambom.feature.library.subtitle.data.ModelTransferException
-import com.comst19.dambom.feature.library.subtitle.data.downloadVerifiedModel
-import com.comst19.dambom.feature.library.subtitle.data.fetchGemmaCatalog
-import com.comst19.dambom.feature.library.subtitle.data.parseGemmaCatalog
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import okhttp3.Call
-import okhttp3.EventListener
-import okhttp3.OkHttpClient
-import okhttp3.ResponseBody.Companion.toResponseBody
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.SocketPolicy
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.test.core.app.ApplicationProvider
+import com.comst19.dambom.core.common.net.GemmaModelDescriptor
+import com.comst19.dambom.core.common.net.GemmaModelTransfer
+import com.comst19.dambom.core.testing.MainDispatcherRule
+import com.comst19.dambom.feature.library.subtitle.data.GemmaModelStore
+import com.comst19.dambom.feature.library.subtitle.model.ModelDownloadProgress
+import com.comst19.dambom.feature.library.subtitle.model.ModelDownloadStage
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowStatFs
 import java.io.File
 import java.nio.file.Files
-import java.security.MessageDigest
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.CoroutineContext
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+@OptIn(ExperimentalCoroutinesApi::class)
 class GemmaModelStoreTest {
-    private lateinit var server: MockWebServer
-    private lateinit var directory: File
-    private lateinit var output: File
-    private val client = OkHttpClient()
+    @get:Rule val main = MainDispatcherRule()
+    private lateinit var rootDir: File
+    private lateinit var context: Context
 
     @Before fun setup() {
-        server = MockWebServer().apply { start() }
-        directory = Files.createTempDirectory("gemma-download-test").toFile()
-        output = File(directory, "model.litertlm")
+        rootDir = Files.createTempDirectory("gemma-store-test").toFile()
+        ShadowStatFs.registerStats(File(rootDir, "translation-models"), 1_000_000, 1_000_000, 1_000_000)
+        context =
+            object : ContextWrapper(ApplicationProvider.getApplicationContext()) {
+                override fun getNoBackupFilesDir(): File = rootDir
+            }
     }
 
     @After fun cleanup() {
-        server.shutdown()
-        directory.deleteRecursively()
+        ShadowStatFs.reset()
+        rootDir.deleteRecursively()
     }
 
-    @Test fun `verified model is published only after size and SHA match`() =
-        runBlocking {
-            val body = "test model weights"
-            server.enqueue(MockResponse().setBody(body))
-            val progress = mutableListOf<Long>()
-            downloadVerifiedModel(client, descriptor(body), output, onBytes = progress::add)
-            assertEquals(body, output.readText())
-            assertEquals(body.length.toLong(), progress.last())
-            assertFalse(File(output.path + ".part").exists())
+    @Test fun `download validates candidate writes receipt and publishes model`() =
+        runTest(main.dispatcher) {
+            val payload = "verified weights"
+            val transfer = FakeGemmaModelTransfer(descriptor(payload), payload)
+            val store = GemmaModelStore(context, main.dispatcher, transfer)
+            val stages = mutableListOf<ModelDownloadStage>()
+            var validatedContent: String? = null
+
+            store.download(onBytes = { progress: ModelDownloadProgress -> stages += progress.stage }) { candidate ->
+                validatedContent = candidate.readText()
+            }
+
+            assertTrue(store.installed())
+            assertEquals(payload, validatedContent)
+            assertEquals(payload, store.model.readText())
+            assertEquals(ModelDownloadStage.VERIFYING, stages.last())
+            assertFalse(File(store.model.parentFile, "candidate.litertlm").exists())
         }
 
-    @Test fun `bad model download keeps the earlier valid version and deletes the part`() =
-        runBlocking {
-            output.writeText("previous model")
-            server.enqueue(MockResponse().setBody("corrupt"))
-            val result = runCatching { downloadVerifiedModel(client, descriptor("correct"), output) {} }
+    @Test fun `download skips transfer when installed receipt matches catalog sha`() =
+        runTest(main.dispatcher) {
+            val payload = "verified weights"
+            val descriptor = descriptor(payload)
+            val transfer = FakeGemmaModelTransfer(descriptor, payload)
+            val store = GemmaModelStore(context, main.dispatcher, transfer)
+
+            store.download(onBytes = {}, validate = {})
+            assertEquals(1, transfer.downloadCalls)
+
+            store.download(onBytes = {}, validate = { error("Should not re-validate installed model") })
+            assertEquals(1, transfer.downloadCalls)
+        }
+
+    @Test fun `validation failure removes candidate and preserves previous model`() =
+        runTest(main.dispatcher) {
+            val previous = "previous weights"
+            val next = "next weights"
+            val initialStore =
+                GemmaModelStore(context, main.dispatcher, FakeGemmaModelTransfer(descriptor(previous), previous))
+            initialStore.download(onBytes = {}, validate = {})
+
+            val updatedStore =
+                GemmaModelStore(
+                    context,
+                    main.dispatcher,
+                    FakeGemmaModelTransfer(descriptor(next, sha = "c".repeat(64)), next),
+                )
+            val result =
+                runCatching {
+                    updatedStore.download(onBytes = {}) { error("Incompatible model") }
+                }
+
             assertTrue(result.isFailure)
-            assertEquals("previous model", output.readText())
-            assertFalse(File(output.path + ".part").exists())
+            assertEquals(previous, updatedStore.model.readText())
+            assertFalse(File(updatedStore.model.parentFile, "candidate.litertlm").exists())
         }
 
-    @Test fun `cancelled download stops the transfer and never replaces the installed model`() =
-        runBlocking {
-            output.writeText("previous model")
-            val body = "x".repeat(2_000_000)
-            server.enqueue(MockResponse().setBody(body).throttleBody(1_048_576, 3, TimeUnit.SECONDS))
-            val started = CompletableDeferred<Unit>()
-            val task =
-                async(Dispatchers.IO) {
-                    downloadVerifiedModel(client, descriptor(body), output) { started.complete(Unit) }
-                }
-            try {
-                withTimeout(5_000) { started.await() }
-                withTimeout(5_000) { task.cancelAndJoin() }
-                assertEquals("previous model", output.readText())
-                assertFalse(File(output.path + ".part").exists())
-            } finally {
-                task.cancelAndJoin()
-            }
+    @Test fun `delete removes model receipt partial and candidate files`() =
+        runTest(main.dispatcher) {
+            val payload = "verified weights"
+            val store = GemmaModelStore(context, main.dispatcher, FakeGemmaModelTransfer(descriptor(payload), payload))
+            store.download(onBytes = {}, validate = {})
+            val modelDir = checkNotNull(store.model.parentFile)
+            val partial = File(store.model.path + ".part").apply { writeText("partial") }
+            val candidate = File(modelDir, "candidate.litertlm").apply { writeText("candidate") }
+            val candidatePart = File(modelDir, "candidate.litertlm.part").apply { writeText("candidate-part") }
+
+            store.delete()
+
+            assertFalse(store.installed())
+            assertFalse(store.model.exists())
+            assertFalse(File(modelDir, "gemma.verified").exists())
+            assertFalse(partial.exists())
+            assertFalse(candidate.exists())
+            assertFalse(candidatePart.exists())
         }
 
-    @Test fun `oversized catalog is rejected before parsing its contents`() {
-        val result = runCatching { parseGemmaCatalog("x".repeat(2 * 1024 * 1024 + 1).toResponseBody()) }
-        assertEquals("Model catalog is too large", result.exceptionOrNull()?.message)
-    }
+    private fun descriptor(
+        payload: String,
+        sha: String = "b".repeat(64),
+    ) = GemmaModelDescriptor(
+        revision = "a".repeat(40),
+        sha256 = sha,
+        bytes = payload.toByteArray().size.toLong(),
+        url = "https://example.test/gemma.litertlm",
+    )
 
-    @Test fun `catalog updates select a pinned revision from the known repository`() {
-        val revision = "a".repeat(40)
-        val sha = "b".repeat(64)
-        val catalog = """{"sha":"$revision","siblings":[{"rfilename":"gemma-4-E2B-it.litertlm",
-            "size":2588147712,"lfs":{"sha256":"$sha"}}]}"""
-        val result = parseGemmaCatalog(catalog)
-        assertEquals(sha, result.sha256)
-        assertTrue(result.url.endsWith("/resolve/$revision/gemma-4-E2B-it.litertlm"))
-        assertTrue(result.url.startsWith("https://huggingface.co/litert-community/"))
-        assertTrue(runCatching { parseGemmaCatalog(catalog.replace(revision, "../../other")) }.isFailure)
-    }
+    private class FakeGemmaModelTransfer(
+        private val catalog: GemmaModelDescriptor,
+        private val payload: String,
+    ) : GemmaModelTransfer {
+        var downloadCalls = 0
 
-    @Test fun `temporary server failure is retryable`() =
-        runBlocking {
-            server.enqueue(MockResponse().setResponseCode(503))
-            val failure =
-                runCatching { downloadVerifiedModel(client, descriptor("model"), output) {} }.exceptionOrNull()
-            assertTrue(failure is ModelTransferException)
-            assertFalse(File(output.path + ".part").exists())
-        }
+        override suspend fun fetchCatalog(): GemmaModelDescriptor = catalog
 
-    @Test fun `disconnected response is retryable without publishing partial model`() =
-        runBlocking {
-            val body = "x".repeat(100_000)
-            server.enqueue(MockResponse().setBody(body).setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))
-            val failure =
-                runCatching { downloadVerifiedModel(client, descriptor(body), output) {} }.exceptionOrNull()
-            assertTrue(failure is ModelTransferException)
-            assertFalse(output.exists())
-            assertFalse(File(output.path + ".part").exists())
-        }
-
-    @Test fun `missing model is a permanent failure`() =
-        runBlocking {
-            server.enqueue(MockResponse().setResponseCode(404))
-            val failure =
-                runCatching { downloadVerifiedModel(client, descriptor("model"), output) {} }.exceptionOrNull()
-            assertTrue(failure is IllegalStateException)
-        }
-
-    @Test fun `destination failure is not classified as a network failure`() =
-        runBlocking {
-            server.enqueue(MockResponse().setBody("model"))
-            File(output.path + ".part").mkdir()
-            val failure =
-                runCatching { downloadVerifiedModel(client, descriptor("model"), output) {} }.exceptionOrNull()
-            assertTrue(failure is java.io.IOException)
-            assertFalse(failure is ModelTransferException)
-        }
-
-    @Test fun `catalog request runs on injected io dispatcher`() =
-        runBlocking {
-            val revision = "a".repeat(40)
-            val sha = "b".repeat(64)
-            val catalog =
-                """{"sha":"$revision","siblings":[{"rfilename":"gemma-4-E2B-it.litertlm",""" +
-                    """"size":2588147712,"lfs":{"sha256":"$sha"}}]}"""
-            server.enqueue(MockResponse().setBody(catalog))
-            val executor = Executors.newCachedThreadPool()
-            val recordedIo = RecordingIoDispatcher(executor.asCoroutineDispatcher())
-            try {
-                val result = fetchGemmaCatalog(client, server.url("/catalog").toString(), recordedIo)
-                assertEquals(sha, result.sha256)
-                assertEquals(1, recordedIo.dispatches.get())
-            } finally {
-                executor.shutdownNow()
-            }
-        }
-
-    @Test fun `model download and part cleanup run on injected io dispatcher`() =
-        runBlocking {
-            val body = "test model weights"
-            server.enqueue(MockResponse().setBody(body))
-            val executor = Executors.newCachedThreadPool()
-            val recordedIo = RecordingIoDispatcher(executor.asCoroutineDispatcher())
-            try {
-                downloadVerifiedModel(client, descriptor(body), output, recordedIo) {}
-                assertEquals(body, output.readText())
-                assertFalse(File(output.path + ".part").exists())
-                assertEquals(2, recordedIo.dispatches.get())
-            } finally {
-                executor.shutdownNow()
-            }
-        }
-
-    @Test fun `cancelled download uses injected io dispatcher for transfer and part cleanup`() =
-        runBlocking {
-            output.writeText("previous model")
-            val body = "x".repeat(2_000_000)
-            server.enqueue(MockResponse().setBody(body).throttleBody(1_048_576, 30, TimeUnit.SECONDS))
-            val canceledCalls = AtomicInteger()
-            val cancelTrackingClient =
-                client
-                    .newBuilder()
-                    .eventListener(
-                        object : EventListener() {
-                            override fun canceled(call: Call) {
-                                canceledCalls.incrementAndGet()
-                            }
-                        },
-                    ).build()
-            val executor = Executors.newCachedThreadPool()
-            val recordedIo = RecordingIoDispatcher(executor.asCoroutineDispatcher())
-            val started = CompletableDeferred<Unit>()
-            val task =
-                async {
-                    downloadVerifiedModel(cancelTrackingClient, descriptor(body), output, recordedIo) {
-                        started.complete(Unit)
-                    }
-                }
-            try {
-                withTimeout(5_000) { started.await() }
-                assertEquals(1, recordedIo.dispatches.get())
-                withTimeout(5_000) { task.cancelAndJoin() }
-                assertEquals(1, canceledCalls.get())
-                assertEquals(2, recordedIo.dispatches.get())
-                assertEquals("previous model", output.readText())
-                assertFalse(File(output.path + ".part").exists())
-            } finally {
-                task.cancelAndJoin()
-                executor.shutdownNow()
-            }
-        }
-
-    @Test fun `cancellation during part cleanup deletes part and preserves original failure`() =
-        runBlocking {
-            server.enqueue(MockResponse().setBody("corrupt"))
-            val executor = Executors.newCachedThreadPool()
-            var cancelTask: (() -> Unit)? = null
-            val recordedIo =
-                RecordingIoDispatcher(executor.asCoroutineDispatcher()) { dispatchNumber ->
-                    if (dispatchNumber == 2) cancelTask?.invoke()
-                }
-            var caught: Throwable? = null
-            val task =
-                async {
-                    try {
-                        downloadVerifiedModel(client, descriptor("correct"), output, recordedIo) {}
-                    } catch (failure: Throwable) {
-                        caught = failure
-                    }
-                }
-            cancelTask = { task.cancel() }
-            try {
-                withTimeout(5_000) { task.join() }
-                assertTrue(caught is IllegalStateException)
-                assertEquals("Model integrity check failed", caught?.message)
-                assertEquals(2, recordedIo.dispatches.get())
-                assertFalse(File(output.path + ".part").exists())
-            } finally {
-                task.cancelAndJoin()
-                executor.shutdownNow()
-            }
-        }
-
-    private fun descriptor(body: String) =
-        GemmaModelDescriptor(
-            "a".repeat(40),
-            MessageDigest.getInstance("SHA-256").digest(body.toByteArray()).joinToString("") { "%02x".format(it) },
-            body.toByteArray().size.toLong(),
-            server.url("/model").toString(),
-        )
-
-    private class RecordingIoDispatcher(
-        private val delegate: CoroutineDispatcher,
-        private val onDispatch: (Int) -> Unit = {},
-    ) : CoroutineDispatcher() {
-        val dispatches = AtomicInteger()
-
-        override fun dispatch(
-            context: CoroutineContext,
-            block: Runnable,
+        override suspend fun downloadVerified(
+            descriptor: GemmaModelDescriptor,
+            destination: File,
+            onBytes: (Long) -> Unit,
         ) {
-            onDispatch(dispatches.incrementAndGet())
-            delegate.dispatch(context, block)
+            downloadCalls++
+            destination.writeText(payload)
+            onBytes(descriptor.bytes)
         }
     }
 }

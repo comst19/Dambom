@@ -2,6 +2,8 @@ package com.comst19.dambom.feature.library.subtitle
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.comst19.dambom.core.common.net.GemmaModelDescriptor
+import com.comst19.dambom.core.common.net.GemmaModelTransfer
 import com.comst19.dambom.feature.library.subtitle.data.GemmaModelStore
 import com.comst19.dambom.feature.library.subtitle.inference.GemmaSubtitleEngine
 import com.comst19.dambom.feature.library.subtitle.inference.VideoAudioDecoder
@@ -33,7 +35,7 @@ class SubtitleAudioRuntimeTest {
                     context,
                     Dispatchers.IO,
                     decoder,
-                    GemmaModelStore(context, Dispatchers.IO),
+                    GemmaModelStore(context, Dispatchers.IO, UnusedRuntimeGemmaModelTransfer),
                     SubtitleRuntimeDelivery(context),
                 )
             val cues = mutableListOf<com.comst19.dambom.feature.library.subtitle.model.SubtitleCue>()
@@ -59,7 +61,7 @@ class SubtitleAudioRuntimeTest {
     @Test fun checkingAllThreePairsDoesNotDownloadTheLlm() =
         runBlocking {
             val context = InstrumentationRegistry.getInstrumentation().context
-            val models = GemmaModelStore(context, Dispatchers.IO)
+            val models = GemmaModelStore(context, Dispatchers.IO, UnusedRuntimeGemmaModelTransfer)
             assertFalse(models.installed())
             val engine =
                 GemmaSubtitleEngine(
@@ -118,4 +120,14 @@ class SubtitleAudioRuntimeTest {
             assertEquals(before, MessageDigest.getInstance("SHA-256").digest(source.readBytes()).toList())
             println("SUBTITLE_PCM bytes=$bytes endMillis=$lastEnd originalUnchanged=true")
         }
+}
+
+private object UnusedRuntimeGemmaModelTransfer : GemmaModelTransfer {
+    override suspend fun fetchCatalog(): GemmaModelDescriptor = error("Model transfer must not be called")
+
+    override suspend fun downloadVerified(
+        descriptor: GemmaModelDescriptor,
+        destination: File,
+        onBytes: (Long) -> Unit,
+    ): Unit = error("Model transfer must not be called")
 }

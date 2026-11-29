@@ -1,7 +1,10 @@
 package com.comst19.dambom.presentation
 
+import com.comst19.dambom.core.common.ui.AppEvent
 import com.comst19.dambom.core.common.ui.AppEventBus
-import com.comst19.dambom.core.domain.error.ErrorHandler
+import com.comst19.dambom.core.common.ui.SnackbarDuration
+import com.comst19.dambom.core.common.ui.UiText
+import com.comst19.dambom.core.common.ui.locale.AppLanguagePreferences
 import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadStatus
@@ -13,16 +16,21 @@ import com.comst19.dambom.core.domain.model.ThemeMode
 import com.comst19.dambom.core.domain.repository.DownloadRepository
 import com.comst19.dambom.core.domain.repository.NetworkMonitor
 import com.comst19.dambom.core.domain.repository.SettingsRepository
-import com.comst19.dambom.core.navigation.contract.HomeGraph.HomeKey
-import com.comst19.dambom.core.navigation.contract.TopLevelNavKey
+import com.comst19.dambom.core.navigation.TopLevelNavKey
 import com.comst19.dambom.core.testing.MainDispatcherRule
+import com.comst19.dambom.feature.home.api.HomeKey
 import com.comst19.dambom.presentation.contract.AppStartupState
 import com.comst19.dambom.presentation.contract.StartupFailure
 import com.comst19.dambom.presentation.startup.StartupCoordinator
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -33,18 +41,30 @@ class MainViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `startup is ready with the coordinator destination`() =
+    fun `startup stays initializing until coordinator completes then becomes ready`() =
         runTest(mainDispatcherRule.dispatcher) {
+            val startupGate = CompletableDeferred<Unit>()
+            val coordinator =
+                object : StartupCoordinator {
+                    override suspend fun initialize(): TopLevelNavKey {
+                        startupGate.await()
+                        return HomeKey
+                    }
+                }
             val viewModel =
                 MainViewModel(
                     FakeSettingsRepository(),
                     FakeNetworkMonitor,
                     FakeDownloadRepository,
-                    SuccessfulStartupCoordinator,
-                    ErrorHandler(),
+                    coordinator,
+                    TrackingAppLanguagePreferences(),
                     AppEventBus(),
                 )
 
+            runCurrent()
+            assertEquals(AppStartupState.Initializing, viewModel.startupState.value)
+
+            startupGate.complete(Unit)
             advanceUntilIdle()
 
             assertEquals(AppStartupState.Ready(HomeKey), viewModel.startupState.value)
@@ -59,7 +79,7 @@ class MainViewModelTest {
                     FakeNetworkMonitor,
                     FakeDownloadRepository,
                     FailingStartupCoordinator,
-                    ErrorHandler(),
+                    TrackingAppLanguagePreferences(),
                     AppEventBus(),
                 )
 
@@ -121,14 +141,80 @@ class MainViewModelTest {
 
         assertEquals(null, feedback)
     }
+
+    @Test
+    fun `onAppResumed syncs system language and ensures pending downloads are scheduled`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val repository = TrackingDownloadRepository()
+            val languagePreferences = TrackingAppLanguagePreferences()
+            val viewModel =
+                MainViewModel(
+                    FakeSettingsRepository(),
+                    FakeNetworkMonitor,
+                    repository,
+                    SuccessfulStartupCoordinator,
+                    languagePreferences,
+                    AppEventBus(),
+                )
+
+            viewModel.onAppResumed()
+            advanceUntilIdle()
+
+            assertEquals(1, languagePreferences.syncCalls)
+            assertEquals(1, repository.ensureScheduledCalls)
+        }
+
+    @Test
+    fun `download failure transition emits snackbar event through app event bus`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val statuses = MutableStateFlow(listOf(downloadTask(DownloadStatus.DOWNLOADING)))
+            val repository = StatusEmittingDownloadRepository(statuses)
+            val eventBus = AppEventBus()
+            var receivedEvent: AppEvent? = null
+            val collector = launch { receivedEvent = eventBus.events.first() }
+
+            MainViewModel(
+                FakeSettingsRepository(),
+                FakeNetworkMonitor,
+                repository,
+                SuccessfulStartupCoordinator,
+                TrackingAppLanguagePreferences(),
+                eventBus,
+            )
+            runCurrent()
+
+            statuses.value = listOf(downloadTask(DownloadStatus.FAILED))
+            advanceUntilIdle()
+            collector.join()
+
+            assertEquals(
+                AppEvent.ShowSnackbar(
+                    message = UiText.Resource(R.string.download_feedback_failed, listOf("여행 영상")),
+                    duration = SnackbarDuration.Long,
+                ),
+                receivedEvent,
+            )
+        }
 }
 
 private object SuccessfulStartupCoordinator : StartupCoordinator {
-    override fun initialize(): TopLevelNavKey = HomeKey
+    override suspend fun initialize(): TopLevelNavKey = HomeKey
 }
 
 private object FailingStartupCoordinator : StartupCoordinator {
-    override fun initialize(): TopLevelNavKey = error("Initialization failed")
+    override suspend fun initialize(): TopLevelNavKey = error("Initialization failed")
+}
+
+private class TrackingAppLanguagePreferences : AppLanguagePreferences {
+    var syncCalls = 0
+
+    override suspend fun selectedLanguageTags(): String = ""
+
+    override suspend fun apply(languageTag: String) = Unit
+
+    override suspend fun syncSystemLanguage() {
+        syncCalls++
+    }
 }
 
 private class FakeSettingsRepository : SettingsRepository {
@@ -197,6 +283,18 @@ private object FakeDownloadRepository : DownloadRepository {
 
     override suspend fun refreshNetworkPolicy() = Unit
 }
+
+private class TrackingDownloadRepository : DownloadRepository by FakeDownloadRepository {
+    var ensureScheduledCalls = 0
+
+    override suspend fun ensurePendingDownloadsScheduled() {
+        ensureScheduledCalls++
+    }
+}
+
+private class StatusEmittingDownloadRepository(
+    override val statuses: Flow<List<DownloadStatusSnapshot>>,
+) : DownloadRepository by FakeDownloadRepository
 
 private fun downloadTask(status: DownloadStatus) =
     DownloadStatusSnapshot(

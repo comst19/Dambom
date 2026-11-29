@@ -11,6 +11,8 @@ dependencies {
     implementation(libs.compose.gradle.plugin)
     implementation(libs.ksp.gradle.plugin)
     implementation(libs.hilt.gradle.plugin)
+    testImplementation(gradleTestKit())
+    testImplementation(libs.junit)
 }
 
 gradlePlugin {
@@ -31,6 +33,10 @@ gradlePlugin {
             id = "dambom.android.feature"
             implementationClass = "com.comst19.dambom.buildlogic.AndroidFeatureConventionPlugin"
         }
+        register("androidFeatureApi") {
+            id = "dambom.android.feature.api"
+            implementationClass = "com.comst19.dambom.buildlogic.AndroidFeatureApiConventionPlugin"
+        }
         register("androidHilt") {
             id = "dambom.android.hilt"
             implementationClass = "com.comst19.dambom.buildlogic.AndroidHiltConventionPlugin"
@@ -50,6 +56,10 @@ gradlePlugin {
         register("kotlinSerialization") {
             id = "dambom.kotlin.serialization"
             implementationClass = "com.comst19.dambom.buildlogic.KotlinSerializationConventionPlugin"
+        }
+        register("moduleBoundaries") {
+            id = "dambom.module.boundaries"
+            implementationClass = "com.comst19.dambom.buildlogic.ModuleBoundariesConventionPlugin"
         }
     }
 }

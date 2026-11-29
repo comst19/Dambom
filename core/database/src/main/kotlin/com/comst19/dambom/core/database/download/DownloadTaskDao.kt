@@ -40,6 +40,12 @@ interface DownloadTaskDao {
     )
     fun observeCompleted(): Flow<List<DownloadTaskEntity>>
 
+    @Query(
+        "SELECT * FROM download_tasks " +
+            "WHERE status = 'COMPLETED' AND deletePending = 0 AND localFileName IS NOT NULL",
+    )
+    suspend fun getCompleted(): List<DownloadTaskEntity>
+
     @Query("SELECT * FROM download_tasks WHERE deletePending = 1 ORDER BY updatedAtMillis DESC")
     fun observePendingDeletions(): Flow<List<DownloadTaskEntity>>
 
@@ -69,6 +75,21 @@ interface DownloadTaskDao {
 
     @Query("SELECT COUNT(*) FROM download_tasks WHERE status IN ('QUEUED', 'DOWNLOADING') AND deletePending = 0")
     suspend fun countSchedulable(): Int
+
+    @Query(
+        """
+        SELECT COALESCE(SUM(
+            CASE
+                WHEN expectedBytes IS NOT NULL AND expectedBytes > downloadedBytes
+                THEN expectedBytes - downloadedBytes
+                ELSE 0
+            END
+        ), 0)
+        FROM download_tasks
+        WHERE status IN ('QUEUED', 'DOWNLOADING') AND deletePending = 0
+        """,
+    )
+    suspend fun estimateRemainingDownloadBytes(): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(entity: DownloadTaskEntity): Long

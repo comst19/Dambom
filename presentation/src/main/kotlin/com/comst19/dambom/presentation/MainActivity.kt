@@ -11,8 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.comst19.dambom.core.common.ui.AppEventBus
-import com.comst19.dambom.core.common.ui.locale.AppLanguagePreferences
 import com.comst19.dambom.core.navigation.NavigationDispatcher
+import com.comst19.dambom.feature.library.api.InterruptedExportRecovery
 import com.comst19.dambom.presentation.contract.AppStartupState
 import com.comst19.dambom.presentation.entry.SharedTextEntryHandler
 import com.comst19.dambom.presentation.system.VideoOrientationCoordinator
@@ -28,25 +28,28 @@ class MainActivity : AppCompatActivity() {
 
     @Inject internal lateinit var sharedTextEntryHandler: SharedTextEntryHandler
 
+    @Inject lateinit var interruptedExportRecovery: InterruptedExportRecovery
+
     private val mainViewModel: MainViewModel by viewModels()
     private val videoOrientationCoordinator by lazy { VideoOrientationCoordinator(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        AppLanguagePreferences.syncSystemLanguage(this)
-        videoOrientationCoordinator.applyInitialPolicy()
+        val viewModel = mainViewModel
+        videoOrientationCoordinator.applyInitialPolicy(savedInstanceState)
         splashScreen.setKeepOnScreenCondition {
-            mainViewModel.startupState.value is AppStartupState.Initializing
+            viewModel.startupState.value is AppStartupState.Initializing
         }
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
         if (savedInstanceState == null) handleSharedTextIntent(intent)
+        lifecycleScope.launch { interruptedExportRecovery.recoverInterruptedExports() }
         setContent {
             MainActivityContent(
-                viewModel = mainViewModel,
+                viewModel = viewModel,
                 dispatcher = navigationDispatcher,
                 appEventBus = appEventBus,
                 onVideoFullscreenChange = videoOrientationCoordinator::onFullscreenChanged,
@@ -55,9 +58,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        videoOrientationCoordinator.saveState(outState)
+    }
+
     override fun onResume() {
         super.onResume()
-        AppLanguagePreferences.syncSystemLanguage(this)
+        mainViewModel.onAppResumed()
     }
 
     override fun onNewIntent(intent: Intent) {

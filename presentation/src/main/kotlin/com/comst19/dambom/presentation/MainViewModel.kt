@@ -6,13 +6,8 @@ import com.comst19.dambom.core.common.ui.AppEvent
 import com.comst19.dambom.core.common.ui.AppEventBus
 import com.comst19.dambom.core.common.ui.SnackbarDuration
 import com.comst19.dambom.core.common.ui.UiText
+import com.comst19.dambom.core.common.ui.locale.AppLanguagePreferences
 import com.comst19.dambom.core.common.util.suspendRunCatching
-import com.comst19.dambom.core.domain.error.AppDecodingException
-import com.comst19.dambom.core.domain.error.AppErrorCode
-import com.comst19.dambom.core.domain.error.AppNetworkException
-import com.comst19.dambom.core.domain.error.AppRequestException
-import com.comst19.dambom.core.domain.error.ErrorHandler
-import com.comst19.dambom.core.domain.error.NetworkFailureReason
 import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadStatusSnapshot
@@ -36,12 +31,13 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel
     @Inject
+    @Suppress("LongParameterList")
     constructor(
         repository: SettingsRepository,
         networkMonitor: NetworkMonitor,
-        downloadRepository: DownloadRepository,
+        private val downloadRepository: DownloadRepository,
         private val startupCoordinator: StartupCoordinator,
-        private val errorHandler: ErrorHandler,
+        private val appLanguagePreferences: AppLanguagePreferences,
         private val appEventBus: AppEventBus,
     ) : ViewModel() {
         private val _startupState = MutableStateFlow<AppStartupState>(AppStartupState.Initializing)
@@ -65,24 +61,28 @@ class MainViewModel
 
         init {
             initializeStartup()
-            observeUnhandledErrors()
             observeDownloadFeedback(downloadRepository)
         }
 
-        private fun initializeStartup() {
-            runCatching(startupCoordinator::initialize).fold(
-                onSuccess = { startKey ->
-                    _startupState.value = AppStartupState.Ready(startKey)
-                },
-                onFailure = {
-                    _startupState.value = AppStartupState.Failed(StartupFailure.InitializationFailed)
-                },
-            )
+        fun onAppResumed() {
+            viewModelScope.launch {
+                suspendRunCatching { appLanguagePreferences.syncSystemLanguage() }
+            }
+            viewModelScope.launch {
+                suspendRunCatching { downloadRepository.ensurePendingDownloadsScheduled() }
+            }
         }
 
-        private fun observeUnhandledErrors() {
+        private fun initializeStartup() {
             viewModelScope.launch {
-                errorHandler.errors.collect(::handleUnhandledError)
+                suspendRunCatching { startupCoordinator.initialize() }.fold(
+                    onSuccess = { startKey ->
+                        _startupState.value = AppStartupState.Ready(startKey)
+                    },
+                    onFailure = {
+                        _startupState.value = AppStartupState.Failed(StartupFailure.InitializationFailed)
+                    },
+                )
             }
         }
 
@@ -103,34 +103,6 @@ class MainViewModel
                     previousStatuses = tasks.associate { it.id to it.status }
                 }
             }
-        }
-
-        private suspend fun handleUnhandledError(error: Throwable) {
-            val message =
-                when (error) {
-                    is AppNetworkException -> {
-                        when (error.reason) {
-                            NetworkFailureReason.TIMEOUT -> "Request timed out"
-                            NetworkFailureReason.CONNECTION -> "Check your internet connection"
-                            NetworkFailureReason.UNKNOWN -> "Network connection failed"
-                        }
-                    }
-
-                    is AppRequestException -> {
-                        when (error.errorCode) {
-                            AppErrorCode.UNKNOWN -> "Network request failed"
-                        }
-                    }
-
-                    is AppDecodingException -> {
-                        "Unable to read server response"
-                    }
-
-                    else -> {
-                        "Something went wrong"
-                    }
-                }
-            appEventBus.send(AppEvent.ShowSnackbar(UiText.Dynamic(message)))
         }
     }
 

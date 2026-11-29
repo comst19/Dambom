@@ -14,12 +14,16 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.test.core.app.ApplicationProvider
 import com.comst19.dambom.core.domain.model.DownloadFailureReason
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -38,9 +42,12 @@ import org.robolectric.shadows.ShadowSystemClock
 import java.io.InterruptedIOException
 import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -49,7 +56,9 @@ class StreamSegmentDownloadTest {
     private val release = CountDownLatch(1)
     private val active = AtomicInteger()
     private val maximum = AtomicInteger()
-    private val requests = AtomicInteger()
+    private val receivedSegments = AtomicInteger()
+    private val segmentCalls = ConcurrentLinkedQueue<Call>()
+    private val httpDispatcher = okhttp3.Dispatcher()
     private val openSources = AtomicInteger()
     private lateinit var server: MockWebServer
     private lateinit var store: DownloadFileStore
@@ -64,9 +73,18 @@ class StreamSegmentDownloadTest {
             object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse =
                     when (request.path) {
-                        "/playlist.m3u8" -> MockResponse().setBody(hlsManifest())
-                        "/manifest.mpd" -> MockResponse().setBody(dashManifest())
-                        else -> MockResponse().setBody("segment-payload")
+                        "/playlist.m3u8" -> {
+                            MockResponse().setBody(hlsManifest())
+                        }
+
+                        "/manifest.mpd" -> {
+                            MockResponse().setBody(dashManifest())
+                        }
+
+                        else -> {
+                            receivedSegments.incrementAndGet()
+                            MockResponse().setBody("segment-payload")
+                        }
                     }
             }
         server.start()
@@ -75,6 +93,7 @@ class StreamSegmentDownloadTest {
         val client =
             OkHttpClient
                 .Builder()
+                .dispatcher(httpDispatcher)
                 .addInterceptor { chain ->
                     if (!chain
                             .request()
@@ -83,7 +102,7 @@ class StreamSegmentDownloadTest {
                     ) {
                         return@addInterceptor chain.proceed(chain.request())
                     }
-                    requests.incrementAndGet()
+                    segmentCalls.add(chain.call())
                     maximum.accumulateAndGet(active.incrementAndGet(), ::maxOf)
                     started.countDown()
                     try {
@@ -144,7 +163,7 @@ class StreamSegmentDownloadTest {
     }
 
     @Test
-    fun `cancel waits for active segments and prevents queued segments from starting`() =
+    fun `cancel stops blocked segment calls and closes their sources before releasing the cache`() =
         runBlocking {
             val transfer =
                 async(Dispatchers.IO) {
@@ -152,11 +171,7 @@ class StreamSegmentDownloadTest {
                 }
             try {
                 assertTrue(withContext(Dispatchers.IO) { started.await(10, TimeUnit.SECONDS) })
-                withTimeout(10_000) { transfer.cancelAndJoin() }
-                assertEquals(0, openSources.get())
-                assertEquals(3, requests.get())
-                cache.release()
-                assertFalse(SimpleCache.isCacheFolderLocked(store.streamDirectory(id)))
+                cancelAndAssertSegmentsReleased(transfer)
             } finally {
                 release.countDown()
                 transfer.cancelAndJoin()
@@ -191,6 +206,77 @@ class StreamSegmentDownloadTest {
             }
         }
 
+    @Test
+    fun `injected ioDispatcher runs segment transfer and executor shutdown on completion`() =
+        runBlocking {
+            val executor = Executors.newCachedThreadPool()
+            val recordedIo = RecordingIoDispatcher(executor.asCoroutineDispatcher())
+            val transfer =
+                async {
+                    downloadStreamSegments(
+                        request("playlist.m3u8", MimeTypes.APPLICATION_M3U8),
+                        source,
+                        {},
+                        ioDispatcher = recordedIo,
+                    ) { _, _ -> }
+                }
+            try {
+                assertTrue(withContext(Dispatchers.IO) { started.await(10, TimeUnit.SECONDS) })
+                assertEquals(1, recordedIo.dispatches.get())
+                release.countDown()
+                withTimeout(10_000) { transfer.await() }
+                assertEquals(2, recordedIo.dispatches.get())
+                assertEquals(12, receivedSegments.get())
+                assertEquals(0, active.get())
+            } finally {
+                release.countDown()
+                transfer.cancelAndJoin()
+                executor.shutdownNow()
+            }
+        }
+
+    @Test
+    fun `injected ioDispatcher runs transfer and executor shutdown when canceled`() =
+        runBlocking {
+            val executor = Executors.newCachedThreadPool()
+            val recordedIo = RecordingIoDispatcher(executor.asCoroutineDispatcher())
+            val transfer =
+                async {
+                    downloadStreamSegments(
+                        request("playlist.m3u8", MimeTypes.APPLICATION_M3U8),
+                        source,
+                        {},
+                        ioDispatcher = recordedIo,
+                    ) { _, _ -> }
+                }
+            try {
+                assertTrue(withContext(Dispatchers.IO) { started.await(10, TimeUnit.SECONDS) })
+                assertEquals(1, recordedIo.dispatches.get())
+                cancelAndAssertSegmentsReleased(transfer)
+                assertEquals(2, recordedIo.dispatches.get())
+            } finally {
+                release.countDown()
+                transfer.cancelAndJoin()
+                executor.shutdownNow()
+            }
+        }
+
+    private suspend fun cancelAndAssertSegmentsReleased(transfer: Job) {
+        val clientIdle = CountDownLatch(1)
+        httpDispatcher.idleCallback = Runnable(clientIdle::countDown)
+        withTimeout(10_000) { transfer.cancelAndJoin() }
+        assertEquals(0, openSources.get())
+        assertTrue(segmentCalls.size >= 3)
+        assertTrue(segmentCalls.all { it.isCanceled() })
+
+        release.countDown()
+        assertTrue(withContext(Dispatchers.IO) { clientIdle.await(10, TimeUnit.SECONDS) })
+        assertEquals(0, receivedSegments.get())
+        assertEquals(0, active.get())
+        cache.release()
+        assertFalse(SimpleCache.isCacheFolderLocked(store.streamDirectory(id)))
+    }
+
     private fun verifyParallelDownload(
         path: String,
         mimeType: String,
@@ -214,7 +300,7 @@ class StreamSegmentDownloadTest {
             release.countDown()
             withTimeout(10_000) { transfer.await() }
             assertEquals(3, maximum.get())
-            assertEquals(12, requests.get())
+            assertEquals(12, receivedSegments.get())
             assertEquals(0, active.get())
             assertTrue(progressBytes.isNotEmpty())
             assertTrue(progressBytes.zipWithNext().all { (before, after) -> after >= before })
@@ -251,4 +337,18 @@ class StreamSegmentDownloadTest {
           </Period>
         </MPD>
         """.trimIndent()
+
+    private class RecordingIoDispatcher(
+        private val delegate: CoroutineDispatcher,
+    ) : CoroutineDispatcher() {
+        val dispatches = AtomicInteger()
+
+        override fun dispatch(
+            context: CoroutineContext,
+            block: Runnable,
+        ) {
+            dispatches.incrementAndGet()
+            delegate.dispatch(context, block)
+        }
+    }
 }

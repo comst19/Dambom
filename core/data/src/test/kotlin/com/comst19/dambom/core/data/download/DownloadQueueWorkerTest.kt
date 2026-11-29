@@ -1,8 +1,11 @@
 package com.comst19.dambom.core.data.download
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.ForegroundInfo
+import androidx.work.ForegroundUpdater
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
@@ -11,6 +14,8 @@ import com.comst19.dambom.core.database.DambomDatabase
 import com.comst19.dambom.core.database.download.DownloadTaskDao
 import com.comst19.dambom.core.database.download.DownloadTaskEntity
 import com.comst19.dambom.core.domain.model.DownloadStatus
+import com.google.common.util.concurrent.Futures
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -20,14 +25,17 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,6 +109,74 @@ class DownloadQueueWorkerTest {
 
             assertEquals("UNSUPPORTED_FORMAT", database.downloadTaskDao().getById(task.id)?.failureReason)
             assertNull(database.downloadTaskDao().getById(task.id)?.localFileName)
+        }
+
+    @Test
+    fun `resumed extensionless 206 validates mp4 signature from partial file and completes`() =
+        runTest {
+            val header = byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray()
+            val tail = "0123456789ab".toByteArray()
+            val totalSize = header.size + tail.size
+            successfulServer.enqueue(
+                MockResponse()
+                    .setResponseCode(206)
+                    .setHeader("Content-Type", "application/octet-stream")
+                    .setHeader("Content-Range", "bytes ${header.size}-${totalSize - 1}/$totalSize")
+                    .setHeader("ETag", "\"v1\"")
+                    .setBody(okio.Buffer().write(tail)),
+            )
+            val task = entity("resumed-mp4", successfulServer.url("/signed?token=resume").toString())
+            database.downloadTaskDao().insert(task)
+            fileStore.partialFile(task.id).writeBytes(header)
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            val saved = database.downloadTaskDao().getById(task.id)
+            assertEquals(DownloadStatus.COMPLETED.name, saved?.status)
+            assertEquals(
+                (header + tail).toList(),
+                fileStore.completedFile(task.id, task.url, task.mimeType).readBytes().toList(),
+            )
+        }
+
+    @Test
+    fun `partial mp4 signature read failure is classified as storage failure without network retry`() =
+        runTest {
+            val header = byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray()
+            val tail = "tail".toByteArray()
+            val totalSize = header.size + tail.size
+            val task = entity("unreadable-partial-mp4", successfulServer.url("/signed?token=broken").toString())
+            database.downloadTaskDao().insert(task)
+            val partialFile = fileStore.partialFile(task.id)
+            partialFile.writeBytes(header)
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+            var observedRange: String? = null
+            var deletedBeforeResponse = false
+            successfulServer.dispatcher =
+                object : Dispatcher() {
+                    override fun dispatch(request: RecordedRequest): MockResponse {
+                        observedRange = request.getHeader("Range")
+                        deletedBeforeResponse = partialFile.delete()
+                        return MockResponse()
+                            .setResponseCode(206)
+                            .setHeader("Content-Type", "application/octet-stream")
+                            .setHeader("Content-Range", "bytes ${header.size}-${totalSize - 1}/$totalSize")
+                            .setHeader("ETag", "\"v1\"")
+                            .setBody(okio.Buffer().write(tail))
+                    }
+                }
+
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            assertEquals("bytes=${header.size}-", observedRange)
+            assertTrue(deletedBeforeResponse)
+            val saved = database.downloadTaskDao().getById(task.id)
+            assertEquals(DownloadStatus.FAILED.name, saved?.status)
+            assertEquals("STORAGE", saved?.failureReason)
+            assertEquals(0, saved?.retryCount)
+            assertEquals(1, successfulServer.requestCount)
+            assertFalse(partialFile.exists())
         }
 
     @Test
@@ -561,6 +637,34 @@ class DownloadQueueWorkerTest {
         }
 
     @Test
+    fun `range not satisfiable restarts without range headers and completes with fresh file`() =
+        runTest {
+            successfulServer.enqueue(MockResponse().setResponseCode(416))
+            successfulServer.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "video/mp4")
+                    .setHeader("ETag", "\"v2\"")
+                    .setBody("fresh-video"),
+            )
+            val task = entity("range-416", successfulServer.url("/range-416.mp4").toString())
+            database.downloadTaskDao().insert(task)
+            fileStore.partialFile(task.id).writeText("stale-bytes")
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            val firstRequest = successfulServer.takeRequest()
+            assertEquals("bytes=11-", firstRequest.getHeader("Range"))
+            assertEquals("\"v1\"", firstRequest.getHeader("If-Range"))
+            val secondRequest = successfulServer.takeRequest()
+            assertEquals(null, secondRequest.getHeader("Range"))
+            assertEquals(null, secondRequest.getHeader("If-Range"))
+            assertEquals("fresh-video", fileStore.completedFile(task.id, task.url, task.mimeType).readText())
+            assertFalse(fileStore.partialFile(task.id).exists())
+            assertFalse(fileStore.partialValidatorFile(task.id).exists())
+        }
+
+    @Test
     fun `resumed download sends the saved validator with if range`() =
         runTest {
             successfulServer.enqueue(
@@ -615,6 +719,40 @@ class DownloadQueueWorkerTest {
             val request = successfulServer.takeRequest()
             assertEquals(null, request.getHeader("If-Range"))
             assertEquals(null, request.getHeader("Range"))
+            assertEquals("replacement", fileStore.completedFile(task.id, task.url, task.mimeType).readText())
+        }
+
+    @Test
+    fun `blank etag on interrupted 206 clears saved validator and restarts without range headers`() =
+        runTest {
+            successfulServer.enqueue(
+                MockResponse()
+                    .setResponseCode(206)
+                    .setHeader("Content-Type", "video/mp4")
+                    .setHeader("Content-Range", "bytes 3-8/9")
+                    .setHeader("ETag", "")
+                    .setBody("abcdef")
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY),
+            )
+            successfulServer.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "video/mp4")
+                    .setBody("replacement"),
+            )
+            val task = entity("blank-etag-206", successfulServer.url("/blank-etag.mp4").toString())
+            database.downloadTaskDao().insert(task)
+            fileStore.partialFile(task.id).writeText("old")
+            fileStore.partialValidatorFile(task.id).writeText("\"v1\"")
+
+            assertEquals(ListenableWorker.Result.retry(), createWorker().doWork())
+            assertEquals(ListenableWorker.Result.success(), createWorker().doWork())
+
+            val firstRequest = successfulServer.takeRequest()
+            assertEquals("bytes=3-", firstRequest.getHeader("Range"))
+            assertEquals("\"v1\"", firstRequest.getHeader("If-Range"))
+            val secondRequest = successfulServer.takeRequest()
+            assertEquals(null, secondRequest.getHeader("Range"))
+            assertEquals(null, secondRequest.getHeader("If-Range"))
             assertEquals("replacement", fileStore.completedFile(task.id, task.url, task.mimeType).readText())
         }
 
@@ -811,13 +949,155 @@ class DownloadQueueWorkerTest {
         assertFalse(fileStore.completedFile(task.id, task.url, task.mimeType).exists())
     }
 
+    @Test
+    fun `initial foreground denial retries without touching queue or issuing http requests`() =
+        runTest {
+            successfulServer.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "video/mp4")
+                    .setBody("video-content"),
+            )
+            val queued = entity("fgs-denied-queued", successfulServer.url("/queued.mp4").toString())
+            val active =
+                entity("fgs-denied-active", successfulServer.url("/active.mp4").toString())
+                    .copy(status = DownloadStatus.DOWNLOADING.name)
+            val dao = database.downloadTaskDao()
+            dao.insert(queued)
+            dao.insert(active)
+            val foregroundCalls = AtomicInteger(0)
+            val failingForegroundUpdater =
+                ForegroundUpdater { _, _, _: ForegroundInfo ->
+                    foregroundCalls.incrementAndGet()
+                    Futures.immediateFailedFuture<Void>(
+                        ForegroundServiceStartNotAllowedException("Background foreground start denied"),
+                    )
+                }
+
+            val result = createWorker(foregroundUpdater = failingForegroundUpdater).doWork()
+
+            assertEquals(ListenableWorker.Result.retry(), result)
+            assertEquals(0, successfulServer.requestCount)
+            assertEquals(1, foregroundCalls.get())
+            assertEquals(DownloadStatus.QUEUED.name, dao.getById(queued.id)?.status)
+            assertEquals(DownloadStatus.DOWNLOADING.name, dao.getById(active.id)?.status)
+        }
+
+    @Test
+    fun `initial non-denial IllegalStateException is rethrown without modifying queue`() =
+        runTest {
+            val queued = entity("fgs-ise-queued", successfulServer.url("/queued.mp4").toString())
+            val active =
+                entity("fgs-ise-active", successfulServer.url("/active.mp4").toString())
+                    .copy(status = DownloadStatus.DOWNLOADING.name)
+            val dao = database.downloadTaskDao()
+            dao.insert(queued)
+            dao.insert(active)
+            val failingForegroundUpdater =
+                ForegroundUpdater { _, _, _: ForegroundInfo ->
+                    Futures.immediateFailedFuture<Void>(IllegalStateException("WorkSpec is finished"))
+                }
+
+            val thrown =
+                runCatching { createWorker(foregroundUpdater = failingForegroundUpdater).doWork() }
+                    .exceptionOrNull()
+
+            assertEquals(IllegalStateException::class.java, thrown?.javaClass)
+            assertEquals(0, successfulServer.requestCount)
+            assertEquals(DownloadStatus.QUEUED.name, dao.getById(queued.id)?.status)
+            assertEquals(DownloadStatus.DOWNLOADING.name, dao.getById(active.id)?.status)
+        }
+
+    @Test
+    fun `progress foreground denial after promotion finishes download without repeated calls`() =
+        runTest {
+            successfulServer.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "video/mp4")
+                    .setBody("video-content"),
+            )
+            val task = entity("fgs-update-denied", successfulServer.url("/video.mp4").toString())
+            val dao = database.downloadTaskDao()
+            dao.insert(task)
+            val foregroundCalls = AtomicInteger(0)
+            val updater =
+                ForegroundUpdater { _, _, _: ForegroundInfo ->
+                    if (foregroundCalls.incrementAndGet() == 1) {
+                        Futures.immediateFuture(null)
+                    } else {
+                        Futures.immediateFailedFuture<Void>(
+                            ForegroundServiceStartNotAllowedException("Progress update denied"),
+                        )
+                    }
+                }
+
+            val result = createWorker(foregroundUpdater = updater).doWork()
+
+            assertEquals(ListenableWorker.Result.success(), result)
+            assertEquals(DownloadStatus.COMPLETED.name, dao.getById(task.id)?.status)
+            assertEquals(2, foregroundCalls.get())
+        }
+
+    @Test
+    fun `non-denial IllegalStateException during progress foreground update is rethrown`() =
+        runTest {
+            successfulServer.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "video/mp4")
+                    .setBody("video-content"),
+            )
+            val task = entity("fgs-update-ise", successfulServer.url("/video.mp4").toString())
+            val dao = database.downloadTaskDao()
+            dao.insert(task)
+            val foregroundCalls = AtomicInteger(0)
+            val updater =
+                ForegroundUpdater { _, _, _: ForegroundInfo ->
+                    if (foregroundCalls.incrementAndGet() == 1) {
+                        Futures.immediateFuture(null)
+                    } else {
+                        Futures.immediateFailedFuture<Void>(IllegalStateException("WorkSpec replaced"))
+                    }
+                }
+
+            val thrown =
+                runCatching { createWorker(foregroundUpdater = updater).doWork() }
+                    .exceptionOrNull()
+
+            assertEquals(IllegalStateException::class.java, thrown?.javaClass)
+            assertEquals("WorkSpec replaced", thrown?.message)
+            assertEquals(DownloadStatus.QUEUED.name, dao.getById(task.id)?.status)
+        }
+
+    @Test
+    fun `cancellation during foreground promotion is rethrown`() =
+        runTest {
+            val task = entity("fgs-cancelled", successfulServer.url("/video.mp4").toString())
+            database.downloadTaskDao().insert(task)
+            val cancellingForegroundUpdater =
+                ForegroundUpdater { _, _, _: ForegroundInfo ->
+                    Futures.immediateCancelledFuture()
+                }
+
+            val cancelled =
+                try {
+                    createWorker(foregroundUpdater = cancellingForegroundUpdater).doWork()
+                    false
+                } catch (_: CancellationException) {
+                    true
+                }
+
+            assertEquals(true, cancelled)
+        }
+
     private fun createWorker(
         runAttemptCount: Int = 0,
         dao: DownloadTaskDao = database.downloadTaskDao(),
         fileStore: DownloadFileStore = this.fileStore,
+        foregroundUpdater: ForegroundUpdater? = null,
     ): DownloadQueueWorker =
         TestListenableWorkerBuilder<DownloadQueueWorker>(context, runAttemptCount = runAttemptCount)
-            .setWorkerFactory(
+            .apply {
+                if (foregroundUpdater != null) setForegroundUpdater(foregroundUpdater)
+            }.setWorkerFactory(
                 object : WorkerFactory() {
                     override fun createWorker(
                         appContext: Context,

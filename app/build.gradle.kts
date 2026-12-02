@@ -79,7 +79,7 @@ android {
                 "ru",
             )
         versionCode = 17
-        versionName = "1.5.3"
+        versionName = "1.6.0"
         manifestPlaceholders["crashlyticsCollectionEnabled"] = false
     }
 

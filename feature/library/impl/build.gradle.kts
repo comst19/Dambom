@@ -7,13 +7,11 @@ android { namespace = "com.comst19.dambom.feature.library" }
 
 dependencies {
     implementation(projects.feature.library.api)
-    implementation(libs.androidx.appfunctions)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.hilt.work)
     implementation(libs.androidx.work.runtime.ktx)
     ksp(libs.androidx.hilt.compiler)
-    ksp(libs.androidx.appfunctions.compiler)
     testImplementation(libs.androidx.work.testing)
     implementation(libs.mlkit.speech.recognition)
     implementation(libs.play.feature.delivery)

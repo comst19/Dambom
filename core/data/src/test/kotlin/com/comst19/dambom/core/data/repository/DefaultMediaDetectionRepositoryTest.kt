@@ -17,6 +17,7 @@ import okhttp3.mockwebserver.SocketPolicy
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -313,6 +314,54 @@ class DefaultMediaDetectionRepositoryTest {
             )
             assertTrue(result.candidates.all { it.mimeType == "video/mp4" })
             assertEquals("/i/status/869318041078820864", server.takeRequest().path)
+        }
+
+    @Test
+    fun `x post merges repeated source videos and preserves their distinct variants`() =
+        runTest {
+            server.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "application/json")
+                    .setBody(
+                        """
+                        {
+                          "code": 200,
+                          "message": "OK",
+                          "tweet": {
+                            "author": { "name": "Demo", "screen_name": "demo" },
+                            "media": {
+                              "videos": [
+                                { "url": "https://video.twimg.com/first.mp4", "width": 1280, "height": 720 },
+                                {
+                                  "url": "https://video.twimg.com/first.mp4",
+                                  "formats": [
+                                    { "container": "mp4", "url": "https://video.twimg.com/first.mp4" },
+                                    { "container": "mp4", "url": "https://video.twimg.com/480x270/alternate.mp4" }
+                                  ]
+                                },
+                                { "url": "https://video.twimg.com/second.mp4" }
+                              ]
+                            }
+                          }
+                        }
+                        """.trimIndent(),
+                    ),
+            )
+
+            val result = repository.detect("https://x.com/demo/status/123456789") as MediaDetectionResult.Success
+
+            assertEquals(
+                listOf("https://video.twimg.com/first.mp4", "https://video.twimg.com/second.mp4"),
+                result.candidates.map { it.url },
+            )
+            val (first, second) = result.candidates
+            assertNotEquals(first.id, second.id)
+            val variants = first.downloadVariants
+            assertEquals(
+                listOf("https://video.twimg.com/first.mp4", "https://video.twimg.com/480x270/alternate.mp4"),
+                variants.map { it.url },
+            )
+            assertEquals("1280×720", variants.first().quality)
         }
 
     @Test

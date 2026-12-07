@@ -15,7 +15,16 @@ internal fun FxTwitterNetworkResult.toDomain(): MediaDetectionResult =
         is FxTwitterNetworkResult.Success -> {
             MediaDetectionResult.Success(
                 pageTitle = pageTitle,
-                candidates = videos.map(FxTwitterNetworkVideo::toDomain),
+                candidates =
+                    videos
+                        .groupBy { video -> video.sourceUrl.ifBlank { video.variants.first().url } }
+                        .map { (sourceUrl, sourceVideos) ->
+                            val variants =
+                                sourceVideos
+                                    .flatMap(FxTwitterNetworkVideo::variants)
+                                    .distinctBy(FxTwitterNetworkVariant::url)
+                            sourceVideos.first().toDomain(sourceUrl, variants)
+                        },
             )
         }
 
@@ -24,7 +33,10 @@ internal fun FxTwitterNetworkResult.toDomain(): MediaDetectionResult =
         }
     }
 
-private fun FxTwitterNetworkVideo.toDomain(): MediaCandidate {
+private fun FxTwitterNetworkVideo.toDomain(
+    sourceUrl: String,
+    variants: List<FxTwitterNetworkVariant>,
+): MediaCandidate {
     val primary = variants.first()
     return MediaCandidate(
         id = sourceUrl.mediaCandidateId(),

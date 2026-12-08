@@ -327,8 +327,10 @@ class DefaultDownloadRepository
                         else -> dao.getById(id)
                     }
                 } ?: return
-            val localFileName = task.localFileName ?: fileStore.completedFile(id, task.url, task.mimeType).name
-            if (!fileStore.delete(id, localFileName)) throw IOException("Unable to delete download files")
+            val deleted =
+                task.localFileName?.let { fileStore.delete(id, it) }
+                    ?: fileStore.deleteUnrecordedFiles(id, task.url, task.mimeType)
+            if (!deleted) throw IOException("Unable to delete download files")
             if (dao.deleteClaimed(id) == 0) throw IOException("Unable to delete download record")
         }
     }

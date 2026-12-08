@@ -73,6 +73,30 @@ class StreamDownloadFileStoreTest {
     }
 
     @Test
+    fun `query and fragment do not change the stored video extension`() {
+        listOf("webm", "mov", "m4v", "mp4").forEach { extension ->
+            listOf("", "#player", "?token=test#player").forEach { suffix ->
+                val url = "https://example.test/video.$extension$suffix"
+                assertEquals("clip.$extension", store.completedFile("clip", url, null).name)
+            }
+        }
+        assertEquals("clip.webm", store.completedFile("clip", "https://example.test/video#player", "video/webm").name)
+    }
+
+    @Test
+    fun `deleting an unrecorded download removes both possible names`() {
+        val id = "stream-file-test"
+        val url = "https://example.test/video.webm#player"
+        val current = store.completedFile(id, url, null).apply { writeText("") }
+        val legacy = current.resolveSibling("$id.mp4").apply { writeText("video") }
+
+        assertTrue(store.deleteUnrecordedFiles(id, url, null))
+
+        assertFalse(current.exists())
+        assertFalse(legacy.exists())
+    }
+
+    @Test
     fun `deleting a video removes its subtitles and interrupted subtitle output`() {
         val file = store.completedFile("stream-file-test", "https://example.test/video.mp4", "video/mp4")
         file.writeText("video")

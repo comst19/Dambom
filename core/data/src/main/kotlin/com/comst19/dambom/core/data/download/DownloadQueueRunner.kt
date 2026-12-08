@@ -273,8 +273,8 @@ internal class DownloadQueueRunner
             allowRestart: Boolean,
         ): Unit =
             coroutineScope {
-                val recoveredFile = fileStore.completedFile(task.id, task.url, task.mimeType)
-                if (recoveredFile.isFile && recoveredFile.length() > 0L) {
+                val recoveredFile = fileStore.recoverableCompletedFile(task.id, task.url, task.mimeType)
+                if (recoveredFile != null) {
                     complete(task, recoveredFile, recoveredFile.length())
                     return@coroutineScope
                 }

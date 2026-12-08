@@ -71,7 +71,30 @@ internal open class DownloadFileStore
             id: String,
             url: String,
             mimeType: String?,
-        ): File = videoDirectory.resolve(id + fileExtension(url, mimeType))
+        ): File = videoDirectory.resolve(id + fileExtension(url.substringBefore('#'), mimeType))
+
+        fun recoverableCompletedFile(
+            id: String,
+            url: String,
+            mimeType: String?,
+        ): File? = completedFileCandidates(id, url, mimeType).firstOrNull { it.isFile && it.length() > 0L }
+
+        fun deleteUnrecordedFiles(
+            id: String,
+            url: String,
+            mimeType: String?,
+        ): Boolean = deleteFiles(id, completedFileCandidates(id, url, mimeType).map { it.name })
+
+        private fun completedFileCandidates(
+            id: String,
+            url: String,
+            mimeType: String?,
+        ): List<File> {
+            val current = completedFile(id, url, mimeType)
+            // Older downloads could rename the file before recording its name in the database.
+            val legacy = videoDirectory.resolve(id + fileExtension(url, mimeType))
+            return listOf(current, legacy).distinct()
+        }
 
         open fun revokeSharing(localFileName: String) {
             val file = safeResolve(videoDirectory, localFileName) ?: return
@@ -141,12 +164,17 @@ internal open class DownloadFileStore
         open fun delete(
             id: String,
             localFileName: String?,
+        ): Boolean = deleteFiles(id, listOfNotNull(localFileName))
+
+        private fun deleteFiles(
+            id: String,
+            localFileNames: List<String>,
         ): Boolean {
             val files =
                 buildList {
                     add(partialFile(id))
                     add(partialValidatorFile(id))
-                    localFileName?.let { fileName ->
+                    localFileNames.forEach { fileName ->
                         listOf(videoDirectory, privateVideoDirectory).forEach { directory ->
                             safeResolve(directory, fileName)?.let { videoFile ->
                                 val owners = videoAndSidecarFiles(videoFile)

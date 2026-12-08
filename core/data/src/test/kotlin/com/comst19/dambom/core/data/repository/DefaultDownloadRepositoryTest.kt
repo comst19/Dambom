@@ -570,6 +570,27 @@ class DefaultDownloadRepositoryTest {
         }
 
     @Test
+    fun `delete removes a legacy file when its name was never recorded`() =
+        runTest {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val localFile =
+                File(context.filesDir, "videos/$TEST_ID.mp4").apply {
+                    parentFile?.mkdirs()
+                    writeText("video")
+                }
+            val currentFile = localFile.resolveSibling("$TEST_ID.webm").apply { writeText("") }
+            val dao = database.downloadTaskDao()
+            dao.insert(entity(TEST_ID, "media.example").copy(url = "https://media.example/video.webm#player", mimeType = null))
+            repository = createRepository(testScheduler)
+
+            repository.delete(TEST_ID)
+
+            assertEquals(null, dao.getById(TEST_ID))
+            assertTrue(!localFile.exists())
+            assertTrue(!currentFile.exists())
+        }
+
+    @Test
     fun `delete keeps the row when file cleanup is incomplete and succeeds on retry`() =
         runTest {
             val context = ApplicationProvider.getApplicationContext<Context>()

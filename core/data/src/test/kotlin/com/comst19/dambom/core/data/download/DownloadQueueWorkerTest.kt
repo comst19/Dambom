@@ -427,6 +427,26 @@ class DownloadQueueWorkerTest {
         }
 
     @Test
+    fun `recovery finds a file renamed with the old extension before completion was recorded`() =
+        runTest {
+            val url = successfulServer.url("/video.webm#player").toString()
+            val task = entity("legacy-rename", url).copy(status = DownloadStatus.DOWNLOADING.name, mimeType = null)
+            val dao = database.downloadTaskDao()
+            dao.insert(task)
+            val expected = fileStore.completedFile(task.id, url, null)
+            val legacy = expected.resolveSibling("${task.id}.mp4").apply { writeText("complete video") }
+            successfulServer.enqueue(MockResponse().setHeader("Content-Type", "video/webm").setBody("replacement"))
+
+            createWorker().doWork()
+
+            assertEquals(DownloadStatus.COMPLETED.name, dao.getById(task.id)?.status)
+            assertEquals("${task.id}.webm", dao.getById(task.id)?.localFileName)
+            assertEquals("complete video", expected.readText())
+            assertFalse(legacy.exists())
+            assertEquals(0, successfulServer.requestCount)
+        }
+
+    @Test
     fun `pause interrupts stalled headers without counting a network failure`() =
         runTest {
             successfulServer.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))

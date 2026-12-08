@@ -84,6 +84,19 @@ class StreamDownloadFileStoreTest {
     }
 
     @Test
+    fun `deleting an unrecorded download removes both possible names`() {
+        val id = "stream-file-test"
+        val url = "https://example.test/video.webm#player"
+        val current = store.completedFile(id, url, null).apply { writeText("") }
+        val legacy = current.resolveSibling("$id.mp4").apply { writeText("video") }
+
+        assertTrue(store.deleteUnrecordedFiles(id, url, null))
+
+        assertFalse(current.exists())
+        assertFalse(legacy.exists())
+    }
+
+    @Test
     fun `deleting a video removes its subtitles and interrupted subtitle output`() {
         val file = store.completedFile("stream-file-test", "https://example.test/video.mp4", "video/mp4")
         file.writeText("video")

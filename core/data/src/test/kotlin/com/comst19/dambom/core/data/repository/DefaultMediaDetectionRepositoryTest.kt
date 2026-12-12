@@ -313,7 +313,52 @@ class DefaultMediaDetectionRepositoryTest {
                 result.candidates.single().thumbnailUrl,
             )
             assertTrue(result.candidates.all { it.mimeType == "video/mp4" })
+            assertEquals(1, server.requestCount)
             assertEquals("/i/status/869318041078820864", server.takeRequest().path)
+        }
+
+    @Test
+    fun `x post is detected by author after an id lookup returns 404`() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(404))
+            server.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "application/json")
+                    .setBody(X_VIDEO_RESPONSE),
+            )
+
+            val result = repository.detect("https://x.com/FloodSocial/status/869318041078820864/video/1?s=19")
+
+            assertTrue(result is MediaDetectionResult.Success)
+            result as MediaDetectionResult.Success
+            val candidate = result.candidates.single()
+            assertEquals(3, candidate.downloadVariants.size)
+            assertEquals(2, server.requestCount)
+            assertEquals("/i/status/869318041078820864", server.takeRequest().path)
+            assertEquals("/FloodSocial/status/869318041078820864", server.takeRequest().path)
+        }
+
+    @Test
+    fun `x post stays missing when both lookups return 404`() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(404))
+            server.enqueue(MockResponse().setResponseCode(404))
+
+            val result = repository.detect("https://x.com/Example/status/123456789")
+
+            assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA), result)
+            assertEquals(2, server.requestCount)
+        }
+
+    @Test
+    fun `x post without an author does not repeat the id lookup`() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(404))
+
+            val result = repository.detect("https://x.com/i/status/123456789")
+
+            assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA), result)
+            assertEquals(1, server.requestCount)
         }
 
     @Test
@@ -372,6 +417,7 @@ class DefaultMediaDetectionRepositoryTest {
             val result = repository.detect("https://twitter.com/private/status/123456789")
 
             assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.ACCESS_RESTRICTED), result)
+            assertEquals(1, server.requestCount)
             assertEquals("/i/status/123456789", server.takeRequest().path)
         }
 }

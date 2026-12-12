@@ -21,9 +21,13 @@ class FxTwitterNetworkDataSource
         private val json: Json,
     ) {
         suspend fun detect(url: String): FxTwitterNetworkResult? {
-            val statusId = url.xStatusId() ?: return null
+            val (handle, statusId) = url.xStatusPath()?.destructured ?: return null
             return try {
-                fetch(statusId)
+                fetch("i", statusId)
+                    ?: handle
+                        .takeIf { !it.equals("i", ignoreCase = true) && X_HANDLE_REGEX.matches(it) }
+                        ?.let { fetch(it, statusId) }
+                    ?: unsupported(FxTwitterNetworkFailure.NO_MEDIA)
             } catch (_: IOException) {
                 unsupported(FxTwitterNetworkFailure.NETWORK_ERROR)
             } catch (_: SerializationException) {
@@ -31,15 +35,18 @@ class FxTwitterNetworkDataSource
             }
         }
 
-        private suspend fun fetch(statusId: String): FxTwitterNetworkResult =
-            client.newCall(buildRequest(statusId)).executeCancellable { response ->
+        private suspend fun fetch(
+            handle: String,
+            statusId: String,
+        ): FxTwitterNetworkResult? =
+            client.newCall(buildRequest(handle, statusId)).executeCancellable { response ->
                 when {
                     response.code == HTTP_UNAUTHORIZED || response.code == HTTP_FORBIDDEN -> {
                         unsupported(FxTwitterNetworkFailure.ACCESS_RESTRICTED)
                     }
 
                     response.code == HTTP_NOT_FOUND -> {
-                        unsupported(FxTwitterNetworkFailure.NO_MEDIA)
+                        null
                     }
 
                     !response.isSuccessful -> {
@@ -61,19 +68,22 @@ class FxTwitterNetworkDataSource
             }
     }
 
-private fun buildRequest(statusId: String): Request =
+private fun buildRequest(
+    handle: String,
+    statusId: String,
+): Request =
     Request
         .Builder()
-        .url("$FXTWITTER_STATUS_URL$statusId")
+        .url("$FXTWITTER_BASE_URL/$handle/status/$statusId")
         .header("Accept", "application/json")
         .header("User-Agent", FXTWITTER_USER_AGENT)
         .build()
 
-private fun String.xStatusId(): String? {
+private fun String.xStatusPath(): MatchResult? {
     val uri = runCatching { URI(this) }.getOrNull()
     return uri
         ?.takeIf { parsed -> parsed.host?.lowercase() in X_HOSTS }
-        ?.let { parsed -> X_STATUS_PATH_REGEX.matchEntire(parsed.path)?.groupValues?.get(1) }
+        ?.let { parsed -> X_STATUS_PATH_REGEX.matchEntire(parsed.path) }
 }
 
 private fun FxTwitterResponse.toNetworkResult(): FxTwitterNetworkResult =
@@ -164,7 +174,8 @@ private fun FxAuthor.displayName(): String = "$name (@$screenName)"
 private fun unsupported(reason: FxTwitterNetworkFailure) = FxTwitterNetworkResult.Unsupported(reason)
 
 private val WHITESPACE_REGEX = Regex("\\s+")
-private val X_STATUS_PATH_REGEX = Regex("^/(?:[^/]+|i)/status/(\\d+)(?:/.*)?$")
+private val X_STATUS_PATH_REGEX = Regex("^/([^/]+)/status/(\\d+)(?:/.*)?$")
+private val X_HANDLE_REGEX = Regex("[A-Za-z0-9_]{1,15}")
 private val VIDEO_DIMENSIONS_REGEX = Regex("/vid/(\\d+)x(\\d+)/")
 private val X_HOSTS =
     setOf(
@@ -176,7 +187,7 @@ private val X_HOSTS =
         "mobile.twitter.com",
     )
 private const val X_MEDIA_HOST = "video.twimg.com"
-private const val FXTWITTER_STATUS_URL = "https://api.fxtwitter.com/i/status/"
+private const val FXTWITTER_BASE_URL = "https://api.fxtwitter.com"
 private const val FXTWITTER_USER_AGENT = "Dambom/1.0 (public-video-metadata)"
 private const val FX_PRIVATE_TWEET = "PRIVATE_TWEET"
 private const val FX_NOT_FOUND = "NOT_FOUND"

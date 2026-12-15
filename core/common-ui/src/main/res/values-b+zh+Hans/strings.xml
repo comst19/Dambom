@@ -5,4 +5,6 @@
     <string name="playback_play">播放</string>
     <string name="playback_pause">暂停</string>
     <string name="playback_forward">前进 10 秒</string>
+    <string name="playback_previous">上一个视频</string>
+    <string name="playback_next">下一个视频</string>
 </resources>

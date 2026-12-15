@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,6 +77,12 @@ internal fun VideoPlayerPanel(
     onShareLink: () -> Unit,
     modifier: Modifier = Modifier,
     onPlayPauseRequest: (() -> Unit)? = null,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
+    queueIndex: Int = -1,
+    queueCount: Int = 0,
 ) {
     val playPauseState = rememberPlayPauseButtonState(player)
     val metadata by rememberLocalVideoMetadata(task.localFilePath, includeThumbnail = false)
@@ -116,10 +123,27 @@ internal fun VideoPlayerPanel(
             onToggleControls = controls::toggle,
             onControlsInteraction = controls::onInteraction,
             onControlsInteractionChanged = controls::onInteractionChanged,
+            onPrevious = onPrevious,
+            onNext = onNext,
+            hasPrevious = hasPrevious,
+            hasNext = hasNext,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PlaybackOptionsButton(player)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlaybackOptionsButton(
+                player = player,
+            )
             SubtitleToggleButton(interaction)
+            if (queueCount > 1 && queueIndex >= 0) {
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = "${queueIndex + 1} / $queueCount",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Text(
             text = task.title,
@@ -158,6 +182,10 @@ private fun InlineVideoSurface(
     onToggleControls: () -> Unit,
     onControlsInteraction: () -> Unit,
     onControlsInteractionChanged: (Boolean) -> Unit,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
 ) {
     val toggleControlsLabel = stringResource(R.string.player_toggle_controls)
     KeepScreenOnWhilePlaying(player)
@@ -213,6 +241,10 @@ private fun InlineVideoSurface(
                     onPlayPause = onPlayPause,
                     onInteraction = onControlsInteraction,
                     onInteractionChanged = onControlsInteractionChanged,
+                    onPrevious = onPrevious,
+                    onNext = onNext,
+                    hasPrevious = hasPrevious,
+                    hasNext = hasNext,
                 )
             }
         }
@@ -229,6 +261,10 @@ private fun InlineVideoControls(
     onPlayPause: () -> Unit,
     onInteraction: () -> Unit,
     onInteractionChanged: (Boolean) -> Unit,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
 ) {
     val progressState = rememberProgressStateWithTickInterval(player, PROGRESS_TICK_MILLIS)
     DambomPlayerControls(
@@ -243,6 +279,10 @@ private fun InlineVideoControls(
         onInteractionChanged = onInteractionChanged,
         modifier = Modifier.fillMaxSize(),
         timelineModifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        onPrevious = onPrevious,
+        onNext = onNext,
+        hasPrevious = hasPrevious,
+        hasNext = hasNext,
     )
 }
 

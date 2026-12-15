@@ -5,4 +5,6 @@
     <string name="playback_play">ጸወታ</string>
     <string name="playback_pause">ደው ምባል</string>
     <string name="playback_forward">ንቕድሚት 10 ካልኢት</string>
+    <string name="playback_previous">ዝሓለፈ ቪድዮ</string>
+    <string name="playback_next">ዝቕጽል ቪድዮ</string>
 </resources>

@@ -12,6 +12,7 @@ import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.repository.PlaybackHistoryRepository
 import com.comst19.dambom.core.domain.repository.SettingsRepository
 import com.comst19.dambom.feature.library.player.PlaybackHistoryRecorder
+import com.comst19.dambom.feature.library.player.PlaybackQueueHolder
 import com.comst19.dambom.feature.library.player.VideoPlaybackController
 import com.comst19.dambom.feature.library.player.VideoPlaybackListener
 import com.comst19.dambom.feature.library.player.resumePosition
@@ -34,6 +35,7 @@ import kotlinx.coroutines.sync.withLock
 @HiltViewModel(assistedFactory = VideoPlayerViewModel.Factory::class)
 internal class VideoPlayerViewModel
     @AssistedInject
+    @Suppress("LongParameterList")
     constructor(
         @Assisted private val playback: VideoPlaybackController,
         private val historyRepository: PlaybackHistoryRepository,
@@ -41,6 +43,7 @@ internal class VideoPlayerViewModel
         @ApplicationScope private val applicationScope: CoroutineScope,
         private val appEventBus: AppEventBus,
         private val privateVideoSession: PrivateVideoSession,
+        private val playbackQueueHolder: PlaybackQueueHolder,
     ) : ViewModel() {
         @AssistedFactory
         interface Factory {
@@ -68,7 +71,10 @@ internal class VideoPlayerViewModel
         init {
             viewModelScope.launch {
                 privateVideoSession.isUnlocked.collect { unlocked ->
-                    if (!unlocked && privatePlayback) stopUnavailableVideo()
+                    if (!unlocked) {
+                        playbackQueueHolder.clearPrivateQueue()
+                        if (privatePlayback) stopUnavailableVideo()
+                    }
                 }
             }
             playback.setListener(
@@ -146,6 +152,7 @@ internal class VideoPlayerViewModel
             preparation?.cancel()
             requestedId = task.id
             requestedPath = path
+            val autoPlayRequested = playbackQueueHolder.consumeAutoPlay(task.id)
             playRequestedWhilePreparing = false
             resumeCandidate = null
             _resumePromptPosition.value = null
@@ -157,18 +164,29 @@ internal class VideoPlayerViewModel
             preparation =
                 viewModelScope.launch {
                     val saved =
-                        suspendRunCatching {
-                            history.awaitPendingWrites()
-                            historyRepository.getHistory(task.id)
-                        }.onFailure {
-                            appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(R.string.player_history_failure)))
-                        }.getOrNull()
+                        if (autoPlayRequested) {
+                            null
+                        } else {
+                            suspendRunCatching {
+                                history.awaitPendingWrites()
+                                historyRepository.getHistory(task.id)
+                            }.onFailure {
+                                val failure = UiText.Resource(R.string.player_history_failure)
+                                appEventBus.send(AppEvent.ShowSnackbar(failure))
+                            }.getOrNull()
+                        }
                     playback.pause()
-                    resumeCandidate = resumePosition(saved).takeIf { it > 0L }
                     playback.prepare(mediaId = task.id, localFilePath = path, title = task.title)
-                    if (playRequestedWhilePreparing) {
-                        playRequestedWhilePreparing = false
-                        requestPlayPause()
+                    if (autoPlayRequested) {
+                        resumeCandidate = null
+                        _resumePromptPosition.value = null
+                        playback.play()
+                    } else {
+                        resumeCandidate = resumePosition(saved).takeIf { it > 0L }
+                        if (playRequestedWhilePreparing) {
+                            playRequestedWhilePreparing = false
+                            requestPlayPause()
+                        }
                     }
                 }
         }

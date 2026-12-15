@@ -5,4 +5,6 @@
     <string name="playback_play">Ṣiṣẹ</string>
     <string name="playback_pause">Duro</string>
     <string name="playback_forward">Siwaju 10 aaya</string>
+    <string name="playback_previous">Fidio ti tẹlẹ</string>
+    <string name="playback_next">Fidio atẹle</string>
 </resources>

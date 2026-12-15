@@ -28,8 +28,12 @@ import com.comst19.dambom.feature.library.navigation.VideoCompressionKey
 import com.comst19.dambom.feature.library.navigation.VideoSubtitleExportKey
 import com.comst19.dambom.feature.library.navigation.VideoSubtitleKey
 import com.comst19.dambom.feature.library.navigation.VideoTrimKey
+import com.comst19.dambom.feature.library.player.PlaybackQueueHolder
+import com.comst19.dambom.feature.library.player.PlaybackQueuePosition
+import com.comst19.dambom.feature.library.player.resolveQueuePosition
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -57,7 +61,32 @@ internal class LibraryViewModel
         private val playbackHistoryRepository: PlaybackHistoryRepository,
         val privateVideoSession: PrivateVideoSession,
         @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+        private val playbackQueueHolder: PlaybackQueueHolder,
     ) : ViewModel() {
+        @Suppress("LongParameterList")
+        internal constructor(
+            repository: DownloadRepository,
+            settingsRepository: SettingsRepository,
+            navigation: NavigationDispatcher,
+            savedStateHandle: SavedStateHandle,
+            fileManager: LibraryFileManager,
+            appEventBus: AppEventBus,
+            playbackHistoryRepository: PlaybackHistoryRepository,
+            privateVideoSession: PrivateVideoSession,
+            defaultDispatcher: CoroutineDispatcher,
+        ) : this(
+            repository = repository,
+            settingsRepository = settingsRepository,
+            navigation = navigation,
+            savedStateHandle = savedStateHandle,
+            fileManager = fileManager,
+            appEventBus = appEventBus,
+            playbackHistoryRepository = playbackHistoryRepository,
+            privateVideoSession = privateVideoSession,
+            defaultDispatcher = defaultDispatcher,
+            playbackQueueHolder = PlaybackQueueHolder(),
+        )
+
         private val privateVault = MutableStateFlow(false)
         private val selectedId = savedStateHandle.getStateFlow<String?>(SELECTED_ID_KEY, null)
         private val query = savedStateHandle.getStateFlow(QUERY_KEY, "")
@@ -172,6 +201,7 @@ internal class LibraryViewModel
 
         fun lockPrivateVault() {
             privateVideoSession.lock()
+            playbackQueueHolder.clearPrivateQueue()
             selection.value = LibrarySelectionState()
             savedStateHandle[SELECTED_ID_KEY] = null
         }
@@ -207,13 +237,65 @@ internal class LibraryViewModel
         fun openVideo(
             id: String,
             replaceDetail: Boolean = false,
+            playlistIds: List<String> = emptyList(),
         ) {
             val task = uiState.value.videos.firstOrNull { it.id == id }
             if (task?.deletePending != false || task.localFilePath == null) return
+            val isPrivateScope = task.isPrivate || privateVault.value
+            playbackQueueHolder.setQueue(playlistIds.ifEmpty { listOf(id) }, isPrivate = isPrivateScope)
             savedStateHandle[SELECTED_ID_KEY] = id
             viewModelScope.launch {
-                val key = VideoDetailKey(id, isPrivate = task.isPrivate || privateVault.value)
+                val key = VideoDetailKey(id, isPrivate = isPrivateScope)
                 navigation.dispatch(if (replaceDetail) NavigationEvent.Replace(key) else NavigationEvent.Navigate(key))
+            }
+        }
+
+        fun observeQueuePosition(
+            currentId: String,
+            isPrivate: Boolean,
+        ): Flow<PlaybackQueuePosition> {
+            val scopeTasks =
+                if (isPrivate) {
+                    repository.privateCompletedDownloads
+                } else {
+                    repository.completedDownloads
+                }
+            return combine(
+                playbackQueueHolder.queue,
+                scopeTasks,
+                privateVideoSession.isUnlocked,
+            ) { queue, tasks, unlocked ->
+                if (isPrivate && !unlocked) {
+                    PlaybackQueuePosition()
+                } else {
+                    val availableIds =
+                        tasks
+                            .asSequence()
+                            .filter {
+                                !it.deletePending &&
+                                    it.localFilePath != null &&
+                                    it.isPrivate == isPrivate
+                            }.mapTo(hashSetOf(), DownloadTask::id)
+                    resolveQueuePosition(
+                        queue = queue,
+                        currentId = currentId,
+                        currentIsPrivate = isPrivate,
+                        availableIds = availableIds,
+                    )
+                }
+            }.distinctUntilChanged().flowOn(defaultDispatcher)
+        }
+
+        fun switchToQueuedVideo(
+            targetId: String,
+            isPrivate: Boolean,
+            autoPlay: Boolean,
+        ) {
+            if (isPrivate && !privateVideoSession.isUnlocked.value) return
+            if (autoPlay) playbackQueueHolder.requestAutoPlay(targetId)
+            savedStateHandle[SELECTED_ID_KEY] = targetId
+            viewModelScope.launch {
+                navigation.dispatch(NavigationEvent.Replace(VideoDetailKey(targetId, isPrivate = isPrivate)))
             }
         }
 

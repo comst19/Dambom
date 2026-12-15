@@ -48,6 +48,7 @@ import com.comst19.dambom.feature.library.component.VideoPlayerPanel
 import com.comst19.dambom.feature.library.component.rememberLibraryFileActions
 import com.comst19.dambom.feature.library.file.rememberLocalVideoAvailable
 import com.comst19.dambom.feature.library.pip.PipPlatformEffect
+import com.comst19.dambom.feature.library.player.PlaybackQueuePosition
 import com.comst19.dambom.feature.library.player.PlayerInteractionState
 import com.comst19.dambom.feature.library.player.VideoPlayerHost
 import com.comst19.dambom.feature.library.subtitle.playback.SubtitleCueSource
@@ -56,13 +57,14 @@ import com.comst19.dambom.feature.library.vault.PrivateVideoWindowProtection
 import java.io.File
 
 @Composable
-@Suppress("LongParameterList", "LongMethod")
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 internal fun VideoPlayerRoute(
     id: String,
     isPrivate: Boolean = false,
     isVideoFullscreen: Boolean,
     onVideoFullscreenChange: (Boolean) -> Unit,
     onVideoRotate: () -> Unit,
+    onPreserveFullscreenForVideo: (String) -> Unit = {},
     libraryViewModel: LibraryViewModel = hiltViewModel(),
     playerHost: VideoPlayerHost = hiltViewModel(),
     playerViewModel: VideoPlayerViewModel =
@@ -141,6 +143,23 @@ internal fun VideoPlayerRoute(
     }
 
     val playableTask = task?.takeIf { isLocalVideoAvailable }
+    val scopeIsPrivate = task?.isPrivate ?: isPrivate
+    val queuePosition by
+        remember(libraryViewModel, id, scopeIsPrivate) {
+            libraryViewModel.observeQueuePosition(id, scopeIsPrivate)
+        }.collectAsStateWithLifecycle(initialValue = PlaybackQueuePosition())
+
+    fun switchToVideo(
+        targetId: String,
+        autoPlay: Boolean,
+    ) {
+        if (isVideoFullscreen) onPreserveFullscreenForVideo(targetId)
+        libraryViewModel.switchToQueuedVideo(
+            targetId = targetId,
+            isPrivate = scopeIsPrivate,
+            autoPlay = autoPlay,
+        )
+    }
 
     PipPlatformEffect(
         player = playerHost.player,
@@ -167,6 +186,30 @@ internal fun VideoPlayerRoute(
             onPlayPauseRequest = playerViewModel::requestPlayPause,
             isPipContentOnly = pipContentOnly,
             onVideoBoundsChanged = onVideoBoundsChanged,
+            onPrevious =
+                if (queuePosition.hasQueue) {
+                    {
+                        queuePosition.previousId?.let { targetId ->
+                            switchToVideo(targetId, autoPlay = playerHost.player.playWhenReady)
+                        }
+                    }
+                } else {
+                    null
+                },
+            onNext =
+                if (queuePosition.hasQueue) {
+                    {
+                        queuePosition.nextId?.let { targetId ->
+                            switchToVideo(targetId, autoPlay = playerHost.player.playWhenReady)
+                        }
+                    }
+                } else {
+                    null
+                },
+            hasPrevious = queuePosition.previousId != null,
+            hasNext = queuePosition.nextId != null,
+            queueIndex = queuePosition.currentIndex,
+            queueCount = queuePosition.totalCount,
         )
     }
 }
@@ -187,6 +230,12 @@ internal fun VideoPlayerScreen(
     onVideoBoundsChanged: (androidx.compose.ui.unit.IntRect?) -> Unit = {},
     detailState: VideoDetailState = VideoDetailState.NotFound,
     onPlayPauseRequest: (() -> Unit)? = null,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
+    queueIndex: Int = -1,
+    queueCount: Int = 0,
 ) {
     val interaction = rememberSaveable(task?.id, saver = PlayerInteractionState.Saver) { PlayerInteractionState() }
     val subtitleUri = remember(task?.localFilePath) { task?.localFilePath?.let { Uri.fromFile(File(it)) } }
@@ -214,6 +263,10 @@ internal fun VideoPlayerScreen(
             isPipContentOnly = isPipContentOnly,
             onVideoBoundsChanged = onVideoBoundsChanged,
             onPlayPauseRequest = onPlayPauseRequest,
+            onPrevious = onPrevious,
+            onNext = onNext,
+            hasPrevious = hasPrevious,
+            hasNext = hasNext,
         )
     } else {
         AppScreen(
@@ -284,6 +337,12 @@ internal fun VideoPlayerScreen(
                     onOpenOriginal = { fileActions.onOpenOriginal(task) },
                     onCopyLink = { fileActions.onCopyLink(task) },
                     onShareLink = { fileActions.onShareLink(task) },
+                    onPrevious = onPrevious,
+                    onNext = onNext,
+                    hasPrevious = hasPrevious,
+                    hasNext = hasNext,
+                    queueIndex = queueIndex,
+                    queueCount = queueCount,
                     modifier =
                         Modifier
                             .fillMaxSize()

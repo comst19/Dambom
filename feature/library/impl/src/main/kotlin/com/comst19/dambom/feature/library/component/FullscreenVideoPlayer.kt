@@ -85,6 +85,10 @@ internal fun FullscreenVideoPlayer(
     isPipContentOnly: Boolean,
     onVideoBoundsChanged: (IntRect?) -> Unit,
     onPlayPauseRequest: (() -> Unit)? = null,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
 ) {
     val playPauseState = rememberPlayPauseButtonState(player)
     KeepScreenOnWhilePlaying(player, enabled = !isPipContentOnly)
@@ -170,6 +174,10 @@ internal fun FullscreenVideoPlayer(
                             onPlayPauseRequest ?: playPauseState::onClick,
                             controls::onInteraction,
                             controls::onInteractionChanged,
+                            onPrevious,
+                            onNext,
+                            hasPrevious,
+                            hasNext,
                         )
                     }
                 }
@@ -196,6 +204,10 @@ private fun BoxScope.FullscreenOverlayControls(
     onPlayPause: () -> Unit,
     onInteraction: () -> Unit,
     onInteractionChanged: (Boolean) -> Unit,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
 ) {
     val progressState = rememberProgressStateWithTickInterval(player, PROGRESS_TICK_MILLIS)
     Surface(
@@ -248,6 +260,10 @@ private fun BoxScope.FullscreenOverlayControls(
                     ),
                 ).background(Color.Black.copy(alpha = FULLSCREEN_CONTROLS_SCRIM_ALPHA))
                 .padding(horizontal = 24.dp, vertical = 12.dp),
+        onPrevious = onPrevious,
+        onNext = onNext,
+        hasPrevious = hasPrevious,
+        hasNext = hasNext,
     )
 }
 

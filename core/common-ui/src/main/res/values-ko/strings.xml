@@ -4,4 +4,6 @@
     <string name="playback_play">재생</string>
     <string name="playback_pause">일시정지</string>
     <string name="playback_forward">10초 앞으로</string>
+    <string name="playback_previous">이전 영상</string>
+    <string name="playback_next">다음 영상</string>
 </resources>

@@ -5,4 +5,6 @@
     <string name="playback_play">விளையாடு</string>
     <string name="playback_pause">இடைநிறுத்தம்</string>
     <string name="playback_forward">முன்னோக்கி 10 வினாடிகள்</string>
+    <string name="playback_previous">முந்தைய வீடியோ</string>
+    <string name="playback_next">அடுத்த வீடியோ</string>
 </resources>

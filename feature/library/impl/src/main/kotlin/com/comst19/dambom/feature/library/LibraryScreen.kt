@@ -148,10 +148,16 @@ internal fun LibraryRoute(
         onBack = if (privateVault) viewModel::leavePrivateVault else null,
         onChangeSelectedPrivacy = { changePrivacy(uiState.selectedIds) },
         onVideoClick = { task ->
-            if (!privateVault && multiplePanes && !isDetailPaneVisible) onDetailPaneVisibilityChange(true)
-            if (task.id != activeVideoId) {
-                viewModel.openVideo(task.id, replaceDetail = activeVideoId != null)
-            }
+            openLibraryVideo(
+                task = task,
+                privateVault = privateVault,
+                multiplePanes = multiplePanes,
+                isDetailPaneVisible = isDetailPaneVisible,
+                activeVideoId = activeVideoId,
+                visibleVideos = visibleVideos,
+                onDetailPaneVisibilityChange = onDetailPaneVisibilityChange,
+                viewModel = viewModel,
+            )
         },
         showInlineEmptyState = !multiplePanes || !isDetailPaneVisible,
         showDetailPaneControl = multiplePanes && !privateVault,
@@ -304,6 +310,30 @@ private fun rememberBulkExportAction(
         }
     }
 }
+
+@Suppress("LongParameterList")
+private fun openLibraryVideo(
+    task: DownloadTask,
+    privateVault: Boolean,
+    multiplePanes: Boolean,
+    isDetailPaneVisible: Boolean,
+    activeVideoId: String?,
+    visibleVideos: List<DownloadTask>,
+    onDetailPaneVisibilityChange: (Boolean) -> Unit,
+    viewModel: LibraryViewModel,
+) {
+    if (!privateVault && multiplePanes && !isDetailPaneVisible) onDetailPaneVisibilityChange(true)
+    if (task.id != activeVideoId) {
+        viewModel.openVideo(
+            id = task.id,
+            replaceDetail = activeVideoId != null,
+            playlistIds = playableVideoIds(visibleVideos),
+        )
+    }
+}
+
+private fun playableVideoIds(videos: List<DownloadTask>): List<String> =
+    videos.filter { !it.deletePending && it.localFilePath != null }.map(DownloadTask::id)
 
 private fun needsLegacyStoragePermission(
     context: android.content.Context,

@@ -5,4 +5,6 @@
     <string name="playback_play">یاری</string>
     <string name="playback_pause">وەستان</string>
     <string name="playback_forward">پێشەوە 10 چرکە</string>
+    <string name="playback_previous">ڤیدیۆی پێشوو</string>
+    <string name="playback_next">ڤیدیۆی دواتر</string>
 </resources>

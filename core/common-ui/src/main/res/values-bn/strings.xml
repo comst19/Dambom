@@ -5,4 +5,6 @@
     <string name="playback_play">খেলুন</string>
     <string name="playback_pause">বিরতি</string>
     <string name="playback_forward">10 সেকেন্ড ফরোয়ার্ড করুন</string>
+    <string name="playback_previous">আগের ভিডিও</string>
+    <string name="playback_next">পরবর্তী ভিডিও</string>
 </resources>

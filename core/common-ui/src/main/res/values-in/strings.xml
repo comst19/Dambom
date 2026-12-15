@@ -5,4 +5,6 @@
     <string name="playback_play">Mainkan</string>
     <string name="playback_pause">Jeda</string>
     <string name="playback_forward">Maju 10 detik</string>
+    <string name="playback_previous">Video sebelumnya</string>
+    <string name="playback_next">Video berikutnya</string>
 </resources>

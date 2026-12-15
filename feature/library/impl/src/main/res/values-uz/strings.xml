@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Tarjimaning ishlash vaqti</string>
     <string name="subtitle_language_download">Nutq modelini yuklab oling</string>
     <string name="subtitle_language_download_hint">Tanlangan nutq tili uchun nutqni aniqlash modelini tayyorlang. Tarjima modelingiz qayta ishlatiladi.</string>
+    <string name="library_export_selected">Tanlangan videolarni qurilmaga saqlash</string>
+    <string name="library_export_selected_success">%1$d ta video qurilmangizga saqlandi.</string>
+    <string name="library_export_selected_partial">%1$d ta saqlandi; %2$d tasini saqlab boʻlmadi. Saqlanmagan videolar tanlangan holda qoladi.</string>
 </resources>

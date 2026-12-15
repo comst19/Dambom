@@ -5,4 +5,6 @@
     <string name="playback_play">שחק</string>
     <string name="playback_pause">הפסקה</string>
     <string name="playback_forward">קדימה 10 שניות</string>
+    <string name="playback_previous">הסרטון הקודם</string>
+    <string name="playback_next">הסרטון הבא</string>
 </resources>

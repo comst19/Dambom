@@ -52,7 +52,7 @@ internal fun interface DownloadProgressReporter {
 }
 
 @Singleton
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LongParameterList")
 internal class DownloadQueueRunner
     @Inject
     constructor(
@@ -62,7 +62,25 @@ internal class DownloadQueueRunner
         private val fileStore: DownloadFileStore,
         private val notifier: DownloadNotifier,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+        private val autoExporter: DownloadCompletionExporter,
     ) {
+        internal constructor(
+            appContext: Context,
+            dao: DownloadTaskDao,
+            client: OkHttpClient,
+            fileStore: DownloadFileStore,
+            notifier: DownloadNotifier,
+            ioDispatcher: CoroutineDispatcher,
+        ) : this(
+            appContext = appContext,
+            dao = dao,
+            client = client,
+            fileStore = fileStore,
+            notifier = notifier,
+            ioDispatcher = ioDispatcher,
+            autoExporter = DownloadCompletionExporter { _, _, _ -> },
+        )
+
         private val executionMutex = Mutex()
 
         suspend fun run(
@@ -494,6 +512,7 @@ internal class DownloadQueueRunner
             }
             fileStore.partialValidatorFile(task.id).delete()
             fileStore.clearStream(task.id)
+            autoExporter.exportIfEnabled(task, completedFile, downloadedBytes)
             notifier.completed(task.id, task.title)
         }
 

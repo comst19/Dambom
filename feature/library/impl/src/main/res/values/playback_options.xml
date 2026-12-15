@@ -10,4 +10,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">Repeat this video</string>
     <string name="player_options_close">Close</string>
+    <string name="player_continuous_playback">Auto-play next video</string>
 </resources>

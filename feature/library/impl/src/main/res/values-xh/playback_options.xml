@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">Phinda le vidiyo</string>
     <string name="player_options_close">Vala</string>
+    <string name="player_continuous_playback">Dlala ividiyo elandelayo ngokuzenzekelayo</string>
 </resources>

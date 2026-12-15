@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">重複該視頻</string>
     <string name="player_options_close">關閉</string>
+    <string name="player_continuous_playback">自動播放下一個影片</string>
 </resources>

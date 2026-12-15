@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">Herhaal hierdie video</string>
     <string name="player_options_close">Sluit</string>
+    <string name="player_continuous_playback">Speel volgende video outomaties</string>
 </resources>

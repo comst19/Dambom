@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">የትርጉም ጊዜ</string>
     <string name="subtitle_language_download">የንግግር ሞዴል አውርድ</string>
     <string name="subtitle_language_download_hint">ለተመረጠው የንግግር ቋንቋ የንግግር ማወቂያ ሞዴል ያዘጋጁ። የትርጉም ሞዴልዎ እንደገና ጥቅም ላይ ይውላል።</string>
+    <string name="library_export_selected">የተመረጡ ቪዲዮዎችን በመሣሪያ ላይ አስቀምጥ</string>
+    <string name="library_export_selected_success">%1$d ቪዲዮዎች በመሣሪያዎ ላይ ተቀምጠዋል።</string>
+    <string name="library_export_selected_partial">%1$d ተቀምጧል፤ %2$d ማስቀመጥ አልተቻለም። ያልተሳኩ ቪዲዮዎች ተመርጠው ይቀራሉ።</string>
 </resources>

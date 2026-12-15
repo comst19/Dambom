@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.outlined.RepeatOne
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.AlertDialog
@@ -39,7 +40,11 @@ import com.comst19.dambom.core.domain.model.SUPPORTED_PLAYBACK_SPEEDS
 import com.comst19.dambom.feature.library.R
 
 @Composable
-internal fun PlaybackOptionsMenuItems(player: Player) {
+internal fun PlaybackOptionsMenuItems(
+    player: Player,
+    continuousPlayback: Boolean = true,
+    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+) {
     var speed by remember(player) { mutableFloatStateOf(player.playbackParameters.speed) }
     var repeat by remember(player) { mutableStateOf(player.repeatMode == Player.REPEAT_MODE_ONE) }
     var choosingSpeed by remember { mutableStateOf(false) }
@@ -75,6 +80,19 @@ internal fun PlaybackOptionsMenuItems(player: Player) {
         trailingIcon = { Checkbox(checked = repeat, onCheckedChange = null) },
         onClick = { player.repeatMode = if (repeat) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE },
     )
+    onContinuousPlaybackChange?.let { onChange ->
+        DropdownMenuItem(
+            modifier =
+                Modifier.semantics {
+                    role = Role.Checkbox
+                    toggleableState = if (continuousPlayback) ToggleableState.On else ToggleableState.Off
+                },
+            text = { Text(stringResource(R.string.player_continuous_playback)) },
+            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.PlaylistPlay, null) },
+            trailingIcon = { Checkbox(checked = continuousPlayback, onCheckedChange = null) },
+            onClick = { onChange(!continuousPlayback) },
+        )
+    }
     if (choosingSpeed) {
         PlaybackSpeedDialog(
             speed = speed,

@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">Ku celi fiidiyowgan</string>
     <string name="player_options_close">Xidh</string>
+    <string name="player_continuous_playback">Si otomaatig ah u shid fiidiyowga xiga</string>
 </resources>

@@ -238,4 +238,7 @@
     <string name="subtitle_video_cancel_hint">取消导出？未完成的视频将被删除。您的原始视频和字幕将保持不变。</string>
     <string name="subtitle_language_download">下载语音模型</string>
     <string name="subtitle_language_download_hint">为所选口语准备语音识别模型。您的翻译模型将被重复使用。</string>
+    <string name="library_export_selected">将所选视频保存到设备</string>
+    <string name="library_export_selected_success">已将 %1$d 个视频保存到您的设备。</string>
+    <string name="library_export_selected_partial">已保存 %1$d 个；%2$d 个保存失败。失败的视频仍保持选中状态。</string>
 </resources>

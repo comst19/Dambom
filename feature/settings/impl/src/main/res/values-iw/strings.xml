@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">רזולוציה מועדפת</string>
     <string name="settings_shared_resolution">רזולוציה מועדפת</string>
     <string name="settings_shared_fallback">אם לא זמין, השתמש ברזולוציה הגבוהה ביותר מתחת להעדפה שלך, או הנמוכה ביותר כאשר כולם גבוהים יותר.</string>
+    <string name="settings_auto_export_downloads">שמירה אוטומטית של סרטונים שהושלמו במכשיר</string>
+    <string name="settings_auto_export_downloads_description">העתקה אוטומטית של סרטונים ציבוריים שהורדו לאחרונה לתיקייה שבחרת.</string>
 </resources>

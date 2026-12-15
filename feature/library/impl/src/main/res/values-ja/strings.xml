@@ -238,4 +238,7 @@
     <string name="subtitle_video_cancel_hint">エクスポートをキャンセルしますか?未完成の動画は削除されます。元のビデオと字幕は変更されません。</string>
     <string name="subtitle_language_download">音声モデルのダウンロード</string>
     <string name="subtitle_language_download_hint">選択された音声言語の音声認識モデルを準備する。翻訳モデルは再利用されます。</string>
+    <string name="library_export_selected">選択した動画を端末に保存</string>
+    <string name="library_export_selected_success">%1$d件の動画を端末に保存しました。</string>
+    <string name="library_export_selected_partial">%1$d件を保存し、%2$d件の保存に失敗しました。失敗した動画は選択されたままです。</string>
 </resources>

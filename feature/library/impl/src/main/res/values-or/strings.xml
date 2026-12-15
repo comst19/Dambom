@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">ଅନୁବାଦ ଚାଲିବା ସମୟ |</string>
     <string name="subtitle_language_download">ବକ୍ତବ୍ୟ ମଡେଲ୍ ଡାଉନଲୋଡ୍ କରନ୍ତୁ |</string>
     <string name="subtitle_language_download_hint">ମନୋନୀତ କଥିତ ଭାଷା ପାଇଁ ବକ୍ତବ୍ୟ ଚିହ୍ନିବା ମଡେଲ୍ ପ୍ରସ୍ତୁତ କରନ୍ତୁ | ତୁମର ଅନୁବାଦ ମଡେଲ ପୁନ re ବ୍ୟବହାର ହେବ |</string>
+    <string name="library_export_selected">ଚୟନିତ ଭିଡିଓଗୁଡ଼ିକୁ ଡିଭାଇସରେ ସେଭ୍ କରନ୍ତୁ</string>
+    <string name="library_export_selected_success">%1$d ଟି ଭିଡିଓ ଆପଣଙ୍କ ଡିଭାଇସରେ ସେଭ୍ କରାଯାଇଛି।</string>
+    <string name="library_export_selected_partial">%1$d ଟି ସେଭ୍ ହୋଇଛି; %2$d ଟି ସେଭ୍ କରିବାରେ ବିଫଳ ହୋଇଛି। ବିଫଳ ଭିଡିଓଗୁଡ଼ିକ ଚୟନିତ ହୋଇ ରହିବ।</string>
 </resources>

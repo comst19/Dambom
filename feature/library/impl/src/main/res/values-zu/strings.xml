@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Isikhathi sokusebenza sokuhumusha</string>
     <string name="subtitle_language_download">Landa imodeli yenkulumo</string>
     <string name="subtitle_language_download_hint">Lungiselela imodeli yokuqaphela inkulumo yolimi olukhethiwe olukhulunywayo. Imodeli yakho yokuhumusha izophinda isetshenziswe.</string>
+    <string name="library_export_selected">Londoloza amavidiyo akhethiwe kudivayisi</string>
+    <string name="library_export_selected_success">Kulondolozwe amavidiyo angu-%1$d kudivayisi yakho.</string>
+    <string name="library_export_selected_partial">Kulondolozwe angu-%1$d; kuhlulekile ukulondoloza angu-%2$d. Amavidiyo ahlulekile ahlala ekhethiwe.</string>
 </resources>

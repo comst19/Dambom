@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Ixesha lokusebenza loguqulelo</string>
     <string name="subtitle_language_download">Khuphela imodeli yentetho</string>
     <string name="subtitle_language_download_hint">Lungiselela imodeli yokuqaphela intetho yolwimi oluthethiweyo olukhethiweyo. Imodeli yakho yokuguqulela iya kusetyenziswa kwakhona.</string>
+    <string name="library_export_selected">Gcina iividiyo ezikhethiweyo kwisixhobo</string>
+    <string name="library_export_selected_success">Iividiyo ezi-%1$d zigcinwe kwisixhobo sakho.</string>
+    <string name="library_export_selected_partial">Kugcinwe ezi-%1$d; akuphumelelanga ukugcina ezi-%2$d. Iividiyo ezingaphumelelanga zihlala zikhethiwe.</string>
 </resources>

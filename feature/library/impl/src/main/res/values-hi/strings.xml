@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">अनुवाद रनटाइम</string>
     <string name="subtitle_language_download">भाषण मॉडल डाउनलोड करें</string>
     <string name="subtitle_language_download_hint">चयनित बोली जाने वाली भाषा के लिए वाक् पहचान मॉडल तैयार करें। आपके अनुवाद मॉडल का पुन: उपयोग किया जाएगा.</string>
+    <string name="library_export_selected">चयनित वीडियो डिवाइस में सहेजें</string>
+    <string name="library_export_selected_success">%1$d वीडियो आपके डिवाइस में सहेजे गए।</string>
+    <string name="library_export_selected_partial">%1$d सहेजे गए; %2$d सहेजने में विफल रहे। विफल वीडियो चयनित बने रहते हैं।</string>
 </resources>

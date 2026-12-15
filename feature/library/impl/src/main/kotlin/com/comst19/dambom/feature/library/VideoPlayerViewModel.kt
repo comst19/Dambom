@@ -12,6 +12,7 @@ import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.repository.PlaybackHistoryRepository
 import com.comst19.dambom.core.domain.repository.SettingsRepository
 import com.comst19.dambom.feature.library.player.PlaybackHistoryRecorder
+import com.comst19.dambom.feature.library.player.PlaybackQueueHolder
 import com.comst19.dambom.feature.library.player.VideoPlaybackController
 import com.comst19.dambom.feature.library.player.VideoPlaybackListener
 import com.comst19.dambom.feature.library.player.resumePosition
@@ -22,11 +23,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -34,6 +40,7 @@ import kotlinx.coroutines.sync.withLock
 @HiltViewModel(assistedFactory = VideoPlayerViewModel.Factory::class)
 internal class VideoPlayerViewModel
     @AssistedInject
+    @Suppress("LongParameterList")
     constructor(
         @Assisted private val playback: VideoPlaybackController,
         private val historyRepository: PlaybackHistoryRepository,
@@ -41,6 +48,7 @@ internal class VideoPlayerViewModel
         @ApplicationScope private val applicationScope: CoroutineScope,
         private val appEventBus: AppEventBus,
         private val privateVideoSession: PrivateVideoSession,
+        private val playbackQueueHolder: PlaybackQueueHolder,
     ) : ViewModel() {
         @AssistedFactory
         interface Factory {
@@ -52,14 +60,27 @@ internal class VideoPlayerViewModel
         private var requestedId: String? = null
         private var requestedPath: String? = null
         private var privatePlayback = false
+        private var uiVisible = true
         private var playRequestedWhilePreparing = false
         private var progressJob: Job? = null
         private val speedWrites = Mutex()
+        private val continuousWrites = Mutex()
         private var applyingSavedSpeed = false
         private var speedSelected = false
         private var resumeCandidate: Long? = null
         private val _resumePromptPosition = MutableStateFlow<Long?>(null)
         val resumePromptPosition = _resumePromptPosition.asStateFlow()
+        private val _advanceToNextEvent = Channel<String>(Channel.BUFFERED)
+        val advanceToNextEvent = _advanceToNextEvent.receiveAsFlow()
+        val continuousPlayback: StateFlow<Boolean> =
+            settingsRepository.settings
+                .map { it.continuousPlayback }
+                .distinctUntilChanged()
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.Eagerly,
+                    initialValue = true,
+                )
         private val history =
             PlaybackHistoryRecorder(historyRepository, applicationScope) {
                 appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(R.string.player_history_failure)))
@@ -68,7 +89,10 @@ internal class VideoPlayerViewModel
         init {
             viewModelScope.launch {
                 privateVideoSession.isUnlocked.collect { unlocked ->
-                    if (!unlocked && privatePlayback) stopUnavailableVideo()
+                    if (!unlocked) {
+                        playbackQueueHolder.clearPrivateQueue()
+                        if (privatePlayback) stopUnavailableVideo()
+                    }
                 }
             }
             playback.setListener(
@@ -104,6 +128,9 @@ internal class VideoPlayerViewModel
 
                     override fun onPlaybackEnded() {
                         history.save(playback.currentProgress)
+                        if (canAutoAdvance()) {
+                            (playback.currentMediaId ?: requestedId)?.let(_advanceToNextEvent::trySend)
+                        }
                     }
 
                     override fun onPlaybackSpeedChanged(speed: Float) {
@@ -146,6 +173,7 @@ internal class VideoPlayerViewModel
             preparation?.cancel()
             requestedId = task.id
             requestedPath = path
+            val autoPlayRequested = playbackQueueHolder.consumeAutoPlay(task.id)
             playRequestedWhilePreparing = false
             resumeCandidate = null
             _resumePromptPosition.value = null
@@ -157,20 +185,43 @@ internal class VideoPlayerViewModel
             preparation =
                 viewModelScope.launch {
                     val saved =
-                        suspendRunCatching {
-                            history.awaitPendingWrites()
-                            historyRepository.getHistory(task.id)
-                        }.onFailure {
-                            appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(R.string.player_history_failure)))
-                        }.getOrNull()
+                        if (autoPlayRequested) {
+                            null
+                        } else {
+                            suspendRunCatching {
+                                history.awaitPendingWrites()
+                                historyRepository.getHistory(task.id)
+                            }.onFailure {
+                                val failure = UiText.Resource(R.string.player_history_failure)
+                                appEventBus.send(AppEvent.ShowSnackbar(failure))
+                            }.getOrNull()
+                        }
                     playback.pause()
-                    resumeCandidate = resumePosition(saved).takeIf { it > 0L }
                     playback.prepare(mediaId = task.id, localFilePath = path, title = task.title)
-                    if (playRequestedWhilePreparing) {
-                        playRequestedWhilePreparing = false
-                        requestPlayPause()
+                    if (autoPlayRequested) {
+                        resumeCandidate = null
+                        _resumePromptPosition.value = null
+                        playback.play()
+                    } else {
+                        resumeCandidate = resumePosition(saved).takeIf { it > 0L }
+                        if (playRequestedWhilePreparing) {
+                            playRequestedWhilePreparing = false
+                            requestPlayPause()
+                        }
                     }
                 }
+        }
+
+        fun setContinuousPlayback(enabled: Boolean) {
+            applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                continuousWrites.withLock {
+                    suspendRunCatching { settingsRepository.setContinuousPlayback(enabled) }
+                        .onFailure {
+                            val message = UiText.Resource(R.string.player_settings_failure)
+                            appEventBus.send(AppEvent.ShowSnackbar(message))
+                        }
+                }
+            }
         }
 
         fun requestPlayPause() {
@@ -207,13 +258,20 @@ internal class VideoPlayerViewModel
             _resumePromptPosition.value = null
         }
 
-        fun onUiStarted() = applyPlaybackCommand(visibilityState.onStarted())
+        fun onUiStarted() {
+            uiVisible = true
+            applyPlaybackCommand(visibilityState.onStarted())
+        }
 
-        fun onUiResumed() = applyPlaybackCommand(visibilityState.onResumed())
+        fun onUiResumed() {
+            uiVisible = true
+            applyPlaybackCommand(visibilityState.onResumed())
+        }
 
         fun onUiPaused() = applyPlaybackCommand(visibilityState.onPaused())
 
         fun onUiStopped() {
+            uiVisible = false
             playRequestedWhilePreparing = false
             history.save(playback.currentProgress)
             applyPlaybackCommand(visibilityState.onStopped(playback.playWhenReady))
@@ -252,6 +310,11 @@ internal class VideoPlayerViewModel
             history.reset()
             applyPlaybackCommand(visibilityState.onDisposed())
             playback.release()
+        }
+
+        private fun canAutoAdvance(): Boolean {
+            val scopePermitted = !privatePlayback || privateVideoSession.isUnlocked.value
+            return continuousPlayback.value && uiVisible && scopePermitted
         }
 
         private fun isAlreadyPreparedOrPending(

@@ -5,4 +5,6 @@
     <string name="playback_play">ಪ್ಲೇ</string>
     <string name="playback_pause">ವಿರಾಮ</string>
     <string name="playback_forward">ಫಾರ್ವರ್ಡ್ 10 ಸೆಕೆಂಡುಗಳು</string>
+    <string name="playback_previous">ಹಿಂದಿನ ವೀಡಿಯೊ</string>
+    <string name="playback_next">ಮುಂದಿನ ವೀಡಿಯೊ</string>
 </resources>

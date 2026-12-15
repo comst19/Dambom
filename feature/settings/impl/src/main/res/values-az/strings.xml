@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Seçilmiş çözünürlük</string>
     <string name="settings_shared_resolution">Seçilmiş çözünürlük</string>
     <string name="settings_shared_fallback">Əgər mövcud deyilsə, üstünlük verdiyinizdən aşağıdakı ən yüksək çözünürlüğü istifadə edin, ya da hamısı daha yüksək olduqda ən aşağısını.</string>
+    <string name="settings_auto_export_downloads">Tamamlanmış videoları cihaza avtomatik saxla</string>
+    <string name="settings_auto_export_downloads_description">Yeni endirilmiş ictimai videoları seçdiyiniz qovluğa avtomatik köçürün.</string>
 </resources>

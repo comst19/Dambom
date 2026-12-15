@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">இந்த காணொளியை மறுபடி பிளே செய்யவும்</string>
     <string name="player_options_close">மூடு</string>
+    <string name="player_continuous_playback">அடுத்த வீடியோவைத் தானாக இயக்கு</string>
 </resources>

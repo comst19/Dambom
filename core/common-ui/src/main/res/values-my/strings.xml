@@ -5,4 +5,6 @@
     <string name="playback_play">ကစားပါ။</string>
     <string name="playback_pause">ခဏရပ်ပါ။</string>
     <string name="playback_forward">ရှေ့သို့ 10 စက္ကန့်</string>
+    <string name="playback_previous">ယခင်ဗီဒီယို</string>
+    <string name="playback_next">နောက်ဗီဒီယို</string>
 </resources>

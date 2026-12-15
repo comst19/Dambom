@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ترجيحي قرارداد</string>
     <string name="settings_shared_resolution">ترجيحي قرارداد</string>
     <string name="settings_shared_fallback">جيڪڏهن دستياب نه هجي، استعمال ڪريو سڀ کان وڌيڪ ريزوليوشن توهان جي ترجيح هيٺ، يا گهٽ ۾ گهٽ جڏهن سڀ وڌيڪ آهن.</string>
+    <string name="settings_auto_export_downloads">مڪمل ٿيل وڊيوز پاڻمرادو ڊيوائس ۾ محفوظ ڪريو</string>
+    <string name="settings_auto_export_downloads_description">نئين ڊائونلوڊ ڪيل عوامي وڊيوز کي توهان جي چونڊيل فولڊر ۾ پاڻمرادو نقل ڪريو.</string>
 </resources>

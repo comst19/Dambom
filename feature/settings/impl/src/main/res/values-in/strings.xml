@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Resolusi pilihan</string>
     <string name="settings_shared_resolution">Resolusi pilihan</string>
     <string name="settings_shared_fallback">Jika tidak tersedia, gunakan resolusi tertinggi di bawah preferensi Anda, atau resolusi terendah jika semuanya lebih tinggi.</string>
+    <string name="settings_auto_export_downloads">Simpan otomatis video yang selesai ke perangkat</string>
+    <string name="settings_auto_export_downloads_description">Salin video publik yang baru diunduh ke folder pilihan Anda secara otomatis.</string>
 </resources>

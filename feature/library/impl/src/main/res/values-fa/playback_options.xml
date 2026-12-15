@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">تکرار این ویدیو</string>
     <string name="player_options_close">بستن</string>
+    <string name="player_continuous_playback">پخش خودکار ویدیوی بعدی</string>
 </resources>

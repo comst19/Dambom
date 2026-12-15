@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">ಅನುವಾದ ರನ್ಟೈಮ್</string>
     <string name="subtitle_language_download">ಮಾತಿನ ಮಾದರಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="subtitle_language_download_hint">ಆಯ್ದ ಮಾತನಾಡುವ ಭಾಷೆಗಾಗಿ ಭಾಷಣ ಗುರುತಿಸುವಿಕೆ ಮಾದರಿಯನ್ನು ತಯಾರಿಸಿ. ನಿಮ್ಮ ಅನುವಾದ ಮಾದರಿಯನ್ನು ಮರುಬಳಕೆ ಮಾಡಲಾಗುತ್ತದೆ.</string>
+    <string name="library_export_selected">ಆಯ್ಕೆಮಾಡಿದ ವೀಡಿಯೊಗಳನ್ನು ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿ</string>
+    <string name="library_export_selected_success">%1$d ವೀಡಿಯೊಗಳನ್ನು ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.</string>
+    <string name="library_export_selected_partial">%1$d ಉಳಿಸಲಾಗಿದೆ; %2$d ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ. ವಿಫಲವಾದ ವೀಡಿಯೊಗಳು ಆಯ್ಕೆಯಾಗಿ ಉಳಿಯುತ್ತವೆ.</string>
 </resources>

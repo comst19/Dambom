@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Resolución preferida</string>
     <string name="settings_shared_resolution">Resolución preferida</string>
     <string name="settings_shared_fallback">Si no está disponible, utilice la resolución más alta por debajo de su preferencia, o la más baja cuando todas sean superiores.</string>
+    <string name="settings_auto_export_downloads">Guardar automáticamente en el dispositivo al completar</string>
+    <string name="settings_auto_export_downloads_description">Copia automáticamente los videos públicos recién descargados en la carpeta elegida.</string>
 </resources>

@@ -109,4 +109,6 @@
     <string name="language_chinese_traditional" translatable="false">繁體中文</string>
     <string name="language_japanese" translatable="false">日本語</string>
     <string name="language_spanish" translatable="false">Español</string>
+    <string name="settings_auto_export_downloads">Auto-save completed videos to device</string>
+    <string name="settings_auto_export_downloads_description">Copy newly downloaded public videos to your chosen folder automatically.</string>
 </resources>

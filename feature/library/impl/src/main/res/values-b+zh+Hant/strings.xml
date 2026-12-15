@@ -238,4 +238,7 @@
     <string name="subtitle_video_cancel_hint">取消匯出？未完成的影片將被刪除。您的原始影片和字幕將保持不變。</string>
     <string name="subtitle_language_download">下載語音模型</string>
     <string name="subtitle_language_download_hint">為所選口語準備語音辨識模型。您的翻譯模型將會重複使用。</string>
+    <string name="library_export_selected">將所選影片儲存至裝置</string>
+    <string name="library_export_selected_success">已將 %1$d 部影片儲存至您的裝置。</string>
+    <string name="library_export_selected_partial">已儲存 %1$d 部；%2$d 部儲存失敗。失敗的影片仍會保持選取狀態。</string>
 </resources>

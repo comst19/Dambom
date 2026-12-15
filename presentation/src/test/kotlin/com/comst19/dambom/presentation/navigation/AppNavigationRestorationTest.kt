@@ -279,6 +279,23 @@ class AppNavigationRestorationTest {
         assertEquals(listOf(false), harness.fullscreenCallbacks)
     }
 
+    @Test
+    fun `preserved fullscreen switch keeps fullscreen active across Replace without intermediate false`() {
+        val harness = mountDambomAppHarness(config)
+        harness.seedNonDefaultPanelsAndFullscreen(navigateToLibraryFirst = true)
+        harness.fullscreenCallbacks.clear()
+
+        composeRule.runOnIdle {
+            harness.context().onPreserveFullscreenForVideo("next-video")
+        }
+        harness.dispatch(NavigationEvent.Replace(VideoDetailKey("next-video", isPrivate = true)))
+        composeRule.waitForIdle()
+
+        assertEquals(VideoDetailKey("next-video", isPrivate = true), harness.context().state.currentKey)
+        assertTrue(harness.context().isVideoFullscreen())
+        assertTrue(harness.fullscreenCallbacks.isEmpty())
+    }
+
     private fun mountDambomAppHarness(navigationConfig: NavigationConfig): DambomAppHarness {
         val harness = DambomAppHarness()
         composeRule.setContent {

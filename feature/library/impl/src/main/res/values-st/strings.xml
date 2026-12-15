@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Nako ea ho fetolela</string>
     <string name="subtitle_language_download">Khoasolla mofuta oa puo</string>
     <string name="subtitle_language_download_hint">Lokisetsa mohlala oa temoho ea puo bakeng sa puo e khethiloeng e buuoang. Mofuta oa hau oa ho fetolela o tla sebelisoa hape.</string>
+    <string name="library_export_selected">Boloka livideo tse khethiloeng sesebelisoeng</string>
+    <string name="library_export_selected_success">Livideo tse %1$d li bolokiloe sesebelisoeng sa hau.</string>
+    <string name="library_export_selected_partial">Ho bolokiloe %1$d; ho hlolehile ho boloka %2$d. Livideo tse hlolehileng li lula li khethiloe.</string>
 </resources>

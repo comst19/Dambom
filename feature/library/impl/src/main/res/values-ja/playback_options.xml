@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">このビデオを繰り返します</string>
     <string name="player_options_close">閉じる</string>
+    <string name="player_continuous_playback">次の動画を自動再生</string>
 </resources>

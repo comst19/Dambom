@@ -5,4 +5,6 @@
     <string name="playback_play">Kosakana</string>
     <string name="playback_pause">Kopema mwa moke</string>
     <string name="playback_forward">Kokende liboso 10 secondes</string>
+    <string name="playback_previous">Video ya liboso</string>
+    <string name="playback_next">Video oyo elandi</string>
 </resources>

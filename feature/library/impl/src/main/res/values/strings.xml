@@ -237,4 +237,7 @@
     <string name="subtitle_video_cancel_hint">Cancel export? The unfinished video will be deleted. Your original video and subtitles will stay unchanged.</string>
     <string name="subtitle_language_download">Download speech model</string>
     <string name="subtitle_language_download_hint">Prepare the speech recognition model for the selected spoken language. Your translation model will be reused.</string>
+    <string name="library_export_selected">Save selected videos to device</string>
+    <string name="library_export_selected_success">Saved %1$d videos to your device.</string>
+    <string name="library_export_selected_partial">Saved %1$d; failed to save %2$d. Failed videos remain selected.</string>
 </resources>

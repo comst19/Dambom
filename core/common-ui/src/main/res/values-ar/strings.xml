@@ -5,4 +5,6 @@
     <string name="playback_play">العب</string>
     <string name="playback_pause">وقفة</string>
     <string name="playback_forward">تقديم 10 ثواني</string>
+    <string name="playback_previous">الفيديو السابق</string>
+    <string name="playback_next">الفيديو التالي</string>
 </resources>

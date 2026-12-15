@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">Maimaici wannan bidiyo</string>
     <string name="player_options_close">Rufe</string>
+    <string name="player_continuous_playback">Kunna bidiyo na gaba ta atomatik</string>
 </resources>

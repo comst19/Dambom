@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Mkpebi masịrị</string>
     <string name="settings_shared_resolution">Mkpebi masịrị</string>
     <string name="settings_shared_fallback">Ọ bụrụ na-adịghị, jiri mkpebi kacha elu n\'okpuru mmasị gị, ma ọ bụ nke kacha ala mgbe ha niile dị elu.</string>
+    <string name="settings_auto_export_downloads">Chekwaa vidio emechara na ngwaọrụ na-akpaghị aka</string>
+    <string name="settings_auto_export_downloads_description">Detuo vidio ọha ebudatara ọhụrụ gaa na nchekwa ị họọrọ na-akpaghị aka.</string>
 </resources>

@@ -5,4 +5,6 @@
     <string name="playback_play">ଖେଳ |</string>
     <string name="playback_pause">ବିରତି |</string>
     <string name="playback_forward">10 ସେକେଣ୍ଡ୍ ଅଗ୍ରଗାମୀ କରନ୍ତୁ |</string>
+    <string name="playback_previous">ପୂର୍ବବର୍ତ୍ତୀ ଭିଡିଓ</string>
+    <string name="playback_next">ପରବର୍ତ୍ତୀ ଭିଡିଓ</string>
 </resources>

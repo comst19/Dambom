@@ -14,6 +14,7 @@ import androidx.core.net.toUri
 import com.comst19.dambom.core.common.io.videoSubtitleFile
 import com.comst19.dambom.core.coroutine.IoDispatcher
 import com.comst19.dambom.core.domain.model.DownloadTask
+import com.comst19.dambom.core.domain.repository.DeviceVideoExporter
 import com.comst19.dambom.feature.library.export.ExportDocumentStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,7 +33,7 @@ internal class LibraryFileManager
         @ApplicationContext private val context: Context,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
         private val documents: ExportDocumentStore,
-    ) {
+    ) : DeviceVideoExporter {
         suspend fun hasSubtitles(task: DownloadTask): Boolean =
             withContext(ioDispatcher) {
                 task.localFilePath?.let(::File)?.let { it.videoSubtitleFile().isFile } == true
@@ -47,7 +48,7 @@ internal class LibraryFileManager
 
         suspend fun discardExport(destinationUri: String) = documents.discard(destinationUri.toUri())
 
-        suspend fun exportToConfiguredLocation(
+        override suspend fun exportToConfiguredLocation(
             task: DownloadTask,
             treeUri: String?,
         ) = withContext(ioDispatcher) {
@@ -63,7 +64,17 @@ internal class LibraryFileManager
             }
         }
 
-        suspend fun hasPersistedTreePermission(treeUri: String): Boolean = hasPersistedTreePermission(treeUri.toUri())
+        suspend fun exportToTree(
+            task: DownloadTask,
+            treeUri: String,
+        ) = withContext(ioDispatcher) {
+            task.requireLocalFile().copyToTree(task, treeUri.toUri())
+        }
+
+        override suspend fun hasPersistedTreePermission(treeUri: String): Boolean {
+            val parsedUri = treeUri.toUri()
+            return hasPersistedTreePermission(parsedUri)
+        }
 
         private suspend fun hasPersistedTreePermission(treeUri: Uri): Boolean =
             withContext(ioDispatcher) {

@@ -128,6 +128,10 @@ internal class SettingsViewModel
             }
         }
 
+        fun setAutoExportCompletedDownloads(enabled: Boolean) {
+            launchSettingUpdate { repository.setAutoExportCompletedDownloads(enabled) }
+        }
+
         fun setDownloadDirectory(treeUri: String) {
             viewModelScope.launch(ioDispatcher) {
                 downloadLocationMutex.withLock {

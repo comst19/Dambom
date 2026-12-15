@@ -16,6 +16,8 @@ import androidx.compose.material.icons.outlined.Forward10
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Replay10
+import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,17 +51,38 @@ fun DambomPlayerControls(
     onInteractionChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
     timelineModifier: Modifier = Modifier,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
 ) {
+    val previousInteractionSource = remember { MutableInteractionSource() }
     val rewindInteractionSource = remember { MutableInteractionSource() }
     val playPauseInteractionSource = remember { MutableInteractionSource() }
     val forwardInteractionSource = remember { MutableInteractionSource() }
+    val nextInteractionSource = remember { MutableInteractionSource() }
+    val isPreviousPressed by previousInteractionSource.collectIsPressedAsState()
     val isRewindPressed by rewindInteractionSource.collectIsPressedAsState()
     val isPlayPausePressed by playPauseInteractionSource.collectIsPressedAsState()
     val isForwardPressed by forwardInteractionSource.collectIsPressedAsState()
+    val isNextPressed by nextInteractionSource.collectIsPressedAsState()
     var isTimelineInteracting by remember { mutableStateOf(false) }
 
-    LaunchedEffect(isTimelineInteracting, isRewindPressed, isPlayPausePressed, isForwardPressed) {
-        val isInteracting = isTimelineInteracting || isRewindPressed || isPlayPausePressed || isForwardPressed
+    LaunchedEffect(
+        isTimelineInteracting,
+        isPreviousPressed,
+        isRewindPressed,
+        isPlayPausePressed,
+        isForwardPressed,
+        isNextPressed,
+    ) {
+        val isInteracting =
+            isTimelineInteracting ||
+                isPreviousPressed ||
+                isRewindPressed ||
+                isPlayPausePressed ||
+                isForwardPressed ||
+                isNextPressed
         onInteractionChanged(isInteracting)
         if (isInteracting) onInteraction()
     }
@@ -73,9 +96,15 @@ fun DambomPlayerControls(
                 onPlayPause = onPlayPause,
                 onInteraction = onInteraction,
                 contentColor = contentColor,
+                previousInteractionSource = previousInteractionSource,
                 rewindInteractionSource = rewindInteractionSource,
                 playPauseInteractionSource = playPauseInteractionSource,
                 forwardInteractionSource = forwardInteractionSource,
+                nextInteractionSource = nextInteractionSource,
+                onPrevious = onPrevious,
+                onNext = onNext,
+                hasPrevious = hasPrevious,
+                hasNext = hasNext,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
@@ -148,6 +177,7 @@ private fun PlaybackTimeline(
 }
 
 @Composable
+@Suppress("LongParameterList", "LongMethod")
 private fun PlaybackButtons(
     player: Player,
     showPlay: Boolean,
@@ -155,16 +185,42 @@ private fun PlaybackButtons(
     onPlayPause: () -> Unit,
     onInteraction: () -> Unit,
     contentColor: Color,
+    previousInteractionSource: MutableInteractionSource,
     rewindInteractionSource: MutableInteractionSource,
     playPauseInteractionSource: MutableInteractionSource,
     forwardInteractionSource: MutableInteractionSource,
+    nextInteractionSource: MutableInteractionSource,
+    onPrevious: (() -> Unit)?,
+    onNext: (() -> Unit)?,
+    hasPrevious: Boolean,
+    hasNext: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val showQueueControls = onPrevious != null || onNext != null
+    val seekPlaySpacing = if (showQueueControls) 8.dp else 12.dp
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (showQueueControls) {
+            IconButton(
+                onClick = {
+                    onInteraction()
+                    onPrevious?.invoke()
+                },
+                enabled = hasPrevious && onPrevious != null,
+                modifier = Modifier.size(PLAYER_CONTROL_SIZE),
+                interactionSource = previousInteractionSource,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.SkipPrevious,
+                    contentDescription = stringResource(R.string.playback_previous),
+                    tint = contentColor,
+                )
+            }
+            Spacer(Modifier.width(4.dp))
+        }
         IconButton(
             onClick = {
                 onInteraction()
@@ -180,7 +236,7 @@ private fun PlaybackButtons(
                 tint = contentColor,
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(seekPlaySpacing))
         IconButton(
             onClick = {
                 onInteraction()
@@ -197,7 +253,7 @@ private fun PlaybackButtons(
                 tint = contentColor,
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(seekPlaySpacing))
         IconButton(
             onClick = {
                 onInteraction()
@@ -212,6 +268,24 @@ private fun PlaybackButtons(
                 contentDescription = stringResource(R.string.playback_forward),
                 tint = contentColor,
             )
+        }
+        if (showQueueControls) {
+            Spacer(Modifier.width(4.dp))
+            IconButton(
+                onClick = {
+                    onInteraction()
+                    onNext?.invoke()
+                },
+                enabled = hasNext && onNext != null,
+                modifier = Modifier.size(PLAYER_CONTROL_SIZE),
+                interactionSource = nextInteractionSource,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.SkipNext,
+                    contentDescription = stringResource(R.string.playback_next),
+                    tint = contentColor,
+                )
+            }
         }
     }
 }

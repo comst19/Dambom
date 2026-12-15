@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">ਇਸ ਵੀਡੀਓ ਨੂੰ ਦੁਹਰਾਓ</string>
     <string name="player_options_close">ਬੰਦ ਕਰੋ</string>
+    <string name="player_continuous_playback">ਅਗਲਾ ਵੀਡੀਓ ਆਪਣੇ ਆਪ ਚਲਾਓ</string>
 </resources>

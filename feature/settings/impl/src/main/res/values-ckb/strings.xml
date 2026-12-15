@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">چارەسەری پەسەندکراو</string>
     <string name="settings_shared_resolution">چارەسەری پەسەندکراو</string>
     <string name="settings_shared_fallback">ئەگەر بەردەست نەبوو، بەرزترین ووردبینی لە ژێر ئارەزووی خۆت بەکاربێنە، یان نزمترین کاتێک هەموویان بەرزترن.</string>
+    <string name="settings_auto_export_downloads">پاشەکەوتکردنی خۆکاری ڤیدیۆ تەواوبووەکان لەسەر ئامێر</string>
+    <string name="settings_auto_export_downloads_description">لەبەرگرتنەوەی خۆکاری ڤیدیۆ گشتییە تازە داگیراوەکان بۆ ناو بوخچە هەڵبژێردراوەکەت.</string>
 </resources>

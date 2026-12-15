@@ -54,6 +54,14 @@ class DefaultSettingsRepositoryTest {
                 val downloadLocation = awaitItem()
                 assertEquals(false, downloadLocation.useConfiguredDownloadLocation)
                 assertEquals("content://downloads/tree/dambom", downloadLocation.downloadTreeUri)
+                assertEquals(false, downloadLocation.autoExportCompletedDownloads)
+                assertEquals(true, downloadLocation.continuousPlayback)
+
+                repository.setAutoExportCompletedDownloads(true)
+                assertEquals(true, awaitItem().autoExportCompletedDownloads)
+
+                repository.setContinuousPlayback(false)
+                assertEquals(false, awaitItem().continuousPlayback)
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -103,5 +111,13 @@ private class FakeSettingsDataSource : SettingsDataSource {
                 useConfiguredDownloadLocation = enabled,
                 downloadTreeUri = treeUri,
             )
+    }
+
+    override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) {
+        settingsState.value = settingsState.value.copy(autoExportCompletedDownloads = enabled)
+    }
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) {
+        settingsState.value = settingsState.value.copy(continuousPlayback = enabled)
     }
 }

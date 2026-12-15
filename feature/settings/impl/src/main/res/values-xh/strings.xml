@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Isisombululo esikhethiweyo</string>
     <string name="settings_shared_resolution">Isisombululo esikhethiweyo</string>
     <string name="settings_shared_fallback">Ukuba asifumaneki, sebenzisa isisombululo esiphezulu ngaphantsi kokukhetha kwakho, okanye esisezantsi xa zonke ziphezulu.</string>
+    <string name="settings_auto_export_downloads">Gcina iividiyo ezigqityiweyo kwisixhobo ngokuzenzekelayo</string>
+    <string name="settings_auto_export_downloads_description">Khuphela iividiyo zikawonke-wonke ezisandul’ ukukhutshelwa kwifolda oyikhethileyo ngokuzenzekelayo.</string>
 </resources>

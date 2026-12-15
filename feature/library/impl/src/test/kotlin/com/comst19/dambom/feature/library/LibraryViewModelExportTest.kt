@@ -26,6 +26,9 @@ import com.comst19.dambom.feature.library.file.LibraryFileManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -126,18 +129,7 @@ class LibraryViewModelExportTest {
             val task = libraryTestVideo(source.path)
             val insertedDestination = Uri.parse("content://media/external/downloads/42")
             val output = ByteArrayOutputStream()
-            val mediaProvider =
-                FakeMediaStoreProvider(insertedDestination).apply {
-                    attachInfo(
-                        context,
-                        ProviderInfo().apply {
-                            authority = MediaStore.AUTHORITY
-                            exported = true
-                        },
-                    )
-                }
-            ShadowContentResolver.registerProviderInternal(MediaStore.AUTHORITY, mediaProvider)
-            shadowOf(context.contentResolver).registerOutputStream(insertedDestination, output)
+            val mediaProvider = registerFakeMediaStore(insertedDestination, output)
             val settings =
                 RecordingSettingsRepository(
                     AppSettings(
@@ -162,6 +154,116 @@ class LibraryViewModelExportTest {
             )
         }
 
+    @Test
+    fun `exportSelectedToConfiguredLocation exports public videos, skips private, and reports partial failures`() =
+        runTest(dispatcherRule.dispatcher) {
+            val payloadA = byteArrayOf(1, 2, 3)
+            val sourceA = createSourceFile(payloadA)
+            val taskA = libraryTestVideo(sourceA.path).copy(id = "video-a", title = "Video A")
+            val missingTaskB = libraryTestVideo("/non-existent/missing.mp4").copy(id = "video-b", title = "Video B")
+            val privateSource = createSourceFile(byteArrayOf(9, 9))
+            val privateTaskC =
+                libraryTestVideo(privateSource.path).copy(
+                    id = "video-c",
+                    title = "Private C",
+                    isPrivate = true,
+                )
+
+            val insertedDestination = Uri.parse("content://media/external/downloads/99")
+            val output = ByteArrayOutputStream()
+            registerFakeMediaStore(insertedDestination, output)
+
+            val events = AppEventBus()
+            val session = PrivateVideoSession().apply { unlock() }
+            val viewModel =
+                createViewModel(
+                    tasks = listOf(taskA, missingTaskB, privateTaskC),
+                    settings =
+                        RecordingSettingsRepository(
+                            AppSettings(useConfiguredDownloadLocation = true, downloadTreeUri = null),
+                        ),
+                    events = events,
+                    session = session,
+                )
+
+            viewModel.selectAllVisible(listOf(taskA.id, missingTaskB.id, privateTaskC.id))
+            val collector = backgroundScope.launch { viewModel.uiState.take(3).toList(mutableListOf()) }
+            runCurrent()
+
+            viewModel.exportSelectedToConfiguredLocation(setOf(taskA.id, missingTaskB.id, privateTaskC.id))
+            runCurrent()
+
+            assertArrayEquals(payloadA, output.toByteArray())
+            assertEquals(
+                AppEvent.ShowSnackbar(UiText.Resource(R.string.library_export_selected_partial, listOf(1, 1))),
+                events.events.first(),
+            )
+            assertFalse(viewModel.isExportingSelection.value)
+            assertFalse(taskA.id in viewModel.uiState.value.selectedIds)
+            assertTrue(missingTaskB.id in viewModel.uiState.value.selectedIds)
+            collector.cancel()
+        }
+
+    @Test
+    fun `exportSelectedToConfiguredLocation exports all public videos and clears selection on full success`() =
+        runTest(dispatcherRule.dispatcher) {
+            val sourceA = createSourceFile(byteArrayOf(1, 2))
+            val sourceB = createSourceFile(byteArrayOf(3, 4))
+            val taskA = libraryTestVideo(sourceA.path).copy(id = "video-1", title = "One")
+            val taskB = libraryTestVideo(sourceB.path).copy(id = "video-2", title = "Two")
+
+            val insertedDestination = Uri.parse("content://media/external/downloads/101")
+            registerFakeMediaStore(insertedDestination, ByteArrayOutputStream())
+
+            val events = AppEventBus()
+            val viewModel =
+                createViewModel(
+                    tasks = listOf(taskA, taskB),
+                    settings = RecordingSettingsRepository(AppSettings(useConfiguredDownloadLocation = true)),
+                    events = events,
+                )
+            viewModel.selectAllVisible(listOf(taskA.id, taskB.id))
+            viewModel.exportSelectedToConfiguredLocation(setOf(taskA.id, taskB.id))
+            runCurrent()
+
+            assertEquals(
+                AppEvent.ShowSnackbar(UiText.Resource(R.string.library_export_selected_success, listOf(2))),
+                events.events.first(),
+            )
+            assertFalse(viewModel.isExportingSelection.value)
+            val remainingSelected = viewModel.uiState.value.selectedIds
+            assertTrue(remainingSelected.isEmpty())
+        }
+
+    @Test
+    fun `exportSelectedToConfiguredLocation clears expired folder permission and ignores private vault`() =
+        runTest(dispatcherRule.dispatcher) {
+            val source = createSourceFile(byteArrayOf(5, 6))
+            val task = libraryTestVideo(source.path)
+            val treeUri = "content://com.android.externalstorage.documents/tree/primary%3ADownload%2FDambom"
+            val settings =
+                RecordingSettingsRepository(
+                    AppSettings(useConfiguredDownloadLocation = true, downloadTreeUri = treeUri),
+                )
+            val events = AppEventBus()
+            val viewModel = createViewModel(tasks = listOf(task), settings = settings, events = events)
+
+            viewModel.setPrivateVault(true)
+            viewModel.exportSelectedToConfiguredLocation(setOf(task.id))
+            runCurrent()
+            assertEquals(treeUri, settings.settings.value.downloadTreeUri)
+
+            viewModel.setPrivateVault(false)
+            viewModel.exportSelectedToConfiguredLocation(setOf(task.id))
+            runCurrent()
+
+            assertNull(settings.settings.value.downloadTreeUri)
+            assertEquals(
+                AppEvent.ShowSnackbar(UiText.Resource(R.string.library_export_location_permission_expired)),
+                events.events.first(),
+            )
+        }
+
     private fun createSourceFile(bytes: ByteArray): File =
         File
             .createTempFile("library-export-test", ".mp4", context.cacheDir)
@@ -170,10 +272,29 @@ class LibraryViewModelExportTest {
                 createdFiles += this
             }
 
+    private fun registerFakeMediaStore(
+        insertedDestination: Uri,
+        output: ByteArrayOutputStream,
+    ): FakeMediaStoreProvider =
+        FakeMediaStoreProvider(insertedDestination)
+            .apply {
+                attachInfo(
+                    context,
+                    ProviderInfo().apply {
+                        authority = MediaStore.AUTHORITY
+                        exported = true
+                    },
+                )
+            }.also { provider ->
+                ShadowContentResolver.registerProviderInternal(MediaStore.AUTHORITY, provider)
+                shadowOf(context.contentResolver).registerOutputStream(insertedDestination, output)
+            }
+
     private fun createViewModel(
         tasks: List<com.comst19.dambom.core.domain.model.DownloadTask>,
         settings: SettingsRepository = RecordingSettingsRepository(AppSettings()),
         events: AppEventBus = AppEventBus(),
+        session: PrivateVideoSession = PrivateVideoSession(),
     ): LibraryViewModel =
         LibraryViewModel(
             repository = LibraryTestDownloads(tasks),
@@ -188,7 +309,7 @@ class LibraryViewModelExportTest {
                 ),
             appEventBus = events,
             playbackHistoryRepository = LibraryTestPlaybackHistory(),
-            privateVideoSession = PrivateVideoSession(),
+            privateVideoSession = session,
             defaultDispatcher = dispatcherRule.dispatcher,
         )
 

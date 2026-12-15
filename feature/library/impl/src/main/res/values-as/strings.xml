@@ -238,4 +238,7 @@
     <string name="subtitle_video_cancel_hint">ৰপ্তানি বাতিল কৰক? অসমাপ্ত ভিডিঅ\'টো ডিলিট কৰা হ\'ব। আপোনাৰ মূল ভিডিঅ\' আৰু উপশিৰোনামা অপৰিৱৰ্তিত থাকিব।</string>
     <string name="subtitle_language_download">বক্তৃতাৰ আৰ্হি ডাউনলোড কৰক</string>
     <string name="subtitle_language_download_hint">নিৰ্বাচিত কথিত ভাষাৰ বাবে বাক্য চিনাক্তকৰণ আৰ্হি প্ৰস্তুত কৰা। আপোনাৰ অনুবাদ আৰ্হি পুনৰ ব্যৱহাৰ কৰা হ\'ব।</string>
+    <string name="library_export_selected">বাছনি কৰা ভিডিঅ’বোৰ ডিভাইচত সংৰক্ষণ কৰক</string>
+    <string name="library_export_selected_success">%1$d টা ভিডিঅ’ আপোনাৰ ডিভাইচত সংৰক্ষণ কৰা হ’ল।</string>
+    <string name="library_export_selected_partial">%1$d টা সংৰক্ষণ কৰা হ’ল; %2$d টা সংৰক্ষণ কৰিব পৰা নগ’ল। বিফল হোৱা ভিডিঅ’বোৰ বাছনি হৈ থাকিব।</string>
 </resources>

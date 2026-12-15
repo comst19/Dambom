@@ -1,6 +1,11 @@
 package com.comst19.dambom.feature.library
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,9 +15,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.comst19.dambom.core.common.ui.AppScreen
@@ -41,6 +51,7 @@ import com.comst19.dambom.feature.library.vault.rememberPrivateVaultAuthenticati
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 @Composable
 @Suppress("LongMethod")
@@ -89,6 +100,14 @@ internal fun LibraryRoute(
     val fileActions = rememberLibraryFileActions(viewModel).copy(onChangePrivacy = { changePrivacy(setOf(it.id)) })
     val multiplePanes = currentAdaptiveLayoutInfo().supportsMultiplePanes
     val focusManager = LocalFocusManager.current
+    val isExportingSelection by viewModel.isExportingSelection.collectAsStateWithLifecycle()
+    val exportSelected =
+        rememberBulkExportAction(
+            viewModel = viewModel,
+            privateVault = privateVault,
+            selectedIds = { uiState.selectedIds },
+            isExporting = isExportingSelection,
+        )
 
     LaunchedEffect(Unit) {
         focusManager.clearFocus(force = true)
@@ -123,6 +142,8 @@ internal fun LibraryRoute(
         onSelectAll = { viewModel.selectAllVisible(visibleVideos.map(DownloadTask::id)) },
         onClearSelection = viewModel::clearSelection,
         onDeleteSelected = viewModel::deleteSelected,
+        onExportSelected = if (privateVault) null else exportSelected,
+        isExportingSelection = isExportingSelection,
         onVaultClick = if (privateVault) viewModel::lockPrivateVault else viewModel::openPrivateVault,
         onBack = if (privateVault) viewModel::leavePrivateVault else null,
         onChangeSelectedPrivacy = { changePrivacy(uiState.selectedIds) },
@@ -162,9 +183,11 @@ internal fun LibraryScreen(
     onVaultClick: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     onChangeSelectedPrivacy: () -> Unit = {},
+    onExportSelected: (() -> Unit)? = null,
+    isExportingSelection: Boolean = false,
 ) {
     var deleteSelectedOpen by remember { mutableStateOf(false) }
-    BackHandler(enabled = uiState.isSelecting, onBack = onClearSelection)
+    BackHandler(enabled = uiState.isSelecting && !isExportingSelection, onBack = onClearSelection)
     AppScreen(
         topBar = {
             LibraryHeader(
@@ -184,6 +207,8 @@ internal fun LibraryScreen(
                 onVaultClick = onVaultClick,
                 onBack = onBack,
                 onChangeSelectedPrivacy = onChangeSelectedPrivacy,
+                onExportSelected = onExportSelected,
+                isExportingSelection = isExportingSelection,
             )
         },
     ) { innerPadding ->
@@ -217,6 +242,79 @@ internal fun LibraryScreen(
         )
     }
 }
+
+@Composable
+private fun rememberBulkExportAction(
+    viewModel: LibraryViewModel,
+    privateVault: Boolean,
+    selectedIds: () -> Set<String>,
+    isExporting: Boolean,
+): () -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val currentSettings = rememberUpdatedState(settings)
+    var pendingIds by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
+    val treeLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            val ids = pendingIds.toSet()
+            pendingIds = emptyList()
+            if (uri != null && ids.isNotEmpty()) {
+                viewModel.exportSelectedToTree(uri.toString(), ids)
+            }
+        }
+    val legacyPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val ids = pendingIds.toSet()
+            pendingIds = emptyList()
+            if (ids.isEmpty()) return@rememberLauncherForActivityResult
+            if (granted) {
+                viewModel.exportSelectedToConfiguredLocation(ids)
+            } else {
+                pendingIds = ids.toList()
+                treeLauncher.launch(null)
+            }
+        }
+    return {
+        val ids = selectedIds()
+        if (!privateVault && ids.isNotEmpty() && !isExporting) {
+            scope.launch {
+                val downloadSettings = currentSettings.value
+                val needsFolderPicker = !downloadSettings.useConfiguredDownloadLocation
+                val permissionExpired =
+                    !needsFolderPicker &&
+                        !viewModel.hasValidConfiguredDownloadLocation(downloadSettings.downloadTreeUri)
+                when {
+                    needsFolderPicker || permissionExpired -> {
+                        if (permissionExpired) viewModel.clearInvalidDownloadLocation()
+                        pendingIds = ids.toList()
+                        treeLauncher.launch(null)
+                    }
+
+                    needsLegacyStoragePermission(context, downloadSettings.downloadTreeUri) -> {
+                        pendingIds = ids.toList()
+                        legacyPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    }
+
+                    else -> {
+                        viewModel.exportSelectedToConfiguredLocation(ids)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun needsLegacyStoragePermission(
+    context: android.content.Context,
+    treeUri: String?,
+): Boolean =
+    Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+        treeUri == null &&
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+        ) != PackageManager.PERMISSION_GRANTED
 
 @Composable
 internal fun LibraryDetailPlaceholderRoute() {

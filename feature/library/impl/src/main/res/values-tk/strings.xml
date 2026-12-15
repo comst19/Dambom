@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Terjime işiniň wagty</string>
     <string name="subtitle_language_download">Gepleşik modelini göçürip alyň</string>
     <string name="subtitle_language_download_hint">Saýlanan gürleýiş dili üçin gepleýiş tanamak modelini taýýarlaň. Terjime modeliňiz gaýtadan ulanylar.</string>
+    <string name="library_export_selected">Saýlanan wideolary enjama ýatda sakla</string>
+    <string name="library_export_selected_success">%1$d wideo enjamyňyzda ýatda saklandy.</string>
+    <string name="library_export_selected_partial">%1$d ýatda saklandy; %2$d ýatda saklap bolmady. Şowsuz wideolar saýlanan bolup galýar.</string>
 </resources>

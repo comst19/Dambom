@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Wergerandina dema xebatê</string>
     <string name="subtitle_language_download">Modela axaftinê dakêşin</string>
     <string name="subtitle_language_download_hint">Ji bo zimanê axaftinê yê hilbijartî modela naskirina axaftinê amade bike. Modela wergera we dê ji nû ve were bikar anîn.</string>
+    <string name="library_export_selected">Vîdyoyên bijartî li cîhazê tomar bike</string>
+    <string name="library_export_selected_success">%1$d vîdyo li cîhaza te hatin tomarkirin.</string>
+    <string name="library_export_selected_partial">%1$d hat tomarkirin; tomarkirina %2$d bi ser neket. Vîdyoyên têkçûyî bijartî dimînin.</string>
 </resources>

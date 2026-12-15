@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">وقت تشغيل الترجمة</string>
     <string name="subtitle_language_download">تحميل نموذج الكلام</string>
     <string name="subtitle_language_download_hint">قم بإعداد نموذج التعرف على الكلام للغة المنطوقة المحددة. سيتم إعادة استخدام نموذج الترجمة الخاص بك.</string>
+    <string name="library_export_selected">حفظ الفيديوهات المحددة على الجهاز</string>
+    <string name="library_export_selected_success">تم حفظ %1$d فيديو على جهازك.</string>
+    <string name="library_export_selected_partial">تم حفظ %1$d؛ فشل حفظ %2$d. تبقى الفيديوهات الفاشلة محددة.</string>
 </resources>

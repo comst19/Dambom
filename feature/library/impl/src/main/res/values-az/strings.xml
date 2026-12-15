@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Tərcümə müddəti</string>
     <string name="subtitle_language_download">Nitq modelini yükləyin</string>
     <string name="subtitle_language_download_hint">Seçilmiş danışıq dili üçün nitqin tanınması modelini hazırlayın. Tərcümə modeliniz yenidən istifadə olunacaq.</string>
+    <string name="library_export_selected">Seçilmiş videoları cihaza saxla</string>
+    <string name="library_export_selected_success">%1$d video cihazınıza saxlanıldı.</string>
+    <string name="library_export_selected_partial">%1$d saxlanıldı; %2$d saxlamaq alınmadı. Uğursuz videolar seçilmiş qalır.</string>
 </resources>

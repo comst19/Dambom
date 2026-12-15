@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">অনুবাদ রানটাইম</string>
     <string name="subtitle_language_download">স্পিচ মডেল ডাউনলোড করুন</string>
     <string name="subtitle_language_download_hint">নির্বাচিত কথ্য ভাষার জন্য বক্তৃতা শনাক্তকরণ মডেল প্রস্তুত করুন। আপনার অনুবাদ মডেল পুনরায় ব্যবহার করা হবে.</string>
+    <string name="library_export_selected">নির্বাচিত ভিডিওগুলো ডিভাইসে সংরক্ষণ করুন</string>
+    <string name="library_export_selected_success">%1$dটি ভিডিও আপনার ডিভাইসে সংরক্ষণ করা হয়েছে।</string>
+    <string name="library_export_selected_partial">%1$dটি সংরক্ষিত হয়েছে; %2$dটি সংরক্ষণ ব্যর্থ হয়েছে। ব্যর্থ ভিডিওগুলো নির্বাচিত থাকবে।</string>
 </resources>

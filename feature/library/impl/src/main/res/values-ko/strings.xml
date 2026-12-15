@@ -237,4 +237,7 @@
     <string name="subtitle_video_cancel_hint">내보내기를 취소할까요? 만들던 영상은 삭제되고 원본 영상과 자막은 유지돼요.</string>
     <string name="subtitle_language_download">음성 언어 모델 다운로드</string>
     <string name="subtitle_language_download_hint">선택한 영상 음성 언어의 인식 모델을 준비해요. 번역 모델은 다시 받지 않아요.</string>
+    <string name="library_export_selected">선택한 영상 기기에 저장</string>
+    <string name="library_export_selected_success">영상 %1$d개를 기기에 저장했어요.</string>
+    <string name="library_export_selected_partial">%1$d개 저장, %2$d개 실패. 실패한 영상은 선택 상태로 남아 있어요.</string>
 </resources>

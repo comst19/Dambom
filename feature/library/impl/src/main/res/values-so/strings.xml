@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Waqtiga turjumaada</string>
     <string name="subtitle_language_download">Soo deji qaabka hadalka</string>
     <string name="subtitle_language_download_hint">U diyaari qaabka aqoonsiga hadalka ee luqadda lagu hadlo ee la doortay. Qaabka tarjumaada ayaa dib loo isticmaali doonaa</string>
+    <string name="library_export_selected">Ku kaydi fiidiyowyada la doortay qalabka</string>
+    <string name="library_export_selected_success">%1$d fiidiyow ayaa lagu kaydiyay qalabkaaga.</string>
+    <string name="library_export_selected_partial">La kaydiyay %1$d; ku guuldareystay kaydinta %2$d. Fiidiyowyada guuldareystay way sii dooran yihiin.</string>
 </resources>

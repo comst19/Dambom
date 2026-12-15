@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">అనువాద రన్‌టైమ్</string>
     <string name="subtitle_language_download">ప్రసంగ నమూనాను డౌన్‌లోడ్ చేయండి</string>
     <string name="subtitle_language_download_hint">ఎంచుకున్న మాట్లాడే భాష కోసం స్పీచ్ రికగ్నిషన్ మోడల్‌ను సిద్ధం చేయండి. మీ అనువాద నమూనా మళ్లీ ఉపయోగించబడుతుంది.</string>
+    <string name="library_export_selected">ఎంచుకున్న వీడియోలను పరికరంలో సేవ్ చేయండి</string>
+    <string name="library_export_selected_success">%1$d వీడియోలు మీ పరికరంలో సేవ్ చేయబడ్డాయి.</string>
+    <string name="library_export_selected_partial">%1$d సేవ్ చేయబడ్డాయి; %2$d సేవ్ చేయడంలో విఫలమయ్యాయి. విఫలమైన వీడియోలు ఎంపిక చేయబడి ఉంటాయి.</string>
 </resources>

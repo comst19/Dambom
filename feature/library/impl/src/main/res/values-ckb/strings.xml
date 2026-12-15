@@ -238,4 +238,7 @@
     <string name="subtitle_video_cancel_hint">هەڵوەشاندنەوەی هەناردەکردن؟ ڤیدیۆی تەواونەکراو دەسڕدرێتەوە. ڤیدیۆی ئەسڵی و ژێرنووسەکەت وەک خۆی دەمێنێتەوە.</string>
     <string name="subtitle_language_download">مۆدێلی قسەکردن دابەزێنە</string>
     <string name="subtitle_language_download_hint">مۆدێلی ناسینەوەی قسەکردن بۆ زمانی قسەکردنی هەڵبژێردراو ئامادە بکە. مۆدێلی وەرگێڕانەکەت دووبارە بەکاردەهێنرێتەوە.</string>
+    <string name="library_export_selected">پاشەکەوتکردنی ڤیدیۆ هەڵبژێردراوەکان لەسەر ئامێر</string>
+    <string name="library_export_selected_success">%1$d ڤیدیۆ لەسەر ئامێرەکەت پاشەکەوت کرا.</string>
+    <string name="library_export_selected_partial">%1$d پاشەکەوت کرا؛ پاشەکەوتکردنی %2$d سەرکەوتوو نەبوو. ڤیدیۆ سەرنەکەوتووەکان بە هەڵبژێردراوی دەمێننەوە.</string>
 </resources>

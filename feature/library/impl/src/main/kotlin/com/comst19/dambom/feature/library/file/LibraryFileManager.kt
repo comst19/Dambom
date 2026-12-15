@@ -63,7 +63,17 @@ internal class LibraryFileManager
             }
         }
 
-        suspend fun hasPersistedTreePermission(treeUri: String): Boolean = hasPersistedTreePermission(treeUri.toUri())
+        suspend fun exportToTree(
+            task: DownloadTask,
+            treeUri: String,
+        ) = withContext(ioDispatcher) {
+            task.requireLocalFile().copyToTree(task, treeUri.toUri())
+        }
+
+        suspend fun hasPersistedTreePermission(treeUri: String): Boolean {
+            val parsedUri = treeUri.toUri()
+            return hasPersistedTreePermission(parsedUri)
+        }
 
         private suspend fun hasPersistedTreePermission(treeUri: Uri): Boolean =
             withContext(ioDispatcher) {

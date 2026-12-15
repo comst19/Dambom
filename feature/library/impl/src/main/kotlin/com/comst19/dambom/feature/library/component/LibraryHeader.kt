@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.outlined.PlaylistAddCheck
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
@@ -26,7 +27,7 @@ import com.comst19.dambom.feature.library.contract.LibraryViewMode
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongParameterList", "LongMethod")
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 internal fun LibraryHeader(
     viewMode: LibraryViewMode,
     onViewModeChange: (LibraryViewMode) -> Unit,
@@ -44,6 +45,8 @@ internal fun LibraryHeader(
     onVaultClick: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     onChangeSelectedPrivacy: () -> Unit = {},
+    onExportSelected: (() -> Unit)? = null,
+    isExportingSelection: Boolean = false,
 ) {
     TopAppBar(
         title = {
@@ -62,15 +65,35 @@ internal fun LibraryHeader(
             )
         },
         navigationIcon = {
-            onBack?.let { back ->
-                IconButton(onClick = back) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.player_back))
+            if (isSelecting) {
+                IconButton(onClick = onClearSelection, enabled = !isExportingSelection) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.library_cancel_selection))
+                }
+            } else {
+                onBack?.let { back ->
+                    IconButton(onClick = back) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.player_back))
+                    }
                 }
             }
         },
         actions = {
             if (isSelecting) {
-                IconButton(onClick = onChangeSelectedPrivacy, enabled = selectedCount > 0) {
+                if (!isPrivateVault && onExportSelected != null) {
+                    val exportLabel = stringResource(R.string.library_export_selected)
+                    DambomIconTooltip(exportLabel) {
+                        IconButton(
+                            onClick = onExportSelected,
+                            enabled = selectedCount > 0 && !isExportingSelection,
+                        ) {
+                            Icon(Icons.Outlined.Download, exportLabel)
+                        }
+                    }
+                }
+                IconButton(
+                    onClick = onChangeSelectedPrivacy,
+                    enabled = selectedCount > 0 && !isExportingSelection,
+                ) {
                     Icon(
                         if (isPrivateVault) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
                         stringResource(if (isPrivateVault) R.string.vault_restore else R.string.vault_move),
@@ -78,9 +101,9 @@ internal fun LibraryHeader(
                 }
                 SelectionActions(
                     selectedCount = selectedCount,
+                    isExportingSelection = isExportingSelection,
                     onSelectAll = onSelectAll,
                     onDeleteSelected = onDeleteSelected,
-                    onClearSelection = onClearSelection,
                 )
             } else {
                 val vaultLabel = stringResource(if (isPrivateVault) R.string.vault_lock else R.string.vault_title)
@@ -113,18 +136,15 @@ internal fun LibraryHeader(
 @Composable
 private fun SelectionActions(
     selectedCount: Int,
+    isExportingSelection: Boolean,
     onSelectAll: () -> Unit,
     onDeleteSelected: () -> Unit,
-    onClearSelection: () -> Unit,
 ) {
-    IconButton(onClick = onSelectAll) {
+    IconButton(onClick = onSelectAll, enabled = !isExportingSelection) {
         Icon(Icons.Outlined.SelectAll, stringResource(R.string.library_select_all))
     }
-    IconButton(onClick = onDeleteSelected, enabled = selectedCount > 0) {
+    IconButton(onClick = onDeleteSelected, enabled = selectedCount > 0 && !isExportingSelection) {
         Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.library_delete_selected))
-    }
-    IconButton(onClick = onClearSelection) {
-        Icon(Icons.Outlined.Close, stringResource(R.string.library_cancel_selection))
     }
 }
 

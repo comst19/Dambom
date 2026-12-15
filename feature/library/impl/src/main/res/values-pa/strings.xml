@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">ਅਨੁਵਾਦ ਰਨਟਾਈਮ</string>
     <string name="subtitle_language_download">ਸਪੀਚ ਮਾਡਲ ਡਾਊਨਲੋਡ ਕਰੋ</string>
     <string name="subtitle_language_download_hint">ਚੁਣੀ ਗਈ ਬੋਲੀ ਜਾਣ ਵਾਲੀ ਭਾਸ਼ਾ ਲਈ ਬੋਲੀ ਪਛਾਣ ਮਾਡਲ ਤਿਆਰ ਕਰੋ। ਤੁਹਾਡਾ ਅਨੁਵਾਦ ਮਾਡਲ ਦੁਬਾਰਾ ਵਰਤਿਆ ਜਾਵੇਗਾ।</string>
+    <string name="library_export_selected">ਚੁਣੇ ਹੋਏ ਵੀਡੀਓ ਡੀਵਾਈਸ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਕਰੋ</string>
+    <string name="library_export_selected_success">%1$d ਵੀਡੀਓ ਤੁਹਾਡੇ ਡੀਵਾਈਸ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਕੀਤੇ ਗਏ।</string>
+    <string name="library_export_selected_partial">%1$d ਸੁਰੱਖਿਅਤ ਕੀਤੇ ਗਏ; %2$d ਸੁਰੱਖਿਅਤ ਕਰਨ ਵਿੱਚ ਅਸਫਲ ਰਹੇ। ਅਸਫਲ ਵੀਡੀਓ ਚੁਣੇ ਹੋਏ ਰਹਿੰਦੇ ਹਨ।</string>
 </resources>

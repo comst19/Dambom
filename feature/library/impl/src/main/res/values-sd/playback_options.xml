@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">هي وڊيو ٻيهر دوهرائيندو</string>
     <string name="player_options_close">بند ڪريو</string>
+    <string name="player_continuous_playback">اڳلي وڊيو پاڻمرادو هلايو</string>
 </resources>

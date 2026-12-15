@@ -17,7 +17,11 @@ import androidx.media3.common.Player
 import com.comst19.dambom.feature.library.R
 
 @Composable
-internal fun PlaybackOptionsButton(player: Player) {
+internal fun PlaybackOptionsButton(
+    player: Player,
+    continuousPlayback: Boolean = true,
+    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { expanded = true }) {
@@ -25,7 +29,11 @@ internal fun PlaybackOptionsButton(player: Player) {
             Text(stringResource(R.string.player_settings))
         }
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            PlaybackOptionsMenuItems(player)
+            PlaybackOptionsMenuItems(
+                player = player,
+                continuousPlayback = continuousPlayback,
+                onContinuousPlaybackChange = onContinuousPlaybackChange,
+            )
         }
     }
 }

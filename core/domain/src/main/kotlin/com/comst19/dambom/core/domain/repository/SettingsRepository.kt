@@ -32,4 +32,6 @@ interface SettingsRepository {
     )
 
     suspend fun setAutoExportCompletedDownloads(enabled: Boolean)
+
+    suspend fun setContinuousPlayback(enabled: Boolean)
 }

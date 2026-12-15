@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">Rudia video hii</string>
     <string name="player_options_close">Funga</string>
+    <string name="player_continuous_playback">Cheza video inayofuata kiotomatiki</string>
 </resources>

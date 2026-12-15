@@ -85,6 +85,8 @@ internal fun FullscreenVideoPlayer(
     isPipContentOnly: Boolean,
     onVideoBoundsChanged: (IntRect?) -> Unit,
     onPlayPauseRequest: (() -> Unit)? = null,
+    continuousPlayback: Boolean = true,
+    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -174,6 +176,8 @@ internal fun FullscreenVideoPlayer(
                             onPlayPauseRequest ?: playPauseState::onClick,
                             controls::onInteraction,
                             controls::onInteractionChanged,
+                            continuousPlayback,
+                            onContinuousPlaybackChange,
                             onPrevious,
                             onNext,
                             hasPrevious,
@@ -204,6 +208,8 @@ private fun BoxScope.FullscreenOverlayControls(
     onPlayPause: () -> Unit,
     onInteraction: () -> Unit,
     onInteractionChanged: (Boolean) -> Unit,
+    continuousPlayback: Boolean = true,
+    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -236,6 +242,8 @@ private fun BoxScope.FullscreenOverlayControls(
                 onContentModeToggle = onContentModeToggle,
                 onRotate = if (showRotationControl) onRotate else null,
                 onExpandedChange = onInteractionChanged,
+                continuousPlayback = continuousPlayback,
+                onContinuousPlaybackChange = onContinuousPlaybackChange,
             )
             VideoActionsButton(task = task, actions = fileActions, showFavoriteAction = true)
         }

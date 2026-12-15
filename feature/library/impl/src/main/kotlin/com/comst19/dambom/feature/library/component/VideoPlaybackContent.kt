@@ -77,6 +77,8 @@ internal fun VideoPlayerPanel(
     onShareLink: () -> Unit,
     modifier: Modifier = Modifier,
     onPlayPauseRequest: (() -> Unit)? = null,
+    continuousPlayback: Boolean = true,
+    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -134,6 +136,8 @@ internal fun VideoPlayerPanel(
         ) {
             PlaybackOptionsButton(
                 player = player,
+                continuousPlayback = continuousPlayback,
+                onContinuousPlaybackChange = onContinuousPlaybackChange,
             )
             SubtitleToggleButton(interaction)
             if (queueCount > 1 && queueIndex >= 0) {

@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -197,6 +198,41 @@ class VideoPlayerViewModelJvmTest {
                 model.onPictureInPictureExited()
                 assertFalse(controller.playWhenReady)
             } finally {
+                store.clear()
+            }
+        }
+
+    @Test
+    fun `playback end emits advance event only when continuous playback is enabled and UI is visible`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val settings = JvmSpeedSettings()
+            val model = createViewModel(controller, scope = backgroundScope, settings = settings)
+            val store = bindToStore(model)
+            val advanceEvents = mutableListOf<String>()
+            val job = backgroundScope.launch { model.advanceToNextEvent.collect { advanceEvents += it } }
+
+            try {
+                model.prepare(savedVideo("clip-1").copy(localFilePath = "/videos/clip-1.mp4"))
+                runCurrent()
+
+                controller.emitPlaybackEnded()
+                runCurrent()
+                assertEquals(listOf("clip-1"), advanceEvents)
+
+                model.onUiStopped()
+                controller.emitPlaybackEnded()
+                runCurrent()
+                assertEquals(listOf("clip-1"), advanceEvents)
+
+                model.onUiStarted()
+                settings.setContinuousPlayback(false)
+                runCurrent()
+                controller.emitPlaybackEnded()
+                runCurrent()
+                assertEquals(listOf("clip-1"), advanceEvents)
+            } finally {
+                job.cancel()
                 store.clear()
             }
         }
@@ -407,5 +443,9 @@ private class JvmSpeedSettings : SettingsRepository by LibraryTestSettings {
 
     override suspend fun setPlaybackSpeed(speed: Float) {
         savedSpeeds += speed
+    }
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) {
+        settings.value = settings.value.copy(continuousPlayback = enabled)
     }
 }

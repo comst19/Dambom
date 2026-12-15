@@ -29,6 +29,8 @@ interface SettingsDataSource {
     )
 
     suspend fun setAutoExportCompletedDownloads(enabled: Boolean)
+
+    suspend fun setContinuousPlayback(enabled: Boolean)
 }
 
 data class StoredSettings(
@@ -43,4 +45,5 @@ data class StoredSettings(
     val downloadTreeUri: String? = null,
     val autoExportCompletedDownloads: Boolean = false,
     val playbackSpeed: Float = 1f,
+    val continuousPlayback: Boolean = true,
 )

@@ -244,6 +244,8 @@ private class FakeSettingsRepository : SettingsRepository {
     ) = Unit
 
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
 }
 
 private object FakeNetworkMonitor : NetworkMonitor {

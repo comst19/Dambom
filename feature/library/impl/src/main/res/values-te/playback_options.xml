@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">ఈ వీడియోను మళ్లీ పునరావృతం చేయండి</string>
     <string name="player_options_close">మూసివేయండి</string>
+    <string name="player_continuous_playback">తదుపరి వీడియోను ఆటోమేటిక్‌గా ప్లే చేయండి</string>
 </resources>

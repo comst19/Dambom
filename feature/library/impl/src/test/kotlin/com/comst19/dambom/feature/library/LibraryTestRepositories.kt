@@ -78,6 +78,8 @@ internal object LibraryTestSettings : SettingsRepository {
     ) = Unit
 
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
 }
 
 internal fun libraryTestVideo(path: String): DownloadTask =

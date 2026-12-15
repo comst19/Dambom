@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">ଏହି ଭିଡିଓ ପୁନରାବୃତ୍ତି କରନ୍ତୁ</string>
     <string name="player_options_close">ବନ୍ଦ କରନ୍ତୁ</string>
+    <string name="player_continuous_playback">ପରବର୍ତ୍ତୀ ଭିଡିଓ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ପ୍ଲେ କରନ୍ତୁ</string>
 </resources>

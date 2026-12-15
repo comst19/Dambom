@@ -932,6 +932,8 @@ private class MutableSettingsRepository(
     ) = Unit
 
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
 }
 
 private class RecordingNetworkBinding(

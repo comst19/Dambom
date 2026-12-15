@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">Pheta video ena</string>
     <string name="player_options_close">Koala</string>
+    <string name="player_continuous_playback">Bapala video e latelang ka bohona</string>
 </resources>

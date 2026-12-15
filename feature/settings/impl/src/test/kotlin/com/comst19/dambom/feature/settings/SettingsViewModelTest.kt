@@ -658,6 +658,10 @@ private class RecordingSettingsRepository(
         autoExportFailure?.let { throw it }
         mutableSettings.value = mutableSettings.value.copy(autoExportCompletedDownloads = enabled)
     }
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) {
+        mutableSettings.value = mutableSettings.value.copy(continuousPlayback = enabled)
+    }
 }
 
 private object EmptyNavigationDispatcher : NavigationDispatcher {

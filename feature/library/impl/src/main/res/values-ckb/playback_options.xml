@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">ئەم ڤیدیۆیە دووبارە بکەوە</string>
     <string name="player_options_close">داخستن</string>
+    <string name="player_continuous_playback">لێدانی خۆکاری ڤیدیۆی دواتر</string>
 </resources>

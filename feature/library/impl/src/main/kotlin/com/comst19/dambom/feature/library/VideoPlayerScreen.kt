@@ -22,6 +22,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -148,6 +149,7 @@ internal fun VideoPlayerRoute(
         remember(libraryViewModel, id, scopeIsPrivate) {
             libraryViewModel.observeQueuePosition(id, scopeIsPrivate)
         }.collectAsStateWithLifecycle(initialValue = PlaybackQueuePosition())
+    val continuousPlayback by playerViewModel.continuousPlayback.collectAsStateWithLifecycle()
 
     fun switchToVideo(
         targetId: String,
@@ -159,6 +161,17 @@ internal fun VideoPlayerRoute(
             isPrivate = scopeIsPrivate,
             autoPlay = autoPlay,
         )
+    }
+
+    val currentQueuePosition by rememberUpdatedState(queuePosition)
+    val currentSwitchToVideo by rememberUpdatedState(::switchToVideo)
+    LaunchedEffect(playerViewModel, id) {
+        playerViewModel.advanceToNextEvent.collect { endedId ->
+            val nextId = currentQueuePosition.nextId
+            if (endedId == id && nextId != null) {
+                currentSwitchToVideo(nextId, true)
+            }
+        }
     }
 
     PipPlatformEffect(
@@ -186,6 +199,8 @@ internal fun VideoPlayerRoute(
             onPlayPauseRequest = playerViewModel::requestPlayPause,
             isPipContentOnly = pipContentOnly,
             onVideoBoundsChanged = onVideoBoundsChanged,
+            continuousPlayback = continuousPlayback,
+            onContinuousPlaybackChange = playerViewModel::setContinuousPlayback,
             onPrevious =
                 if (queuePosition.hasQueue) {
                     {
@@ -230,6 +245,8 @@ internal fun VideoPlayerScreen(
     onVideoBoundsChanged: (androidx.compose.ui.unit.IntRect?) -> Unit = {},
     detailState: VideoDetailState = VideoDetailState.NotFound,
     onPlayPauseRequest: (() -> Unit)? = null,
+    continuousPlayback: Boolean = true,
+    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -263,6 +280,8 @@ internal fun VideoPlayerScreen(
             isPipContentOnly = isPipContentOnly,
             onVideoBoundsChanged = onVideoBoundsChanged,
             onPlayPauseRequest = onPlayPauseRequest,
+            continuousPlayback = continuousPlayback,
+            onContinuousPlaybackChange = onContinuousPlaybackChange,
             onPrevious = onPrevious,
             onNext = onNext,
             hasPrevious = hasPrevious,
@@ -337,6 +356,8 @@ internal fun VideoPlayerScreen(
                     onOpenOriginal = { fileActions.onOpenOriginal(task) },
                     onCopyLink = { fileActions.onCopyLink(task) },
                     onShareLink = { fileActions.onShareLink(task) },
+                    continuousPlayback = continuousPlayback,
+                    onContinuousPlaybackChange = onContinuousPlaybackChange,
                     onPrevious = onPrevious,
                     onNext = onNext,
                     hasPrevious = hasPrevious,

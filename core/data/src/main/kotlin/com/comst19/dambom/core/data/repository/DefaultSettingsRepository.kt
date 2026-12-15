@@ -31,6 +31,7 @@ class DefaultSettingsRepository
                     downloadTreeUri = settings.downloadTreeUri,
                     autoExportCompletedDownloads = settings.autoExportCompletedDownloads,
                     playbackSpeed = settings.playbackSpeed.takeIf { it in SUPPORTED_PLAYBACK_SPEEDS } ?: 1f,
+                    continuousPlayback = settings.continuousPlayback,
                 )
             }
 
@@ -64,4 +65,5 @@ class DefaultSettingsRepository
             dataSource.setAutoExportCompletedDownloads(enabled)
         }
 
+        override suspend fun setContinuousPlayback(enabled: Boolean) = dataSource.setContinuousPlayback(enabled)
     }

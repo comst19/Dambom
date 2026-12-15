@@ -868,4 +868,6 @@ private class DetectionSettingsRepository(
     ) = Unit
 
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
 }

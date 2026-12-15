@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">ይህን ቪዲዮ ይድገሙት</string>
     <string name="player_options_close">ይዝጉ</string>
+    <string name="player_continuous_playback">ቀጣዩን ቪዲዮ በራስ-ሰር አጫውት</string>
 </resources>

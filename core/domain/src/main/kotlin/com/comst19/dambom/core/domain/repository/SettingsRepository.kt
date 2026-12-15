@@ -30,4 +30,6 @@ interface SettingsRepository {
         enabled: Boolean,
         treeUri: String?,
     )
+
+    suspend fun setAutoExportCompletedDownloads(enabled: Boolean)
 }

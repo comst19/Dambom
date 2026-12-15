@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">وضوح ترجیحی</string>
     <string name="settings_shared_resolution">وضوح ترجیحی</string>
     <string name="settings_shared_fallback">اگر در دسترس نیست، از بالاترین رزولوشن پایین‌تر از اولویت خود یا از پایین‌ترین وضوح زمانی که همه بالاتر هستند استفاده کنید.</string>
+    <string name="settings_auto_export_downloads">ذخیره خودکار ویدیوهای تکمیل‌شده در دستگاه</string>
+    <string name="settings_auto_export_downloads_description">کپی خودکار ویدیوهای عمومی تازه‌دانلودشده در پوشه انتخابی شما.</string>
 </resources>

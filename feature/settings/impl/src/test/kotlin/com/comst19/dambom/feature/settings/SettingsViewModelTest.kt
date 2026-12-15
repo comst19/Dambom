@@ -509,6 +509,26 @@ class SettingsViewModelTest {
             assertEquals(false, repository.currentSettings.useConfiguredDownloadLocation)
         }
 
+    @Test
+    fun `auto export toggle updates repository and reports snackbar on failure`() =
+        runTest {
+            val repository = RecordingSettingsRepository()
+            val viewModel = createViewModel(repository = repository)
+            viewModel.setAutoExportCompletedDownloads(true)
+            advanceUntilIdle()
+            assertEquals(true, repository.currentSettings.autoExportCompletedDownloads)
+
+            val failingRepo = RecordingSettingsRepository(autoExportFailure = IOException("disk"))
+            val events = AppEventBus()
+            val failingViewModel = createViewModel(repository = failingRepo, appEventBus = events)
+            failingViewModel.setAutoExportCompletedDownloads(true)
+            advanceUntilIdle()
+            assertEquals(
+                R.string.settings_update_failure,
+                ((events.events.first() as AppEvent.ShowSnackbar).message as UiText.Resource).id,
+            )
+        }
+
     private fun createViewModel(
         repository: SettingsRepository = RecordingSettingsRepository(),
         downloadRepository: DownloadRepository = RecordingDownloadRepository(),
@@ -569,6 +589,7 @@ private class RecordingSettingsRepository(
     private val clipboardFailure: Throwable? = null,
     private val wifiFailure: Throwable? = null,
     private val downloadLocationFailure: Throwable? = null,
+    private val autoExportFailure: Throwable? = null,
     private val firstDownloadLocationStarted: CompletableDeferred<Unit>? = null,
     private val firstDownloadLocationGate: CompletableDeferred<Unit>? = null,
     val calls: MutableList<String> = mutableListOf(),
@@ -631,6 +652,11 @@ private class RecordingSettingsRepository(
                 useConfiguredDownloadLocation = enabled,
                 downloadTreeUri = treeUri,
             )
+    }
+
+    override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) {
+        autoExportFailure?.let { throw it }
+        mutableSettings.value = mutableSettings.value.copy(autoExportCompletedDownloads = enabled)
     }
 }
 

@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Qeto e khethiloeng</string>
     <string name="settings_shared_resolution">Qeto e khethiloeng</string>
     <string name="settings_shared_fallback">Ha e fumanehe, sebelisa qeto e phahameng ka ho fetisisa ka tlase ho khetho ea hau, kapa e tlase ha tsohle li phahame.</string>
+    <string name="settings_auto_export_downloads">Boloka livideo tse phethiloeng sesebelisoeng ka bohona</string>
+    <string name="settings_auto_export_downloads_description">Kopitsa livideo tsa sechaba tse sa tsoa khoasolloa foldareng eo u e khethileng ka bohona.</string>
 </resources>

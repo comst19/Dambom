@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Halanan çözgüt</string>
     <string name="settings_shared_resolution">Halanan çözgüt</string>
     <string name="settings_shared_fallback">Bolmasa, islegiňiziň aşakyndaky iň ýokary çözgüdi ulanyň, ýa-da hemmesi ýokary bolanda iň pesini ulanyň.</string>
+    <string name="settings_auto_export_downloads">Tamamlanan wideolary enjama awtomatiki ýatda sakla</string>
+    <string name="settings_auto_export_downloads_description">Täze göçürilen açyk wideolary saýlan bukjaňyza awtomatiki göçürýär.</string>
 </resources>

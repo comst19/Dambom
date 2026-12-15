@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ಆದ್ಯತೆಯ ರೆಸಲ್ಯೂಶನ್</string>
     <string name="settings_shared_resolution">ಆದ್ಯತೆಯ ರೆಸಲ್ಯೂಶನ್</string>
     <string name="settings_shared_fallback">ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ, ನಿಮ್ಮ ಪ್ರಾಶಸ್ತ್ಯದ ಕೆಳಗೆ ಹೆಚ್ಚಿನ ರೆಸಲ್ಯೂಶನ್ ಬಳಸಿ, ಅಥವಾ ಎಲ್ಲವೂ ಹೆಚ್ಚಿರುವಾಗ ಕಡಿಮೆ.</string>
+    <string name="settings_auto_export_downloads">ಪೂರ್ಣಗೊಂಡ ವೀಡಿಯೊಗಳನ್ನು ಸಾಧನದಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಿ</string>
+    <string name="settings_auto_export_downloads_description">ಹೊಸದಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಸಾರ್ವಜನಿಕ ವೀಡಿಯೊಗಳನ್ನು ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಫೋಲ್ಡರ್‌ಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಕಲಿಸಿ.</string>
 </resources>

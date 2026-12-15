@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Voorkeur resolusie</string>
     <string name="settings_shared_resolution">Voorkeur resolusie</string>
     <string name="settings_shared_fallback">Indien nie beskikbaar nie, gebruik die hoogste resolusie onder jou voorkeur, of die laagste wanneer almal hoër is.</string>
+    <string name="settings_auto_export_downloads">Stoor voltooide video\'s outomaties op toestel</string>
+    <string name="settings_auto_export_downloads_description">Kopieer nuut afgelaaide publieke video\'s outomaties na jou gekose gids.</string>
 </resources>

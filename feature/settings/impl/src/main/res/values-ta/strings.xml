@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">விருப்பமான தீர்மானம்</string>
     <string name="settings_shared_resolution">விருப்பமான தீர்மானம்</string>
     <string name="settings_shared_fallback">கிடைக்கவில்லை என்றால், உங்கள் விருப்பத்திற்குக் கீழே உள்ள மிக உயர்ந்த தெளிவுத்திறனைப் பயன்படுத்தவும் அல்லது அனைத்தும் அதிகமாக இருக்கும் போது குறைந்த தெளிவுத்திறனைப் பயன்படுத்தவும்.</string>
+    <string name="settings_auto_export_downloads">நிறைவடைந்த வீடியோக்களை சாதனத்தில் தானாகச் சேமி</string>
+    <string name="settings_auto_export_downloads_description">புதிதாகப் பதிவிறக்கப்பட்ட பொது வீடியோக்களை நீங்கள் தேர்ந்தெடுத்த கோப்புறையில் தானாக நகலெடுக்கும்.</string>
 </resources>

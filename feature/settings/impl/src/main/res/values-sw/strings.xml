@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Azimio linalopendekezwa</string>
     <string name="settings_shared_resolution">Azimio linalopendekezwa</string>
     <string name="settings_shared_fallback">Ikiwa haipatikani, tumia mwonekano wa juu zaidi chini ya mapendeleo yako, au ya chini kabisa wakati yote ni ya juu zaidi.</string>
+    <string name="settings_auto_export_downloads">Hifadhi video zilizokamilika kwenye kifaa kiotomatiki</string>
+    <string name="settings_auto_export_downloads_description">Nakili video mpya za umma zilizopakuliwa kwenye folda uliyochagua kiotomatiki.</string>
 </resources>

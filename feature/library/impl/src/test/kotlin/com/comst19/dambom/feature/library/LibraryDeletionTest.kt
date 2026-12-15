@@ -267,6 +267,8 @@ private object DeletionSettings : SettingsRepository {
         enabled: Boolean,
         treeUri: String?,
     ) = Unit
+
+    override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 }
 
 internal fun savedVideo(id: String) =

@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ഇഷ്ടപ്പെട്ട മിഴിവ്</string>
     <string name="settings_shared_resolution">ഇഷ്ടപ്പെട്ട മിഴിവ്</string>
     <string name="settings_shared_fallback">ലഭ്യമല്ലെങ്കിൽ, നിങ്ങളുടെ മുൻഗണനയ്‌ക്ക് താഴെയുള്ള ഉയർന്ന റെസല്യൂഷൻ ഉപയോഗിക്കുക, അല്ലെങ്കിൽ എല്ലാം കൂടുതലായിരിക്കുമ്പോൾ ഏറ്റവും താഴ്ന്നത് ഉപയോഗിക്കുക.</string>
+    <string name="settings_auto_export_downloads">പൂർത്തിയായ വീഡിയോകൾ ഉപകരണത്തിൽ സ്വയമേവ സംരക്ഷിക്കുക</string>
+    <string name="settings_auto_export_downloads_description">പുതുതായി ഡൗൺലോഡ് ചെയ്ത പൊതു വീഡിയോകൾ നിങ്ങൾ തിരഞ്ഞെടുത്ത ഫോൾഡറിലേക്ക് സ്വയമേവ പകർത്തുക.</string>
 </resources>

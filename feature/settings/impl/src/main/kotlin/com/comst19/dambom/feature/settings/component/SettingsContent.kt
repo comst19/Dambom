@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Info
@@ -39,6 +40,7 @@ internal data class SettingsContentState(
     val wifiOnlyDownloads: Boolean,
     val saveLocationMode: SaveLocationMode,
     val downloadLocation: String,
+    val autoExportCompletedDownloads: Boolean = false,
     val versionName: String,
     val sharedLinkAutoDownload: Boolean = false,
     val sharedLinkQuality: SharedLinkQuality = SharedLinkQuality.HIGHEST,
@@ -65,6 +67,7 @@ internal data class DownloadSettingsActions(
 internal data class DeviceSaveActions(
     val onSaveLocationModeChange: (SaveLocationMode) -> Unit,
     val onDownloadLocationClick: () -> Unit,
+    val onAutoExportCompletedDownloadsChange: (Boolean) -> Unit = {},
 )
 
 @Immutable
@@ -132,6 +135,20 @@ private fun LazyListScope.saveToDeviceSection(
                 onClick = actions.onDownloadLocationClick,
             )
         }
+    }
+    item {
+        SettingsRow(
+            icon = Icons.Outlined.Download,
+            title = stringResource(R.string.settings_auto_export_downloads),
+            subtitle = stringResource(R.string.settings_auto_export_downloads_description),
+            onClick = { actions.onAutoExportCompletedDownloadsChange(!state.autoExportCompletedDownloads) },
+            trailing = {
+                Switch(
+                    checked = state.autoExportCompletedDownloads,
+                    onCheckedChange = null,
+                )
+            },
+        )
     }
 }
 

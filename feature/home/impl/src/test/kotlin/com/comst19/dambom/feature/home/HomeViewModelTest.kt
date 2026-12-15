@@ -369,6 +369,8 @@ private object EnabledClipboardSettingsRepository : SettingsRepository {
         enabled: Boolean,
         treeUri: String?,
     ) = Unit
+
+    override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 }
 
 private object EmptyDownloadRepository : DownloadRepository {

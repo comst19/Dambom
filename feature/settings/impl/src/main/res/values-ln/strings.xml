@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Résolution oyo elingi</string>
     <string name="settings_shared_resolution">Résolution oyo elingi</string>
     <string name="settings_shared_fallback">Soki ezali te, salela résolution ya likolo na se ya préférence na yo, to ya se tango nionso ezali likolo.</string>
+    <string name="settings_auto_export_downloads">Bomba ba video oyo esili na aparɛyi yango moko</string>
+    <string name="settings_auto_export_downloads_description">Kopia ba video ya bato nyonso oyo ezwami sika na dosye oyo oponi yango moko.</string>
 </resources>

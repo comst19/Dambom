@@ -29,6 +29,7 @@ class DefaultSettingsRepository
                     wifiOnlyDownloads = settings.wifiOnlyDownloads,
                     useConfiguredDownloadLocation = settings.useConfiguredDownloadLocation,
                     downloadTreeUri = settings.downloadTreeUri,
+                    autoExportCompletedDownloads = settings.autoExportCompletedDownloads,
                     playbackSpeed = settings.playbackSpeed.takeIf { it in SUPPORTED_PLAYBACK_SPEEDS } ?: 1f,
                 )
             }
@@ -58,4 +59,9 @@ class DefaultSettingsRepository
             enabled: Boolean,
             treeUri: String?,
         ) = dataSource.setDownloadLocation(enabled, treeUri)
+
+        override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) {
+            dataSource.setAutoExportCompletedDownloads(enabled)
+        }
+
     }

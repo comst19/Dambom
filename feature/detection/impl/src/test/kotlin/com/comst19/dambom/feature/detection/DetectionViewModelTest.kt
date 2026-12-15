@@ -866,4 +866,6 @@ private class DetectionSettingsRepository(
         quality: SharedLinkQuality,
         resolution: Int,
     ) = Unit
+
+    override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 }

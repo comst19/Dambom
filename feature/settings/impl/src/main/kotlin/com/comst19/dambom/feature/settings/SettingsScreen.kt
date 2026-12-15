@@ -1,5 +1,7 @@
 package com.comst19.dambom.feature.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
@@ -22,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -81,6 +84,10 @@ internal fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             uri?.toString()?.let(viewModel::setDownloadDirectory)
         }
+    val legacyAutoExportPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) viewModel.setAutoExportCompletedDownloads(true)
+        }
 
     SettingsScreen(
         state =
@@ -94,6 +101,7 @@ internal fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
                 wifiOnlyDownloads = settings.wifiOnlyDownloads,
                 saveLocationMode = SaveLocationMode.from(settings.useConfiguredDownloadLocation),
                 downloadLocation = downloadLocationLabel(settings.downloadTreeUri, defaultDownloadLocation),
+                autoExportCompletedDownloads = settings.autoExportCompletedDownloads,
                 versionName = viewModel.versionName,
             ),
         actions =
@@ -104,6 +112,21 @@ internal fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
                         onSaveLocationModeChange = viewModel::setSaveLocationMode,
                         onDownloadLocationClick = {
                             downloadDirectoryLauncher.launch(settings.downloadTreeUri?.let(Uri::parse))
+                        },
+                        onAutoExportCompletedDownloadsChange = { enabled ->
+                            val needsLegacyPermission =
+                                enabled &&
+                                    Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+                                    (!settings.useConfiguredDownloadLocation || settings.downloadTreeUri == null) &&
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                                    ) != PackageManager.PERMISSION_GRANTED
+                            if (needsLegacyPermission) {
+                                legacyAutoExportPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            } else {
+                                viewModel.setAutoExportCompletedDownloads(enabled)
+                            }
                         },
                     ),
                 download =

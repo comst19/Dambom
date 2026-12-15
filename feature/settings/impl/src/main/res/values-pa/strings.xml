@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ਤਰਜੀਹੀ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
     <string name="settings_shared_resolution">ਤਰਜੀਹੀ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
     <string name="settings_shared_fallback">ਜੇਕਰ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਤਾਂ ਆਪਣੀ ਤਰਜੀਹ ਤੋਂ ਹੇਠਾਂ ਸਭ ਤੋਂ ਉੱਚੇ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਦੀ ਵਰਤੋਂ ਕਰੋ, ਜਾਂ ਸਭ ਤੋਂ ਉੱਚੇ ਹੋਣ \'ਤੇ ਸਭ ਤੋਂ ਘੱਟ।</string>
+    <string name="settings_auto_export_downloads">ਪੂਰੇ ਹੋਏ ਵੀਡੀਓ ਆਪਣੇ ਆਪ ਡੀਵਾਈਸ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਕਰੋ</string>
+    <string name="settings_auto_export_downloads_description">ਨਵੇਂ ਡਾਊਨਲੋਡ ਕੀਤੇ ਜਨਤਕ ਵੀਡੀਓਜ਼ ਨੂੰ ਆਪਣੇ ਆਪ ਚੁਣੇ ਹੋਏ ਫ਼ੋਲਡਰ ਵਿੱਚ ਕਾਪੀ ਕਰੋ।</string>
 </resources>

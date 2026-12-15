@@ -27,6 +27,8 @@ interface SettingsDataSource {
         enabled: Boolean,
         treeUri: String?,
     )
+
+    suspend fun setAutoExportCompletedDownloads(enabled: Boolean)
 }
 
 data class StoredSettings(
@@ -39,5 +41,6 @@ data class StoredSettings(
     val wifiOnlyDownloads: Boolean = false,
     val useConfiguredDownloadLocation: Boolean = true,
     val downloadTreeUri: String? = null,
+    val autoExportCompletedDownloads: Boolean = false,
     val playbackSpeed: Float = 1f,
 )

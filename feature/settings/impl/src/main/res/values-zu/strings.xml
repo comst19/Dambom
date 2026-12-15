@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Isixazululo esikhethwayo</string>
     <string name="settings_shared_resolution">Isixazululo esikhethwayo</string>
     <string name="settings_shared_fallback">Uma kungenzeki, sebenzisa isixazululo esiphezulu ngaphansi kokukhethayo kwakho, noma esiphansi uma wonke ephakeme.</string>
+    <string name="settings_auto_export_downloads">Londoloza amavidiyo aqediwe kudivayisi ngokuzenzakalelayo</string>
+    <string name="settings_auto_export_downloads_description">Kopisha amavidiyo omphakathi asanda kulandwa kufolda oyikhethile ngokuzenzakalelayo.</string>
 </resources>

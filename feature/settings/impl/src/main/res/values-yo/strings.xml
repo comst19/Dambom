@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Ipinnu ti o fẹ</string>
     <string name="settings_shared_resolution">Ipinnu ti o fẹ</string>
     <string name="settings_shared_fallback">Ti ko ba si, lo ipinnu ti o ga julọ ni isalẹ ayanfẹ rẹ, tabi eyiti o kere julọ nigbati gbogbo rẹ ba ga julọ.</string>
+    <string name="settings_auto_export_downloads">Fi awọn fidio ti o pari pamọ si ẹrọ laifọwọyi</string>
+    <string name="settings_auto_export_downloads_description">Daakọ awọn fidio gbangba tuntun ti a ṣe igbasilẹ si folda ti o yan laifọwọyi.</string>
 </resources>

@@ -356,6 +356,8 @@ private class RecordingSettingsRepository(
                 downloadTreeUri = treeUri,
             )
     }
+
+    override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 }
 
 private class FakeLibraryDocumentsProvider : ContentProvider() {

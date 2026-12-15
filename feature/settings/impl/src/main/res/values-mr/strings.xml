@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">पसंतीचे ठराव</string>
     <string name="settings_shared_resolution">पसंतीचे ठराव</string>
     <string name="settings_shared_fallback">अनुपलब्ध असल्यास, तुमच्या पसंतीच्या खाली सर्वोच्च रिझोल्यूशन वापरा, किंवा जेव्हा सर्व जास्त असेल तेव्हा सर्वात कमी वापरा.</string>
+    <string name="settings_auto_export_downloads">पूर्ण झालेले व्हिडिओ डिव्हाइसवर आपोआप जतन करा</string>
+    <string name="settings_auto_export_downloads_description">नवीन डाउनलोड केलेले सार्वजनिक व्हिडिओ तुमच्या निवडलेल्या फोल्डरमध्ये आपोआप कॉपी करा.</string>
 </resources>

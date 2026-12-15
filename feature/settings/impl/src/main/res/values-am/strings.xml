@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ተመራጭ መፍትሄ</string>
     <string name="settings_shared_resolution">ተመራጭ መፍትሄ</string>
     <string name="settings_shared_fallback">የማይገኝ ከሆነ ከምርጫዎ በታች ያለውን ከፍተኛ ጥራት ይጠቀሙ ወይም ሁሉም ከፍተኛ ሲሆኑ ዝቅተኛውን ይጠቀሙ።</string>
+    <string name="settings_auto_export_downloads">የተጠናቀቁ ቪዲዮዎችን በመሣሪያው ላይ በራስ-ሰር አስቀምጥ</string>
+    <string name="settings_auto_export_downloads_description">አዲስ የወረዱ ይፋዊ ቪዲዮዎችን ወደ መረጡት አቃፊ በራስ-ሰር ይቅዱ።</string>
 </resources>

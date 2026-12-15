@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">भाषांतर रनटाइम</string>
     <string name="subtitle_language_download">भाषण मॉडेल डाउनलोड करा</string>
     <string name="subtitle_language_download_hint">निवडलेल्या बोलल्या जाणाऱ्या भाषेसाठी स्पीच रेकग्निशन मॉडेल तयार करा. तुमचे भाषांतर मॉडेल पुन्हा वापरले जाईल.</string>
+    <string name="library_export_selected">निवडलेले व्हिडिओ डिव्हाइसवर जतन करा</string>
+    <string name="library_export_selected_success">%1$d व्हिडिओ तुमच्या डिव्हाइसवर जतन केले.</string>
+    <string name="library_export_selected_partial">%1$d जतन केले; %2$d जतन करण्यात अयशस्वी. अयशस्वी व्हिडिओ निवडलेले राहतात.</string>
 </resources>

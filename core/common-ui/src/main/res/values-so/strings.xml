@@ -5,4 +5,6 @@
     <string name="playback_play">Ciyaar</string>
     <string name="playback_pause">Jooji</string>
     <string name="playback_forward">Horey 10 ilbiriqsi</string>
+    <string name="playback_previous">Fiidiyowgii hore</string>
+    <string name="playback_next">Fiidiyowga xiga</string>
 </resources>

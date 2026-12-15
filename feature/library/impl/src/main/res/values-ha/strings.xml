@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Lokacin aiki na fassarar</string>
     <string name="subtitle_language_download">Zazzage samfurin magana</string>
     <string name="subtitle_language_download_hint">Shirya samfurin gane magana don harshen magana da aka zaɓa. Za a sake amfani da samfurin fassarar ku.</string>
+    <string name="library_export_selected">Ajiye bidiyoyin da aka zaɓa a na\'ura</string>
+    <string name="library_export_selected_success">An ajiye bidiyoyi %1$d a na\'urarka.</string>
+    <string name="library_export_selected_partial">An ajiye %1$d; an kasa ajiye %2$d. Bidiyoyin da suka kasa suna nan a zaɓe.</string>
 </resources>

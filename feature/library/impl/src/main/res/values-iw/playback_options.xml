@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">חזור על סרטון זה</string>
     <string name="player_options_close">סגור</string>
+    <string name="player_continuous_playback">ניגון אוטומטי של הסרטון הבא</string>
 </resources>

@@ -28,8 +28,12 @@ import com.comst19.dambom.feature.library.navigation.VideoCompressionKey
 import com.comst19.dambom.feature.library.navigation.VideoSubtitleExportKey
 import com.comst19.dambom.feature.library.navigation.VideoSubtitleKey
 import com.comst19.dambom.feature.library.navigation.VideoTrimKey
+import com.comst19.dambom.feature.library.player.PlaybackQueueHolder
+import com.comst19.dambom.feature.library.player.PlaybackQueuePosition
+import com.comst19.dambom.feature.library.player.resolveQueuePosition
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -57,7 +61,32 @@ internal class LibraryViewModel
         private val playbackHistoryRepository: PlaybackHistoryRepository,
         val privateVideoSession: PrivateVideoSession,
         @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+        private val playbackQueueHolder: PlaybackQueueHolder,
     ) : ViewModel() {
+        @Suppress("LongParameterList")
+        internal constructor(
+            repository: DownloadRepository,
+            settingsRepository: SettingsRepository,
+            navigation: NavigationDispatcher,
+            savedStateHandle: SavedStateHandle,
+            fileManager: LibraryFileManager,
+            appEventBus: AppEventBus,
+            playbackHistoryRepository: PlaybackHistoryRepository,
+            privateVideoSession: PrivateVideoSession,
+            defaultDispatcher: CoroutineDispatcher,
+        ) : this(
+            repository = repository,
+            settingsRepository = settingsRepository,
+            navigation = navigation,
+            savedStateHandle = savedStateHandle,
+            fileManager = fileManager,
+            appEventBus = appEventBus,
+            playbackHistoryRepository = playbackHistoryRepository,
+            privateVideoSession = privateVideoSession,
+            defaultDispatcher = defaultDispatcher,
+            playbackQueueHolder = PlaybackQueueHolder(),
+        )
+
         private val privateVault = MutableStateFlow(false)
         private val selectedId = savedStateHandle.getStateFlow<String?>(SELECTED_ID_KEY, null)
         private val query = savedStateHandle.getStateFlow(QUERY_KEY, "")
@@ -66,7 +95,10 @@ internal class LibraryViewModel
         private val favoritesOnly = savedStateHandle.getStateFlow(FAVORITES_ONLY_KEY, false)
         private val recentlyPlayedOnly = savedStateHandle.getStateFlow(RECENTLY_PLAYED_ONLY_KEY, false)
         private val selection = MutableStateFlow(LibrarySelectionState())
+        private val _isExportingSelection = MutableStateFlow(false)
+        val isExportingSelection: StateFlow<Boolean> = _isExportingSelection
         private var deletingSelection = false
+        private var exportingSelection = false
         private val displayPreferences =
             combine(
                 sourceFilter,
@@ -169,6 +201,7 @@ internal class LibraryViewModel
 
         fun lockPrivateVault() {
             privateVideoSession.lock()
+            playbackQueueHolder.clearPrivateQueue()
             selection.value = LibrarySelectionState()
             savedStateHandle[SELECTED_ID_KEY] = null
         }
@@ -204,13 +237,65 @@ internal class LibraryViewModel
         fun openVideo(
             id: String,
             replaceDetail: Boolean = false,
+            playlistIds: List<String> = emptyList(),
         ) {
             val task = uiState.value.videos.firstOrNull { it.id == id }
             if (task?.deletePending != false || task.localFilePath == null) return
+            val isPrivateScope = task.isPrivate || privateVault.value
+            playbackQueueHolder.setQueue(playlistIds.ifEmpty { listOf(id) }, isPrivate = isPrivateScope)
             savedStateHandle[SELECTED_ID_KEY] = id
             viewModelScope.launch {
-                val key = VideoDetailKey(id, isPrivate = task.isPrivate || privateVault.value)
+                val key = VideoDetailKey(id, isPrivate = isPrivateScope)
                 navigation.dispatch(if (replaceDetail) NavigationEvent.Replace(key) else NavigationEvent.Navigate(key))
+            }
+        }
+
+        fun observeQueuePosition(
+            currentId: String,
+            isPrivate: Boolean,
+        ): Flow<PlaybackQueuePosition> {
+            val scopeTasks =
+                if (isPrivate) {
+                    repository.privateCompletedDownloads
+                } else {
+                    repository.completedDownloads
+                }
+            return combine(
+                playbackQueueHolder.queue,
+                scopeTasks,
+                privateVideoSession.isUnlocked,
+            ) { queue, tasks, unlocked ->
+                if (isPrivate && !unlocked) {
+                    PlaybackQueuePosition()
+                } else {
+                    val availableIds =
+                        tasks
+                            .asSequence()
+                            .filter {
+                                !it.deletePending &&
+                                    it.localFilePath != null &&
+                                    it.isPrivate == isPrivate
+                            }.mapTo(hashSetOf(), DownloadTask::id)
+                    resolveQueuePosition(
+                        queue = queue,
+                        currentId = currentId,
+                        currentIsPrivate = isPrivate,
+                        availableIds = availableIds,
+                    )
+                }
+            }.distinctUntilChanged().flowOn(defaultDispatcher)
+        }
+
+        fun switchToQueuedVideo(
+            targetId: String,
+            isPrivate: Boolean,
+            autoPlay: Boolean,
+        ) {
+            if (isPrivate && !privateVideoSession.isUnlocked.value) return
+            if (autoPlay) playbackQueueHolder.requestAutoPlay(targetId)
+            savedStateHandle[SELECTED_ID_KEY] = targetId
+            viewModelScope.launch {
+                navigation.dispatch(NavigationEvent.Replace(VideoDetailKey(targetId, isPrivate = isPrivate)))
             }
         }
 
@@ -268,23 +353,23 @@ internal class LibraryViewModel
         }
 
         fun toggleSelection(id: String) {
-            if (deletingSelection) return
+            if (deletingSelection || exportingSelection) return
             selection.update { it.toggle(id) }
         }
 
         fun selectAllVisible(ids: List<String> = uiState.value.videos.map(DownloadTask::id)) {
-            if (deletingSelection) return
+            if (deletingSelection || exportingSelection) return
             selection.update { it.selectAll(ids) }
         }
 
         fun clearSelection() {
-            if (deletingSelection) return
+            if (deletingSelection || exportingSelection) return
             selection.update(LibrarySelectionState::clear)
         }
 
         fun deleteSelected() {
             val ids = uiState.value.selectedIds
-            if (ids.isEmpty() || deletingSelection) return
+            if (ids.isEmpty() || deletingSelection || exportingSelection) return
             deletingSelection = true
             viewModelScope.launch {
                 try {
@@ -403,14 +488,103 @@ internal class LibraryViewModel
             }
         }
 
+        fun exportSelectedToConfiguredLocation(ids: Set<String> = uiState.value.selectedIds) {
+            startBulkExport(ids) {
+                val treeUri = settingsRepository.settings.first().downloadTreeUri
+                if (treeUri != null && !fileManager.hasPersistedTreePermission(treeUri)) {
+                    resetInvalidDownloadLocation()
+                } else {
+                    runBulkExport(ids = ids, configuredTreeUri = treeUri) { task ->
+                        fileManager.exportToConfiguredLocation(task, treeUri)
+                    }
+                }
+            }
+        }
+
+        fun exportSelectedToTree(
+            treeUri: String,
+            ids: Set<String> = uiState.value.selectedIds,
+        ) {
+            startBulkExport(ids) {
+                runBulkExport(ids = ids, configuredTreeUri = null) { task ->
+                    fileManager.exportToTree(task, treeUri)
+                }
+            }
+        }
+
+        private fun startBulkExport(
+            ids: Set<String>,
+            block: suspend () -> Unit,
+        ) {
+            if (!canStartBulkExport(ids)) return
+            exportingSelection = true
+            _isExportingSelection.value = true
+            viewModelScope.launch {
+                try {
+                    block()
+                } finally {
+                    exportingSelection = false
+                    _isExportingSelection.value = false
+                }
+            }
+        }
+
+        private fun canStartBulkExport(ids: Set<String>): Boolean {
+            if (ids.isEmpty() || privateVault.value) return false
+            return !deletingSelection && !exportingSelection
+        }
+
+        private suspend fun runBulkExport(
+            ids: Set<String>,
+            configuredTreeUri: String?,
+            exportTask: suspend (DownloadTask) -> Unit,
+        ) {
+            val tasks =
+                ids.mapNotNull { id ->
+                    suspendRunCatching { repository.observeDownload(id).first() }
+                        .getOrNull()
+                        ?.takeIf { !it.isPrivate && !it.deletePending && it.localFilePath != null }
+                }
+            if (tasks.isEmpty()) {
+                showMessage(R.string.library_export_failure)
+                return
+            }
+            var exportedCount = 0
+            for (task in tasks) {
+                val result = suspendRunCatching { exportTask(task) }
+                if (result.isSuccess) {
+                    exportedCount++
+                    selection.update { it.removeDeleted(task.id) }
+                } else if (configuredTreeUri != null && !fileManager.hasPersistedTreePermission(configuredTreeUri)) {
+                    resetInvalidDownloadLocation()
+                    return
+                }
+            }
+            when {
+                exportedCount == tasks.size -> {
+                    showMessage(R.string.library_export_selected_success, exportedCount)
+                }
+
+                exportedCount > 0 -> {
+                    showMessage(R.string.library_export_selected_partial, exportedCount, tasks.size - exportedCount)
+                }
+
+                else -> {
+                    showMessage(R.string.library_export_failure)
+                }
+            }
+        }
+
         suspend fun hasValidConfiguredDownloadLocation(treeUri: String?): Boolean =
             treeUri?.let { fileManager.hasPersistedTreePermission(it) } ?: true
 
         fun clearInvalidDownloadLocation() {
-            viewModelScope.launch {
-                settingsRepository.setDownloadLocation(enabled = false, treeUri = null)
-                showMessage(R.string.library_export_location_permission_expired)
-            }
+            viewModelScope.launch { resetInvalidDownloadLocation() }
+        }
+
+        private suspend fun resetInvalidDownloadLocation() {
+            settingsRepository.setDownloadLocation(enabled = false, treeUri = null)
+            showMessage(R.string.library_export_location_permission_expired)
         }
 
         suspend fun prepareShare(task: DownloadTask): ShareableVideo? =

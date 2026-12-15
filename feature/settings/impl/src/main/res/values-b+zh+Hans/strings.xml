@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">首选分辨率</string>
     <string name="settings_shared_resolution">首选分辨率</string>
     <string name="settings_shared_fallback">如果不可用，则使用低于您偏好的最高分辨率，或者当所有分辨率都较高时使用最低分辨率。</string>
+    <string name="settings_auto_export_downloads">下载完成后自动保存到设备</string>
+    <string name="settings_auto_export_downloads_description">将新下载的公开视频自动复制到您选择的文件夹中。</string>
 </resources>

@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Tango ya bolandi ya bobongoli</string>
     <string name="subtitle_language_download">Télécharger modèle ya maloba</string>
     <string name="subtitle_language_download_hint">Bongisa modèle ya reconnaissance ya maloba pona monoko ya koloba oyo eponami. Modèle na yo ya libongoli ekosalelama lisusu.</string>
+    <string name="library_export_selected">Bomba ba video oyo eponami na aparɛyi</string>
+    <string name="library_export_selected_success">Ba video %1$d ebombami na aparɛyi na yo.</string>
+    <string name="library_export_selected_partial">%1$d ebombami; %2$d elongi te kobomba. Ba video oyo elongi te etikali eponami.</string>
 </resources>

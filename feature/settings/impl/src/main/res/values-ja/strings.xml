@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">優先する解像度</string>
     <string name="settings_shared_resolution">優先する解像度</string>
     <string name="settings_shared_fallback">利用できない場合は、好みよりも低い最高の解像度を使用するか、すべてが高い場合は最低の解像度を使用します。</string>
+    <string name="settings_auto_export_downloads">ダウンロード完了時に端末へ自動保存</string>
+    <string name="settings_auto_export_downloads_description">新しくダウンロードした公開動画を指定したフォルダへ自動的にコピーします。</string>
 </resources>

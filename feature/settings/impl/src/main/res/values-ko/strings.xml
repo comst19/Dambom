@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">선호 해상도</string>
     <string name="settings_shared_resolution">선호 해상도</string>
     <string name="settings_shared_fallback">해당 해상도가 없으면 설정값 이하의 최고 화질, 모두 높으면 최저 화질을 사용합니다.</string>
+    <string name="settings_auto_export_downloads">다운로드 완료 시 기기에 자동 저장</string>
+    <string name="settings_auto_export_downloads_description">새로 받은 일반 영상을 설정한 폴더에도 자동으로 내보내요.</string>
 </resources>

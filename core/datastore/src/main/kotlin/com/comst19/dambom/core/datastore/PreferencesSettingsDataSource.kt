@@ -55,7 +55,9 @@ class PreferencesSettingsDataSource
                     wifiOnlyDownloads = values[WIFI_ONLY_DOWNLOADS] ?: false,
                     useConfiguredDownloadLocation = values[USE_CONFIGURED_DOWNLOAD_LOCATION] ?: true,
                     downloadTreeUri = values[DOWNLOAD_TREE_URI],
+                    autoExportCompletedDownloads = values[AUTO_EXPORT_COMPLETED_DOWNLOADS] ?: false,
                     playbackSpeed = values[PLAYBACK_SPEED] ?: 1f,
+                    continuousPlayback = values[CONTINUOUS_PLAYBACK] ?: true,
                 )
             }
 
@@ -109,17 +111,27 @@ class PreferencesSettingsDataSource
             }
         }
 
+        override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) {
+            dataStore.edit { preferences -> preferences[AUTO_EXPORT_COMPLETED_DOWNLOADS] = enabled }
+        }
+
+        override suspend fun setContinuousPlayback(enabled: Boolean) {
+            dataStore.edit { preferences -> preferences[CONTINUOUS_PLAYBACK] = enabled }
+        }
+
         private companion object {
             val SHARED_AUTO_DOWNLOAD = booleanPreferencesKey("shared_link_auto_download")
             val SHARED_QUALITY = stringPreferencesKey("shared_link_quality")
             val SHARED_RESOLUTION = intPreferencesKey("shared_link_resolution")
             val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
+            val CONTINUOUS_PLAYBACK = booleanPreferencesKey("continuous_playback")
             val THEME_MODE = stringPreferencesKey("theme_mode")
             val CLIPBOARD_PROMPT_SHOWN = booleanPreferencesKey("clipboard_prompt_shown")
             val CLIPBOARD_SUGGESTION_ENABLED = booleanPreferencesKey("clipboard_suggestion_enabled")
             val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
             val USE_CONFIGURED_DOWNLOAD_LOCATION = booleanPreferencesKey("use_configured_download_location")
             val DOWNLOAD_TREE_URI = stringPreferencesKey("download_tree_uri")
+            val AUTO_EXPORT_COMPLETED_DOWNLOADS = booleanPreferencesKey("auto_export_completed_downloads")
             const val SYSTEM_THEME_MODE = "SYSTEM"
             const val READ_RETRY_DELAY_MILLIS = 1_000L
         }

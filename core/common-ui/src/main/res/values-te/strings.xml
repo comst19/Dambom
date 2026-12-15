@@ -5,4 +5,6 @@
     <string name="playback_play">ఆడండి</string>
     <string name="playback_pause">పాజ్</string>
     <string name="playback_forward">ఫార్వర్డ్ 10 సెకన్లు</string>
+    <string name="playback_previous">మునుపటి వీడియో</string>
+    <string name="playback_next">తదుపరి వీడియో</string>
 </resources>

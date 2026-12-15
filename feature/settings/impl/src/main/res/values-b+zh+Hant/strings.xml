@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">偏好解析度</string>
     <string name="settings_shared_resolution">偏好解析度</string>
     <string name="settings_shared_fallback">如果不可用，則使用低於您偏好的最高分辨率，或者當所有分辨率都較高時使用最低分辨率。</string>
+    <string name="settings_auto_export_downloads">下載完成後自動儲存至裝置</string>
+    <string name="settings_auto_export_downloads_description">將新下載的公開影片自動複製到您選擇的資料夾。</string>
 </resources>

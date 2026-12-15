@@ -5,4 +5,6 @@
     <string name="playback_play">Gwuo</string>
     <string name="playback_pause">kwụsịtụ</string>
     <string name="playback_forward">Gaba 10 sekọnd</string>
+    <string name="playback_previous">Vidio gara aga</string>
+    <string name="playback_next">Vidio ọzọ</string>
 </resources>

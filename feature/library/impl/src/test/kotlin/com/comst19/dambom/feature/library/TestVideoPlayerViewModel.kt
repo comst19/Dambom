@@ -11,6 +11,7 @@ import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.repository.PlaybackHistoryRepository
 import com.comst19.dambom.core.domain.repository.SettingsRepository
 import com.comst19.dambom.feature.library.player.Media3VideoPlaybackController
+import com.comst19.dambom.feature.library.player.PlaybackQueueHolder
 import com.comst19.dambom.feature.library.player.VideoPlayerHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,12 +40,14 @@ internal class TestVideoPlayerViewModel(
     }
 }
 
+@Suppress("LongParameterList")
 internal fun testVideoPlayerHarness(
     context: Context,
     history: PlaybackHistoryRepository = LibraryTestPlaybackHistory(),
     settings: SettingsRepository = LibraryTestSettings,
     applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     session: PrivateVideoSession = PrivateVideoSession(),
+    playbackQueueHolder: PlaybackQueueHolder = PlaybackQueueHolder(),
 ): TestVideoPlayerViewModel =
     testVideoPlayerHarness(
         controller = Media3VideoPlaybackController(context),
@@ -52,14 +55,17 @@ internal fun testVideoPlayerHarness(
         settings = settings,
         applicationScope = applicationScope,
         session = session,
+        playbackQueueHolder = playbackQueueHolder,
     )
 
+@Suppress("LongParameterList")
 internal fun testVideoPlayerHarness(
     controller: Media3VideoPlaybackController,
     history: PlaybackHistoryRepository = LibraryTestPlaybackHistory(),
     settings: SettingsRepository = LibraryTestSettings,
     applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     session: PrivateVideoSession = PrivateVideoSession(),
+    playbackQueueHolder: PlaybackQueueHolder = PlaybackQueueHolder(),
 ): TestVideoPlayerViewModel {
     val host = VideoPlayerHost(controller)
     val viewModel =
@@ -70,6 +76,7 @@ internal fun testVideoPlayerHarness(
             applicationScope,
             AppEventBus(),
             session,
+            playbackQueueHolder,
         )
     return TestVideoPlayerViewModel(host, viewModel)
 }

@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Xallinta la door biday</string>
     <string name="settings_shared_resolution">Xallinta la door biday</string>
     <string name="settings_shared_fallback">Haddii aan la heli karin, isticmaal qaraarka ugu sarreeya ee ka hooseeya dookhaaga, ama kan ugu hooseeya marka ay dhammaan sarreeyaan.</string>
+    <string name="settings_auto_export_downloads">Si otomaatig ah qalabka ugu kaydi fiidiyowyada dhammaaday</string>
+    <string name="settings_auto_export_downloads_description">Si otomaatig ah ugu koobi fiidiyowyada dadweynaha ee cusub galka aad dooratay.</string>
 </resources>

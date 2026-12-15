@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Afzal ruxsat</string>
     <string name="settings_shared_resolution">Afzal ruxsat</string>
     <string name="settings_shared_fallback">Agar mavjud bo\'lmasa, o\'zingizning xohishingiz ostidagi eng yuqori piksellar sonini yoki barchasi yuqoriroq bo\'lsa, eng pastini ishlating.</string>
+    <string name="settings_auto_export_downloads">Tugallangan videolarni qurilmaga avtomatik saqlash</string>
+    <string name="settings_auto_export_downloads_description">Yangi yuklab olingan ommaviy videolarni tanlangan jildga avtomatik nusxalaydi.</string>
 </resources>

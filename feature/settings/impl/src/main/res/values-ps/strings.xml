@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">غوره حل</string>
     <string name="settings_shared_resolution">غوره حل</string>
     <string name="settings_shared_fallback">که شتون ونلري، د خپل غوره توب لاندې تر ټولو لوړ ریزولوشن وکاروئ، یا تر ټولو ټیټ کله چې ټول لوړ وي.</string>
+    <string name="settings_auto_export_downloads">بشپړې شوې ویډیوګانې په وسیله کې په خپلکار ډول خوندي کړئ</string>
+    <string name="settings_auto_export_downloads_description">نوي ډاونلوډ شوې عامه ویډیوګانې ستاسو ټاکل شوي پوښۍ ته په خپلکار ډول کاپي کوي.</string>
 </resources>

@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Çareseriya bijarte</string>
     <string name="settings_shared_resolution">Çareseriya bijarte</string>
     <string name="settings_shared_fallback">Ger nebe, çareseriya herî bilind a li jêr tercîha xwe bikar bînin, an jî dema ku hemî bilindtir in, ya herî kêm bikar bînin.</string>
+    <string name="settings_auto_export_downloads">Vîdyoyên qediyayî bixweber li cîhazê tomar bike</string>
+    <string name="settings_auto_export_downloads_description">Vîdyoyên giştî yên nû hatine daxistin bixweber li peldanka te ya bijartî kopî bike.</string>
 </resources>

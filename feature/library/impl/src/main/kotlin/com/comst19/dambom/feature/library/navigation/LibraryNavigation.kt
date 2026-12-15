@@ -34,12 +34,14 @@ val libraryNavSerializersModule: SerializersModule =
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Suppress("LongParameterList")
 fun EntryProviderScope<NavKey>.libraryEntries(
     paneState: () -> LibraryPaneState,
     onDetailPaneVisibilityChange: (Boolean) -> Unit,
     isVideoFullscreen: () -> Boolean,
     onVideoFullscreenChange: (Boolean) -> Unit,
     onVideoRotate: () -> Unit,
+    onPreserveFullscreenForVideo: (String) -> Unit = {},
 ) {
     entry<PrivateLibraryKey> {
         LibraryRoute(
@@ -74,6 +76,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             isVideoFullscreen = isVideoFullscreen(),
             onVideoFullscreenChange = onVideoFullscreenChange,
             onVideoRotate = onVideoRotate,
+            onPreserveFullscreenForVideo = onPreserveFullscreenForVideo,
         )
     }
 }

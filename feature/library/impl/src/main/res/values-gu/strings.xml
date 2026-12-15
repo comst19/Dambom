@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">અનુવાદ રનટાઇમ</string>
     <string name="subtitle_language_download">સ્પીચ મોડલ ડાઉનલોડ કરો</string>
     <string name="subtitle_language_download_hint">પસંદ કરેલ બોલાતી ભાષા માટે વાણી ઓળખ મોડેલ તૈયાર કરો. તમારા અનુવાદ મોડલનો ફરીથી ઉપયોગ કરવામાં આવશે.</string>
+    <string name="library_export_selected">પસંદ કરેલા વિડિઓ ઉપકરણમાં સાચવો</string>
+    <string name="library_export_selected_success">%1$d વિડિઓ તમારા ઉપકરણમાં સાચવ્યા.</string>
+    <string name="library_export_selected_partial">%1$d સાચવ્યા; %2$d સાચવવામાં નિષ્ફળ. નિષ્ફળ વિડિઓ પસંદ કરેલા રહે છે.</string>
 </resources>

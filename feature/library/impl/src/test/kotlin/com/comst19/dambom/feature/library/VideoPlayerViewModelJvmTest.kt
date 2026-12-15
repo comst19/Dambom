@@ -12,6 +12,7 @@ import com.comst19.dambom.core.domain.repository.PlaybackHistoryRepository
 import com.comst19.dambom.core.domain.repository.SettingsRepository
 import com.comst19.dambom.core.testing.MainDispatcherRule
 import com.comst19.dambom.feature.library.player.PlaybackProgressSnapshot
+import com.comst19.dambom.feature.library.player.PlaybackQueueHolder
 import com.comst19.dambom.feature.library.player.VideoPlaybackController
 import com.comst19.dambom.feature.library.player.VideoPlaybackListener
 import kotlinx.coroutines.CompletableDeferred
@@ -19,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -200,12 +202,115 @@ class VideoPlayerViewModelJvmTest {
             }
         }
 
+    @Test
+    fun `playback end emits advance event only when continuous playback is enabled and UI is visible`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val settings = JvmSpeedSettings()
+            val model = createViewModel(controller, scope = backgroundScope, settings = settings)
+            val store = bindToStore(model)
+            val advanceEvents = mutableListOf<String>()
+            val job = backgroundScope.launch { model.advanceToNextEvent.collect { advanceEvents += it } }
+
+            try {
+                model.prepare(savedVideo("clip-1").copy(localFilePath = "/videos/clip-1.mp4"))
+                runCurrent()
+
+                controller.emitPlaybackEnded()
+                runCurrent()
+                assertEquals(listOf("clip-1"), advanceEvents)
+
+                model.onUiStopped()
+                controller.emitPlaybackEnded()
+                runCurrent()
+                assertEquals(listOf("clip-1"), advanceEvents)
+
+                model.onUiStarted()
+                settings.setContinuousPlayback(false)
+                runCurrent()
+                controller.emitPlaybackEnded()
+                runCurrent()
+                assertEquals(listOf("clip-1"), advanceEvents)
+            } finally {
+                job.cancel()
+                store.clear()
+            }
+        }
+
+    @Test
+    fun `queued auto play starts immediately without resume prompt while normal open waits paused`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val historyRepository =
+                RecordingHistoryRepository(
+                    onGet = { id -> PlaybackHistory(id, 4_000L, 20_000L, 1L) },
+                )
+            val queueHolder = PlaybackQueueHolder()
+            val model =
+                createViewModel(
+                    controller = controller,
+                    history = historyRepository,
+                    scope = backgroundScope,
+                    playbackQueueHolder = queueHolder,
+                )
+            val store = bindToStore(model)
+
+            try {
+                queueHolder.requestAutoPlay("clip-2")
+                model.prepare(savedVideo("clip-2").copy(localFilePath = "/videos/clip-2.mp4"))
+                runCurrent()
+
+                assertNull(model.resumePromptPosition.value)
+                assertTrue(controller.playWhenReady)
+
+                model.prepare(savedVideo("clip-3").copy(localFilePath = "/videos/clip-3.mp4"))
+                runCurrent()
+
+                assertFalse(controller.playWhenReady)
+                model.requestPlayPause()
+                assertEquals(4_000L, model.resumePromptPosition.value)
+            } finally {
+                store.clear()
+            }
+        }
+
+    @Test
+    fun `locking private session clears private queue`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val session = PrivateVideoSession().apply { unlock() }
+            val queueHolder =
+                PlaybackQueueHolder().apply {
+                    setQueue(listOf("priv-1", "priv-2"), isPrivate = true)
+                }
+            val model =
+                createViewModel(
+                    controller = controller,
+                    scope = backgroundScope,
+                    session = session,
+                    playbackQueueHolder = queueHolder,
+                )
+            val store = bindToStore(model)
+
+            try {
+                runCurrent()
+                session.lock()
+                runCurrent()
+                val queueIds = queueHolder.queue.value.videoIds
+                assertTrue(queueIds.isEmpty())
+            } finally {
+                store.clear()
+            }
+        }
+
+    @Suppress("LongParameterList")
     private fun createViewModel(
         controller: VideoPlaybackController,
         history: PlaybackHistoryRepository = LibraryTestPlaybackHistory(),
         scope: CoroutineScope,
         settings: SettingsRepository = LibraryTestSettings,
         session: PrivateVideoSession = PrivateVideoSession(),
+        playbackQueueHolder: PlaybackQueueHolder = PlaybackQueueHolder(),
     ): VideoPlayerViewModel =
         VideoPlayerViewModel(
             playback = controller,
@@ -214,6 +319,7 @@ class VideoPlayerViewModelJvmTest {
             applicationScope = scope,
             appEventBus = AppEventBus(),
             privateVideoSession = session,
+            playbackQueueHolder = playbackQueueHolder,
         )
 
     private fun bindToStore(viewModel: VideoPlayerViewModel): ViewModelStore =
@@ -305,6 +411,12 @@ private class FakeVideoPlaybackController(
         isPlaying = playing
         listener?.onIsPlayingChanged(playing)
     }
+
+    fun emitPlaybackEnded() {
+        isPlaying = false
+        isEnded = true
+        listener?.onPlaybackEnded()
+    }
 }
 
 private class RecordingHistoryRepository(
@@ -331,5 +443,9 @@ private class JvmSpeedSettings : SettingsRepository by LibraryTestSettings {
 
     override suspend fun setPlaybackSpeed(speed: Float) {
         savedSpeeds += speed
+    }
+
+    override suspend fun setContinuousPlayback(enabled: Boolean) {
+        settings.value = settings.value.copy(continuousPlayback = enabled)
     }
 }

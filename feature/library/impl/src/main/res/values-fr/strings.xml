@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Exécution de traduction</string>
     <string name="subtitle_language_download">Télécharger le modèle de parole</string>
     <string name="subtitle_language_download_hint">Préparer le modèle de reconnaissance vocale pour la langue parlée sélectionnée. Votre modèle de traduction sera réutilisé.</string>
+    <string name="library_export_selected">Enregistrer les vidéos sélectionnées sur l\'appareil</string>
+    <string name="library_export_selected_success">%1$d vidéos enregistrées sur votre appareil.</string>
+    <string name="library_export_selected_partial">%1$d enregistrées ; échec pour %2$d. Les vidéos en échec restent sélectionnées.</string>
 </resources>

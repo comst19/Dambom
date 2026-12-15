@@ -5,4 +5,6 @@
     <string name="playback_play">Dlala</string>
     <string name="playback_pause">Yeka</string>
     <string name="playback_forward">Phambili imizuzwana eyi-10</string>
+    <string name="playback_previous">Ividiyo edlulileyo</string>
+    <string name="playback_next">Ividiyo elandelayo</string>
 </resources>

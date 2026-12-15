@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">हा व्हिडिओ पुनरावृत्ती करा</string>
     <string name="player_options_close">बंद करा</string>
+    <string name="player_continuous_playback">पुढील व्हिडिओ आपोआप प्ले करा</string>
 </resources>

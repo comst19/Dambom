@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">الدقة المفضلة</string>
     <string name="settings_shared_resolution">الدقة المفضلة</string>
     <string name="settings_shared_fallback">إذا لم يكن متاحًا، استخدم أعلى دقة أقل من تفضيلاتك، أو أقلها عندما تكون جميعها أعلى.</string>
+    <string name="settings_auto_export_downloads">حفظ الفيديوهات المكتملة تلقائيًا على الجهاز</string>
+    <string name="settings_auto_export_downloads_description">نسخ الفيديوهات العامة التي تم تنزيلها حديثًا إلى المجلد المحدد تلقائيًا.</string>
 </resources>

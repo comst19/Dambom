@@ -5,4 +5,6 @@
     <string name="playback_play">Yi wasa</string>
     <string name="playback_pause">Dakata</string>
     <string name="playback_forward">Gaba 10 seconds</string>
+    <string name="playback_previous">Bidiyon baya</string>
+    <string name="playback_next">Bidiyo na gaba</string>
 </resources>

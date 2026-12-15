@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">זמן ריצה של תרגום</string>
     <string name="subtitle_language_download">הורד מודל דיבור</string>
     <string name="subtitle_language_download_hint">הכן את מודל זיהוי הדיבור עבור השפה המדוברת שנבחרה. מודל התרגום שלך יעשה שימוש חוזר.</string>
+    <string name="library_export_selected">שמירת הסרטונים שנבחרו במכשיר</string>
+    <string name="library_export_selected_success">%1$d סרטונים נשמרו במכשיר שלך.</string>
+    <string name="library_export_selected_partial">%1$d נשמרו; שמירת %2$d נכשלה. סרטונים שנכשלו נשארים מסומנים.</string>
 </resources>

@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ప్రాధాన్య రిజల్యూషన్</string>
     <string name="settings_shared_resolution">ప్రాధాన్య రిజల్యూషన్</string>
     <string name="settings_shared_fallback">అందుబాటులో లేకుంటే, మీ ప్రాధాన్యత కంటే తక్కువ రిజల్యూషన్‌ను ఉపయోగించండి లేదా అన్నీ ఎక్కువగా ఉన్నప్పుడు అత్యల్ప రిజల్యూషన్‌ను ఉపయోగించండి.</string>
+    <string name="settings_auto_export_downloads">పూర్తయిన వీడియోలను పరికరంలో ఆటోమేటిక్‌గా సేవ్ చేయండి</string>
+    <string name="settings_auto_export_downloads_description">కొత్తగా డౌన్‌లోడ్ చేసిన పబ్లిక్ వీడియోలను మీరు ఎంచుకున్న ఫోల్డర్‌కు ఆటోమేటిక్‌గా కాపీ చేస్తుంది.</string>
 </resources>

@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">প্ৰিয় ৰিজলিউচন</string>
     <string name="settings_shared_resolution">প্ৰিয় ৰিজলিউচন</string>
     <string name="settings_shared_fallback">উপলব্ধ নোহোৱাকৈ থাকিলে, আপোনাৰ পছন্দৰ তলত থকা আটাইতকৈ উচ্চ ৰিজলিউচন ব্যৱহাৰ কৰক, বা সকলোবোৰেই উচ্চ হ\'লে আটাইতকৈ নিম্ন ব্যৱহাৰ কৰক।</string>
+    <string name="settings_auto_export_downloads">সম্পূৰ্ণ হোৱা ভিডিঅ’বোৰ ডিভাইচত স্বয়ংক্ৰিয়ভাৱে সংৰক্ষণ কৰক</string>
+    <string name="settings_auto_export_downloads_description">নতুনকৈ ডাউনলোড কৰা ৰাজহুৱা ভিডিঅ’বোৰ আপোনাৰ বাছনি কৰা ফোল্ডাৰলৈ স্বয়ংক্ৰিয়ভাৱে কপি কৰক।</string>
 </resources>

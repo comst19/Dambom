@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ترجیحی قرارداد</string>
     <string name="settings_shared_resolution">ترجیحی قرارداد</string>
     <string name="settings_shared_fallback">اگر دستیاب نہ ہو تو اپنی ترجیح کے نیچے سب سے زیادہ ریزولوشن استعمال کریں، یا جب سب زیادہ ہوں تو سب سے کم استعمال کریں۔</string>
+    <string name="settings_auto_export_downloads">مکمل ہونے والی ویڈیوز خودکار طور پر آلے میں محفوظ کریں</string>
+    <string name="settings_auto_export_downloads_description">نئی ڈاؤن لوڈ کردہ عوامی ویڈیوز کو خودکار طور پر اپنے منتخب کردہ فولڈر میں کاپی کریں۔</string>
 </resources>

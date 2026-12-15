@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">पसंदीदा रिज़ॉल्यूशन</string>
     <string name="settings_shared_resolution">पसंदीदा रिज़ॉल्यूशन</string>
     <string name="settings_shared_fallback">यदि अनुपलब्ध है, तो अपनी प्राथमिकता के नीचे उच्चतम रिज़ॉल्यूशन का उपयोग करें, या सभी उच्चतर होने पर सबसे कम रिज़ॉल्यूशन का उपयोग करें।</string>
+    <string name="settings_auto_export_downloads">पूर्ण हुए वीडियो अपने-आप डिवाइस में सहेजें</string>
+    <string name="settings_auto_export_downloads_description">नए डाउनलोड किए गए सार्वजनिक वीडियो को अपने चुने हुए फ़ोल्डर में अपने-आप कॉपी करें।</string>
 </resources>

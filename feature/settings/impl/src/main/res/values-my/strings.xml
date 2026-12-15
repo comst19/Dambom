@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ဦးစားပေး ပုံရိပ်ပြတ်သားမှု</string>
     <string name="settings_shared_resolution">ဦးစားပေး ပုံရိပ်ပြတ်သားမှု</string>
     <string name="settings_shared_fallback">မရရှိနိုင်ပါက၊ သင့်စိတ်ကြိုက်အောက်ရှိ အမြင့်ဆုံးရုပ်ထွက်ကိုသုံးပါ သို့မဟုတ် အားလုံးပိုမြင့်သည့်အခါ အနိမ့်ဆုံးကိုသုံးပါ။</string>
+    <string name="settings_auto_export_downloads">ဒေါင်းလုဒ်ပြီးသော ဗီဒီယိုများကို စက်ထဲသို့ အလိုအလျောက် သိမ်းဆည်းရန်</string>
+    <string name="settings_auto_export_downloads_description">အသစ်ဒေါင်းလုဒ်ဆွဲထားသော အများသုံးဗီဒီယိုများကို သင်ရွေးချယ်ထားသော ဖိုဒါသို့ အလိုအလျောက် ကူးယူပေးပါသည်။</string>
 </resources>

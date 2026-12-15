@@ -5,4 +5,6 @@
     <string name="playback_play">Speel</string>
     <string name="playback_pause">Pauzeer</string>
     <string name="playback_forward">Vorentoe 10 sekondes</string>
+    <string name="playback_previous">Vorige video</string>
+    <string name="playback_next">Volgende video</string>
 </resources>

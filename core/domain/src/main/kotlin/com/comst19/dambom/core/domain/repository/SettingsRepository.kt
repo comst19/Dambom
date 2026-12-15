@@ -30,4 +30,8 @@ interface SettingsRepository {
         enabled: Boolean,
         treeUri: String?,
     )
+
+    suspend fun setAutoExportCompletedDownloads(enabled: Boolean)
+
+    suspend fun setContinuousPlayback(enabled: Boolean)
 }

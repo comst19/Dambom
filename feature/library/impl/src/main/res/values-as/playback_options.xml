@@ -11,4 +11,5 @@
     <string name="player_speed_multiplier">%1$s×</string>
     <string name="player_repeat_one">এই ভিডিঅ\' পুনৰাবৃত্তি কৰক</string>
     <string name="player_options_close">বন্ধ</string>
+    <string name="player_continuous_playback">পৰৱৰ্তী ভিডিঅ’ স্বয়ংক্ৰিয়ভাৱে প্লে কৰক</string>
 </resources>

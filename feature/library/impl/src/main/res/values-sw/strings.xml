@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Muda wa utekelezaji wa tafsiri</string>
     <string name="subtitle_language_download">Pakua muundo wa hotuba</string>
     <string name="subtitle_language_download_hint">Tayarisha muundo wa utambuzi wa usemi kwa lugha iliyochaguliwa inayozungumzwa. Muundo wako wa tafsiri utatumika tena.</string>
+    <string name="library_export_selected">Hifadhi video zilizochaguliwa kwenye kifaa</string>
+    <string name="library_export_selected_success">Video %1$d zimehifadhiwa kwenye kifaa chako.</string>
+    <string name="library_export_selected_partial">Zimehifadhiwa %1$d; imeshindwa kuhifadhi %2$d. Video zilizoshindwa zinaendelea kuchaguliwa.</string>
 </resources>

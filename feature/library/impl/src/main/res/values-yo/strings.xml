@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Akoko ṣiṣe itumọ</string>
     <string name="subtitle_language_download">Download ọrọ awoṣe</string>
     <string name="subtitle_language_download_hint">Mura awoṣe idanimọ ọrọ fun ede sisọ ti a yan. Awoṣe itumọ rẹ yoo jẹ atunlo.</string>
+    <string name="library_export_selected">Fi awọn fidio ti a yan pamọ si ẹrọ</string>
+    <string name="library_export_selected_success">Awọn fidio %1$d ti wa ni ipamọ sori ẹrọ rẹ.</string>
+    <string name="library_export_selected_partial">Ti fipamọ %1$d; kuna lati fipamọ %2$d. Awọn fidio ti o kuna wa ni yiyan.</string>
 </resources>

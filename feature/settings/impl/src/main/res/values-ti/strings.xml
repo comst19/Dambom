@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ተመራጺ ፍታሕ</string>
     <string name="settings_shared_resolution">ተመራጺ ፍታሕ</string>
     <string name="settings_shared_fallback">እንተዘይተረኺቡ፡ ካብ ምርጫኻ ንታሕቲ ዝለዓለ ርዝነት ተጠቐም፡ ወይ ድማ ኩሎም ዝለዓለ ምስ ዝኾኑ ዝወሓደ ርዝነት ተጠቐም።</string>
+    <string name="settings_auto_export_downloads">ዝተዛዘሙ ቪድዮታት ብኣውቶማቲክ ኣብ መሳርሒ ዓቅብ</string>
+    <string name="settings_auto_export_downloads_description">ሓደስቲ ዝወረዱ ህዝባዊ ቪድዮታት ናብ ዝመረጽካዮ ማህደር ብኣውቶማቲክ ይቅዳሕ።</string>
 </resources>

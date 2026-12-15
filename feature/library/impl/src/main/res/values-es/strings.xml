@@ -238,4 +238,7 @@
     <string name="subtitle_video_cancel_hint">¿Cancelar exportación? El vídeo inacabado será eliminado. Su video original y sus subtítulos permanecerán sin cambios.</string>
     <string name="subtitle_language_download">Descargar modelo de voz</string>
     <string name="subtitle_language_download_hint">Prepare el modelo de reconocimiento de voz para el idioma hablado seleccionado. Su modelo de traducción será reutilizado.</string>
+    <string name="library_export_selected">Guardar videos seleccionados en el dispositivo</string>
+    <string name="library_export_selected_success">Se guardaron %1$d videos en tu dispositivo.</string>
+    <string name="library_export_selected_partial">Se guardaron %1$d; no se pudieron guardar %2$d. Los videos con error siguen seleccionados.</string>
 </resources>

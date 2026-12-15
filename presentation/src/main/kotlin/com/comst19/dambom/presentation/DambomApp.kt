@@ -78,6 +78,7 @@ internal fun DambomApp(
                 ),
             isVideoFullscreen = fullscreenState.isActive,
             onVideoFullscreenChange = fullscreenState.onChange,
+            onPreserveFullscreenForVideo = fullscreenState.onPreserveForVideo,
             onVideoRotate = onVideoRotate,
         )
     val entryProviderFactory = LocalDambomEntryProviderFactory.current ?: ::defaultDambomEntryProvider
@@ -100,6 +101,7 @@ private class VideoFullscreenState(
     val active: Boolean,
     val isActive: () -> Boolean,
     val onChange: (Boolean) -> Unit,
+    val onPreserveForVideo: (String) -> Unit,
 )
 
 @Composable
@@ -108,13 +110,20 @@ private fun rememberVideoFullscreenState(
     onVideoFullscreenChange: (Boolean) -> Unit,
 ): VideoFullscreenState {
     var fullscreenVideoId by rememberSaveable(stateSaver = autoSaver()) { mutableStateOf<String?>(null) }
+    var pendingFullscreenVideoId by remember { mutableStateOf<String?>(null) }
     val currentVideoDetailKey = state.currentKey as? VideoDetailKey
-    val activeVideoFullscreen = currentVideoDetailKey != null && fullscreenVideoId == currentVideoDetailKey.id
+    val activeVideoFullscreen =
+        currentVideoDetailKey != null &&
+            (fullscreenVideoId == currentVideoDetailKey.id || pendingFullscreenVideoId == currentVideoDetailKey.id)
     val currentOnVideoFullscreenChange by rememberUpdatedState(onVideoFullscreenChange)
 
-    LaunchedEffect(currentVideoDetailKey, fullscreenVideoId) {
-        if (fullscreenVideoId != null && fullscreenVideoId != currentVideoDetailKey?.id) {
+    LaunchedEffect(currentVideoDetailKey, fullscreenVideoId, pendingFullscreenVideoId) {
+        if (currentVideoDetailKey != null && pendingFullscreenVideoId == currentVideoDetailKey.id) {
+            fullscreenVideoId = currentVideoDetailKey.id
+            pendingFullscreenVideoId = null
+        } else if (fullscreenVideoId != null && fullscreenVideoId != currentVideoDetailKey?.id) {
             fullscreenVideoId = null
+            pendingFullscreenVideoId = null
         }
     }
 
@@ -126,10 +135,21 @@ private fun rememberVideoFullscreenState(
         active = activeVideoFullscreen,
         isActive = {
             val detailKey = state.currentKey as? VideoDetailKey
-            detailKey != null && fullscreenVideoId == detailKey.id
+            detailKey != null &&
+                (fullscreenVideoId == detailKey.id || pendingFullscreenVideoId == detailKey.id)
         },
         onChange = { fullscreen ->
-            fullscreenVideoId = if (fullscreen) (state.currentKey as? VideoDetailKey)?.id else null
+            if (fullscreen) {
+                fullscreenVideoId = (state.currentKey as? VideoDetailKey)?.id
+            } else {
+                fullscreenVideoId = null
+                pendingFullscreenVideoId = null
+            }
+        },
+        onPreserveForVideo = { targetId ->
+            if (fullscreenVideoId != null || pendingFullscreenVideoId != null) {
+                pendingFullscreenVideoId = targetId
+            }
         },
     )
 }
@@ -144,6 +164,7 @@ internal class DambomAppPaneBindings(
     val onLibraryDetailPaneVisibilityChange: (Boolean) -> Unit,
 )
 
+@Suppress("LongParameterList")
 internal class DambomAppEntryContext(
     val state: NavigationState,
     val currentNetworkAccess: () -> NetworkAccessState,
@@ -151,6 +172,7 @@ internal class DambomAppEntryContext(
     val isVideoFullscreen: () -> Boolean,
     val onVideoFullscreenChange: (Boolean) -> Unit,
     val onVideoRotate: () -> Unit,
+    val onPreserveFullscreenForVideo: (String) -> Unit = {},
 )
 
 private fun defaultDambomEntryProvider(context: DambomAppEntryContext): (NavKey) -> NavEntry<NavKey> =
@@ -174,6 +196,7 @@ private fun defaultDambomEntryProvider(context: DambomAppEntryContext): (NavKey)
             isVideoFullscreen = context.isVideoFullscreen,
             onVideoFullscreenChange = context.onVideoFullscreenChange,
             onVideoRotate = context.onVideoRotate,
+            onPreserveFullscreenForVideo = context.onPreserveFullscreenForVideo,
         )
         settingsEntries()
         webEntries()

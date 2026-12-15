@@ -238,4 +238,7 @@
     <string name="subtitle_video_cancel_hint">ایکسپورٹ منسوخ کریں؟ نامکمل ویڈیو کو حذف کر دیا جائے گا۔ آپ کی اصل ویڈیو اور سب ٹائٹلز میں کوئی تبدیلی نہیں ہوگی۔</string>
     <string name="subtitle_language_download">تقریر کا ماڈل ڈاؤن لوڈ کریں۔</string>
     <string name="subtitle_language_download_hint">منتخب بولی جانے والی زبان کے لیے اسپیچ ریکگنیشن ماڈل تیار کریں۔ آپ کا ترجمہ ماڈل دوبارہ استعمال کیا جائے گا۔</string>
+    <string name="library_export_selected">منتخب کردہ ویڈیوز آلے میں محفوظ کریں</string>
+    <string name="library_export_selected_success">%1$d ویڈیوز آپ کے آلے میں محفوظ ہو گئیں۔</string>
+    <string name="library_export_selected_partial">%1$d محفوظ ہوئیں؛ %2$d محفوظ نہ ہو سکیں۔ ناکام ویڈیوز منتخب رہتی ہیں۔</string>
 </resources>

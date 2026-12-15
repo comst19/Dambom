@@ -5,4 +5,6 @@
     <string name="playback_play">ይጫወቱ</string>
     <string name="playback_pause">ለአፍታ አቁም</string>
     <string name="playback_forward">ወደፊት 10 ሰከንዶች</string>
+    <string name="playback_previous">ቀዳሚ ቪዲዮ</string>
+    <string name="playback_next">ቀጣይ ቪዲዮ</string>
 </resources>

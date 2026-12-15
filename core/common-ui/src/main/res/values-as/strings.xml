@@ -5,4 +5,6 @@
     <string name="playback_play">খেলা</string>
     <string name="playback_pause">থমকি ৰ\'ব</string>
     <string name="playback_forward">আগলৈ ১০ ছেকেণ্ড</string>
+    <string name="playback_previous">পূৰ্বৱৰ্তী ভিডিঅ’</string>
+    <string name="playback_next">পৰৱৰ্তী ভিডিঅ’</string>
 </resources>

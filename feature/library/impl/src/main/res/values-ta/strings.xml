@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">மொழிபெயர்ப்பு இயக்க நேரம்</string>
     <string name="subtitle_language_download">பேச்சு மாதிரியைப் பதிவிறக்கவும்</string>
     <string name="subtitle_language_download_hint">தேர்ந்தெடுக்கப்பட்ட பேச்சு மொழிக்கான பேச்சு அங்கீகார மாதிரியைத் தயாரிக்கவும். உங்கள் மொழிபெயர்ப்பு மாதிரி மீண்டும் பயன்படுத்தப்படும்.</string>
+    <string name="library_export_selected">தேர்ந்தெடுத்த வீடியோக்களை சாதனத்தில் சேமி</string>
+    <string name="library_export_selected_success">%1$d வீடியோக்கள் உங்கள் சாதனத்தில் சேமிக்கப்பட்டன.</string>
+    <string name="library_export_selected_partial">%1$d சேமிக்கப்பட்டன; %2$d சேமிக்க முடியவில்லை. தோல்வியடைந்த வீடியோக்கள் தேர்ந்தெடுக்கப்பட்டே இருக்கும்.</string>
 </resources>

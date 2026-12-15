@@ -5,4 +5,6 @@
     <string name="playback_play">[००२] खेळा</string>
     <string name="playback_pause">[००३] विराम द्या</string>
     <string name="playback_forward">[००४] १० सेकंद फॉरवर्ड करा</string>
+    <string name="playback_previous">मागील व्हिडिओ</string>
+    <string name="playback_next">पुढील व्हिडिओ</string>
 </resources>

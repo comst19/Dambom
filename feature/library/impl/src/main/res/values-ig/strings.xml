@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Oge ntụgharị asụsụ</string>
     <string name="subtitle_language_download">Budata ụdị okwu</string>
     <string name="subtitle_language_download_hint">Kwadebe ụdị njirimara okwu maka asụsụ ahọpụtara. A ga-ejigharị ihe nlereanya ntụgharị asụsụ gị.</string>
+    <string name="library_export_selected">Chekwaa vidio ndị ahọpụtara na ngwaọrụ</string>
+    <string name="library_export_selected_success">Echekwara vidio %1$d na ngwaọrụ gị.</string>
+    <string name="library_export_selected_partial">Echekwara %1$d; enweghị ike ichekwa %2$d. Vidio ndị dara ada ka nọ na nhọrọ.</string>
 </resources>

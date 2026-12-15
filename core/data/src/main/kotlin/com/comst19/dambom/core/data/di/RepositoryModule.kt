@@ -1,7 +1,9 @@
 package com.comst19.dambom.core.data.di
 
 import com.comst19.dambom.core.data.download.AdaptiveDownloadWorkScheduler
+import com.comst19.dambom.core.data.download.CompletedDownloadAutoExporter
 import com.comst19.dambom.core.data.download.ContextDownloadWorkManager
+import com.comst19.dambom.core.data.download.DownloadCompletionExporter
 import com.comst19.dambom.core.data.download.DownloadWorkManager
 import com.comst19.dambom.core.data.download.DownloadWorkScheduler
 import com.comst19.dambom.core.data.download.JobSchedulerUidtBackend
@@ -28,6 +30,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("TooManyFunctions")
 abstract class RepositoryModule {
     @Binds
     @Singleton
@@ -68,4 +71,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     internal abstract fun bindDownloadWorkScheduler(scheduler: AdaptiveDownloadWorkScheduler): DownloadWorkScheduler
+
+    @Binds
+    @Singleton
+    internal abstract fun bindAutoExporter(impl: CompletedDownloadAutoExporter): DownloadCompletionExporter
 }

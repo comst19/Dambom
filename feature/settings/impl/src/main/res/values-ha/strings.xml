@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Ƙaddamar da aka fi so</string>
     <string name="settings_shared_resolution">Ƙaddamar da aka fi so</string>
     <string name="settings_shared_fallback">Idan babu, yi amfani da mafi girman ƙuduri ƙasa da abin da kuke so, ko mafi ƙanƙanta lokacin da duk sun fi girma.</string>
+    <string name="settings_auto_export_downloads">Ajiye kammalallun bidiyoyi ta atomatik a na\'ura</string>
+    <string name="settings_auto_export_downloads_description">Kwafi sabbin bidiyoyin jama\'a da aka sauke zuwa babban fayil ɗin da ka zaɓa ta atomatik.</string>
 </resources>

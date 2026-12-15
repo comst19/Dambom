@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">પ્રિફર્ડ રિઝોલ્યુશન</string>
     <string name="settings_shared_resolution">પ્રિફર્ડ રિઝોલ્યુશન</string>
     <string name="settings_shared_fallback">જો અનુપલબ્ધ હોય, તો તમારી પસંદગીની નીચે ઉચ્ચતમ રીઝોલ્યુશનનો ઉપયોગ કરો અથવા જ્યારે બધા ઊંચા હોય ત્યારે સૌથી નીચા રીઝોલ્યુશનનો ઉપયોગ કરો.</string>
+    <string name="settings_auto_export_downloads">પૂર્ણ થયેલા વિડિઓ આપમેળે ઉપકરણમાં સાચવો</string>
+    <string name="settings_auto_export_downloads_description">નવા ડાઉનલોડ કરેલા જાહેર વિડિઓને તમારા પસંદ કરેલા ફોલ્ડરમાં આપમેળે કૉપિ કરો.</string>
 </resources>

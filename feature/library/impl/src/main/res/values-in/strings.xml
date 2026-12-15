@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">Waktu proses penerjemahan</string>
     <string name="subtitle_language_download">Unduh model ucapan</string>
     <string name="subtitle_language_download_hint">Siapkan model pengenalan ucapan untuk bahasa lisan yang dipilih. Model terjemahan Anda akan digunakan kembali.</string>
+    <string name="library_export_selected">Simpan video yang dipilih ke perangkat</string>
+    <string name="library_export_selected_success">%1$d video disimpan ke perangkat Anda.</string>
+    <string name="library_export_selected_partial">%1$d disimpan; gagal menyimpan %2$d. Video yang gagal tetap dipilih.</string>
 </resources>

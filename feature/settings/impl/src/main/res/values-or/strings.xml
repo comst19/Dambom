@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">ପସନ୍ଦର ରିଜୋଲ୍ୟୁସନ୍</string>
     <string name="settings_shared_resolution">ପସନ୍ଦର ରିଜୋଲ୍ୟୁସନ୍</string>
     <string name="settings_shared_fallback">ଯଦି ଅନୁପଲବ୍ଧ ହୁଏ, ତେବେ ଆପଣଙ୍କ ପସନ୍ଦର ନିମ୍ନରେ ସର୍ବାଧିକ ରିଜୋଲ୍ୟୁସନ୍ ବ୍ୟବହାର କରନ୍ତୁ, କିମ୍ୱା ସମସ୍ତ ଅଧିକ ହେଲେ ସର୍ବନିମ୍ନ ବ୍ୟବହାର କରନ୍ତୁ।</string>
+    <string name="settings_auto_export_downloads">ସମ୍ପୂର୍ଣ୍ଣ ଭିଡିଓଗୁଡ଼ିକୁ ଡିଭାଇସରେ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ସେଭ୍ କରନ୍ତୁ</string>
+    <string name="settings_auto_export_downloads_description">ନୂତନ ଭାବରେ ଡାଉନଲୋଡ୍ ହୋଇଥିବା ସାର୍ବଜନୀନ ଭିଡିଓଗୁଡ଼ିକୁ ଆପଣଙ୍କ ଚୟନିତ ଫୋଲ୍ଡରରେ ସ୍ୱୟଂଚାଳିତ ଭାବରେ କପି କରନ୍ତୁ।</string>
 </resources>

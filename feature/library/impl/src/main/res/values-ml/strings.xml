@@ -238,4 +238,7 @@
     <string name="subtitle_runtime_title">വിവർത്തന റൺടൈം</string>
     <string name="subtitle_language_download">സംഭാഷണ മോഡൽ ഡൗൺലോഡ് ചെയ്യുക</string>
     <string name="subtitle_language_download_hint">തിരഞ്ഞെടുത്ത സംസാര ഭാഷയ്‌ക്കായി സംഭാഷണം തിരിച്ചറിയൽ മാതൃക തയ്യാറാക്കുക. നിങ്ങളുടെ വിവർത്തന മാതൃക വീണ്ടും ഉപയോഗിക്കും.</string>
+    <string name="library_export_selected">തിരഞ്ഞെടുത്ത വീഡിയോകൾ ഉപകരണത്തിൽ സംരക്ഷിക്കുക</string>
+    <string name="library_export_selected_success">%1$d വീഡിയോകൾ നിങ്ങളുടെ ഉപകരണത്തിൽ സംരക്ഷിച്ചു.</string>
+    <string name="library_export_selected_partial">%1$d സംരക്ഷിച്ചു; %2$d സംരക്ഷിക്കാനായില്ല. പരാജയപ്പെട്ട വീഡിയോകൾ തിരഞ്ഞെടുത്ത നിലയിൽ തുടരും.</string>
 </resources>

@@ -65,4 +65,6 @@
     <string name="settings_shared_preferred">Предпочтительное разрешение</string>
     <string name="settings_shared_resolution">Предпочтительное разрешение</string>
     <string name="settings_shared_fallback">Если недоступно, используйте наивысшее разрешение ниже вашего предпочтения или наименьшее, если все выше.</string>
+    <string name="settings_auto_export_downloads">Автоматически сохранять завершённые видео на устройство</string>
+    <string name="settings_auto_export_downloads_description">Автоматически копировать новые загруженные общедоступные видео в выбранную папку.</string>
 </resources>

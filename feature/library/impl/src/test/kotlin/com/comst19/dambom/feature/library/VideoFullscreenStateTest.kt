@@ -29,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -38,6 +39,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class VideoFullscreenStateTest {
+    @get:Rule val temporary = TemporaryFolder()
     @get:Rule val composeRule = createComposeRule()
 
     private lateinit var player: ExoPlayer
@@ -46,14 +48,12 @@ class VideoFullscreenStateTest {
     @Before
     fun setUp() {
         player = ExoPlayer.Builder(ApplicationProvider.getApplicationContext()).build()
-        videoFile = File.createTempFile("video", ".mp4")
+        videoFile = temporary.newFile("video.mp4")
     }
 
     @After
     fun tearDown() {
         player.release()
-        File("${videoFile.path}.thumbnail.unavailable").delete()
-        videoFile.delete()
     }
 
     @Test

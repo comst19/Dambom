@@ -287,19 +287,18 @@ internal class VideoPlayerViewModel
         }
 
         fun stopUnavailableVideo() {
-            preparation?.cancel()
-            requestedId = null
-            requestedPath = null
-            playRequestedWhilePreparing = false
-            _resumePromptPosition.value = null
-            resumeCandidate = null
-            history.save(playback.currentProgress)
-            history.reset()
+            clearPlaybackState()
             visibilityState.onPlaybackStopped()
             playback.stopAndClear()
         }
 
         override fun onCleared() {
+            clearPlaybackState()
+            applyPlaybackCommand(visibilityState.onDisposed())
+            playback.release()
+        }
+
+        private fun clearPlaybackState() {
             preparation?.cancel()
             requestedId = null
             requestedPath = null
@@ -308,8 +307,6 @@ internal class VideoPlayerViewModel
             resumeCandidate = null
             history.save(playback.currentProgress)
             history.reset()
-            applyPlaybackCommand(visibilityState.onDisposed())
-            playback.release()
         }
 
         private fun canAutoAdvance(): Boolean {

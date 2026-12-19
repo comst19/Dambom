@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">કોઈ શોધાયેલ વિડિઓ નથી</string>
     <string name="web_rescan">ફરીથી સ્કેન કરો</string>
     <string name="web_playback_hint">જો કોઈ વિડિયો ન મળે, તો તેને પેજ પર ચલાવો અને ફરી પ્રયાસ કરો.</string>
+    <string name="web_rescan_empty">Dambom સાચવી શકે તેવા કોઈ વિડિયો આ પેજ પર મળ્યા નથી.</string>
     <string name="web_connection_error_title">સાઇટ સાથે કનેક્ટ કરી શકાયું નથી</string>
     <string name="web_connection_error_description">સાઇટે કનેક્શન બંધ કર્યું છે અથવા વર્તમાન નેટવર્ક પર અનુપલબ્ધ છે.</string>
     <string name="web_timeout_error_title">સાઈટને પ્રતિસાદ આપવામાં ઘણો સમય લાગ્યો</string>

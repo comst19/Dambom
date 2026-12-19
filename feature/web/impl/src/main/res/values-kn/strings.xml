@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">ಯಾವುದೇ ಪತ್ತೆಯಾದ ವೀಡಿಯೊಗಳಿಲ್ಲ</string>
     <string name="web_rescan">ಮತ್ತೊಮ್ಮೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
     <string name="web_playback_hint">ಯಾವುದೇ ವೀಡಿಯೊ ಪತ್ತೆಯಾಗದಿದ್ದರೆ, ಅದನ್ನು ಪುಟದಲ್ಲಿ ಪ್ಲೇ ಮಾಡಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="web_rescan_empty">Dambom ಉಳಿಸಬಹುದಾದ ಯಾವುದೇ ವೀಡಿಯೊಗಳು ಈ ಪುಟದಲ್ಲಿ ಕಂಡುಬಂದಿಲ್ಲ.</string>
     <string name="web_connection_error_title">ಸೈಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
     <string name="web_connection_error_description">ಸೈಟ್ ಸಂಪರ್ಕವನ್ನು ಮುಚ್ಚಿದೆ ಅಥವಾ ಪ್ರಸ್ತುತ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="web_timeout_error_title">ಸೈಟ್ ಪ್ರತಿಕ್ರಿಯಿಸಲು ತುಂಬಾ ಸಮಯ ತೆಗೆದುಕೊಂಡಿತು</string>

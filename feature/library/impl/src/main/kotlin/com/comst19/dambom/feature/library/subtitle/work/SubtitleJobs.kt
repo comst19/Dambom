@@ -55,20 +55,14 @@ internal class WorkManagerSubtitleJobs
 
         override fun observeModelDownload(): Flow<SubtitleModelDownload?> =
             manager.getWorkInfosForUniqueWorkFlow(MODEL_WORK_NAME).map { infos ->
-                infos
-                    .maxByOrNull { info ->
-                        info.tags
-                            .firstOrNull { it.startsWith(CREATED_TAG) }
-                            ?.removePrefix(CREATED_TAG)
-                            ?.toLongOrNull() ?: 0
-                    }?.let { info ->
-                        SubtitleModelDownload(
-                            active = !info.state.isFinished,
-                            completed = info.state == WorkInfo.State.SUCCEEDED,
-                            failed = info.state == WorkInfo.State.FAILED,
-                            progress = info.progress.modelDownloadProgress(),
-                        )
-                    }
+                infos.latestWork()?.let { info ->
+                    SubtitleModelDownload(
+                        active = !info.state.isFinished,
+                        completed = info.state == WorkInfo.State.SUCCEEDED,
+                        failed = info.state == WorkInfo.State.FAILED,
+                        progress = info.progress.modelDownloadProgress(),
+                    )
+                }
             }
 
         override suspend fun enqueueModelDownload(pair: SubtitleLanguagePair) =
@@ -93,30 +87,24 @@ internal class WorkManagerSubtitleJobs
             manager
                 .getWorkInfosForUniqueWorkFlow(subtitleWorkName(videoId))
                 .map { infos ->
-                    infos
-                        .maxByOrNull { info ->
-                            info.tags
-                                .firstOrNull { it.startsWith(CREATED_TAG) }
-                                ?.removePrefix(CREATED_TAG)
-                                ?.toLongOrNull() ?: 0
-                        }?.let { info ->
-                            val pair =
-                                SubtitleLanguagePair.parse(
-                                    info.tags.firstOrNull { it.startsWith(PAIR_TAG) }?.removePrefix(PAIR_TAG),
-                                )
-                                    ?: return@map null
-                            SubtitleJob(
-                                active = !info.state.isFinished,
-                                completed = info.state == WorkInfo.State.SUCCEEDED,
-                                failed = info.state == WorkInfo.State.FAILED,
-                                pair = pair,
-                                processedMillis = info.progress.getLong(SUBTITLE_PROGRESS, 0),
-                                failure =
-                                    SubtitleFailure.entries.firstOrNull {
-                                        it.name == info.outputData.getString(SUBTITLE_ERROR)
-                                    },
+                    infos.latestWork()?.let { info ->
+                        val pair =
+                            SubtitleLanguagePair.parse(
+                                info.tags.firstOrNull { it.startsWith(PAIR_TAG) }?.removePrefix(PAIR_TAG),
                             )
-                        }
+                                ?: return@map null
+                        SubtitleJob(
+                            active = !info.state.isFinished,
+                            completed = info.state == WorkInfo.State.SUCCEEDED,
+                            failed = info.state == WorkInfo.State.FAILED,
+                            pair = pair,
+                            processedMillis = info.progress.getLong(SUBTITLE_PROGRESS, 0),
+                            failure =
+                                SubtitleFailure.entries.firstOrNull {
+                                    it.name == info.outputData.getString(SUBTITLE_ERROR)
+                                },
+                        )
+                    }
                 }
 
         override suspend fun enqueue(
@@ -138,6 +126,14 @@ internal class WorkManagerSubtitleJobs
                 manager.cancelUniqueWork(subtitleWorkName(videoId)).await()
                 Unit
             }
+    }
+
+private fun List<WorkInfo>.latestWork(): WorkInfo? =
+    maxByOrNull { info ->
+        info.tags
+            .firstOrNull { it.startsWith(CREATED_TAG) }
+            ?.removePrefix(CREATED_TAG)
+            ?.toLongOrNull() ?: 0L
     }
 
 internal fun subtitleWorkName(id: String) = "translated-subtitles:$id"

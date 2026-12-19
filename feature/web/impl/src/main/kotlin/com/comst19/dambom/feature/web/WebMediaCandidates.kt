@@ -3,12 +3,15 @@ package com.comst19.dambom.feature.web
 import com.comst19.dambom.core.common.net.hasStreamManifestExtension
 import com.comst19.dambom.core.common.net.hasVideoFileExtension
 import com.comst19.dambom.core.common.net.readableMediaTitle
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_CANDIDATES
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_URL_LENGTH
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
 
 internal class WebMediaCandidates {
-    private val attempted = mutableMapOf<String, Map<String, String>>()
+    private val attempted = linkedMapOf<String, Map<String, String>>()
+    private val inlinePlaylists = mutableSetOf<String>()
     private val metadata = mutableMapOf<String, Metadata>()
     private val detected = linkedMapOf<String, MediaCandidate>()
     private val protectedKeys = mutableSetOf<String>()
@@ -18,11 +21,17 @@ internal class WebMediaCandidates {
     val candidates: List<MediaCandidate> get() = detected.values.toList()
 
     fun claim(request: MediaResourceRequest): Boolean {
+        if (request.inlineHls != null) {
+            if (inlinePlaylists.size >= MAX_INLINE_PLAYLISTS || !inlinePlaylists.add(request.url)) return false
+        }
         updateMetadata(request)
         val knownMedia = request.url.hasVideoFileExtension() || request.url.hasStreamManifestExtension()
         val budgetExhausted = attempted.size >= MAX_MEDIA_PROBES && request.url !in attempted
         val claimed = attempted[request.url] != request.headers && (knownMedia || !budgetExhausted)
-        if (claimed) attempted[request.url] = request.headers.toMap()
+        if (claimed) {
+            if (budgetExhausted) attempted.remove(attempted.keys.first())
+            attempted[request.url] = request.headers.toMap()
+        }
         return claimed
     }
 
@@ -35,7 +44,7 @@ internal class WebMediaCandidates {
                     thumbnailUrl = request.thumbnailUrl ?: previous?.thumbnailUrl,
                     title = request.title ?: previous?.title,
                 )
-            if (key in metadata || metadata.size < MAX_DETECTED_MEDIA) metadata[key] = updated
+            if (key in metadata || metadata.size < MAX_MEDIA_CANDIDATES) metadata[key] = updated
             detected[key]?.let {
                 detected[key] =
                     it.copy(
@@ -49,7 +58,7 @@ internal class WebMediaCandidates {
     fun rejectProtected(url: String) {
         hasProtectedMedia = true
         val key = url.detectedVideoKey()
-        if (protectedKeys.size < MAX_DETECTED_MEDIA) protectedKeys.add(key)
+        if (protectedKeys.size < MAX_MEDIA_CANDIDATES) protectedKeys.add(key)
         detected.remove(key)
     }
 
@@ -60,13 +69,13 @@ internal class WebMediaCandidates {
         containsProtectedMedia: Boolean = false,
     ): Int {
         hasProtectedMedia = hasProtectedMedia || containsProtectedMedia
-        incoming.take(MAX_DETECTED_MEDIA).forEach { candidate ->
+        incoming.take(MAX_MEDIA_CANDIDATES).forEach { candidate ->
             val key = candidate.url.detectedVideoKey()
             if (key in protectedKeys) return@forEach
             val previous = detected[key]
             val incomingTitle = candidate.title.readableMediaTitle() ?: pageTitle.readableMediaTitle().orEmpty()
             val existingTitle = previous?.title?.readableMediaTitle()?.takeIf { preserveExistingTitle }
-            if (previous != null || detected.size < MAX_DETECTED_MEDIA) {
+            if (previous != null || detected.size < MAX_MEDIA_CANDIDATES) {
                 detected[key] =
                     candidate.copy(
                         title = metadata[key]?.title?.readableMediaTitle() ?: existingTitle ?: incomingTitle,
@@ -86,10 +95,9 @@ internal class WebMediaCandidates {
     )
 }
 
-private const val MAX_DETECTED_MEDIA = 100
-
 internal fun shouldProbeMedia(url: String): Boolean =
     runCatching {
+        if (url.length > MAX_MEDIA_URL_LENGTH) return@runCatching false
         val uri = java.net.URI(url)
         if (uri.scheme?.lowercase() !in setOf("http", "https")) return@runCatching false
         val path = uri.path.orEmpty()
@@ -97,7 +105,8 @@ internal fun shouldProbeMedia(url: String): Boolean =
             path.substringAfterLast('/').substringAfterLast('.', "").lowercase() !in NON_MEDIA_EXTENSIONS
     }.getOrDefault(false)
 
-private const val MAX_MEDIA_PROBES = 128
+internal const val MAX_MEDIA_PROBES = 128
+private const val MAX_INLINE_PLAYLISTS = 4
 
 private val NON_MEDIA_EXTENSIONS =
     setOf(

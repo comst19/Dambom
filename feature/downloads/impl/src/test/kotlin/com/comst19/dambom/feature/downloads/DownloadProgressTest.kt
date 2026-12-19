@@ -10,8 +10,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.comst19.dambom.core.designsystem.DambomTheme
 import com.comst19.dambom.core.domain.model.DownloadStatus
-import com.comst19.dambom.core.domain.model.DownloadTask
-import com.comst19.dambom.feature.downloads.component.DownloadGridCard
+import com.comst19.dambom.feature.downloads.component.DownloadTaskActions
+import com.comst19.dambom.feature.downloads.component.DownloadTaskCard
+import com.comst19.dambom.feature.downloads.contract.DownloadsViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,33 +39,21 @@ class DownloadProgressTest {
 
     @Test
     fun `pending deletion exposes only cleanup retry`() {
-        val task =
-            DownloadTask(
-                id = "pending",
-                url = "https://example.com/video.mp4",
-                sourcePageUrl = "https://example.com",
-                title = "Pending",
-                mimeType = "video/mp4",
-                expectedBytes = 100L,
-                downloadedBytes = 25L,
-                quality = "720p",
-                status = DownloadStatus.DOWNLOADING,
-                failureReason = null,
-                localFileName = null,
-                createdAtMillis = 1L,
-                updatedAtMillis = 1L,
-                deletePending = true,
-            )
+        val task = downloadTestTask("pending", DownloadStatus.DOWNLOADING, 25L, 100L).copy(deletePending = true)
         val calls = mutableListOf<String>()
         composeRule.setContent {
             DambomTheme {
-                DownloadGridCard(
+                DownloadTaskCard(
                     task = task,
+                    viewMode = DownloadsViewMode.GRID,
                     canDownload = true,
-                    onPause = { calls += "pause" },
-                    onResume = { calls += "resume" },
-                    onCancel = { calls += "delete" },
-                    onRetry = { calls += "retry" },
+                    actions =
+                        DownloadTaskActions(
+                            onPause = { calls += "pause" },
+                            onResume = { calls += "resume" },
+                            onCancel = { calls += "delete $it" },
+                            onRetry = { calls += "retry" },
+                        ),
                 )
             }
         }
@@ -74,7 +63,7 @@ class DownloadProgressTest {
         composeRule.onNodeWithText("Cancel").assertDoesNotExist()
         composeRule.onNodeWithText("Retry deletion").performClick()
 
-        assertEquals(listOf("delete"), calls)
+        assertEquals(listOf("delete pending"), calls)
     }
 
     private fun assertProgress(info: ProgressBarRangeInfo) {
@@ -87,25 +76,10 @@ class DownloadProgressTest {
         expectedBytes: Long?,
         status: DownloadStatus,
     ) {
-        val task =
-            DownloadTask(
-                id = "progress",
-                url = "https://example.com/video.mp4",
-                sourcePageUrl = "https://example.com",
-                title = "Progress",
-                mimeType = "video/mp4",
-                expectedBytes = expectedBytes,
-                downloadedBytes = 25L,
-                quality = "720p",
-                status = status,
-                failureReason = null,
-                localFileName = null,
-                createdAtMillis = 1L,
-                updatedAtMillis = 1L,
-            )
+        val task = downloadTestTask("progress", status, 25L, expectedBytes)
         composeRule.setContent {
             DambomTheme {
-                DownloadGridCard(task, true, {}, {}, {}, {})
+                DownloadTaskCard(task, DownloadsViewMode.GRID, true, DownloadTaskActions({}, {}, {}, {}))
             }
         }
     }

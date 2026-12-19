@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">কোন সনাক্ত করা ভিডিও নেই</string>
     <string name="web_rescan">আবার স্ক্যান করুন</string>
     <string name="web_playback_hint">যদি কোনো ভিডিও শনাক্ত না হয়, তাহলে পৃষ্ঠায় প্লে করে আবার চেষ্টা করুন।</string>
+    <string name="web_rescan_empty">Dambom সংরক্ষণ করতে পারে এমন কোনো ভিডিও এই পৃষ্ঠায় পাওয়া যায়নি।</string>
     <string name="web_connection_error_title">সাইটে সংযোগ করা যায়নি</string>
     <string name="web_connection_error_description">সাইটটি সংযোগ বন্ধ করে দিয়েছে বা বর্তমান নেটওয়ার্কে অনুপলব্ধ।</string>
     <string name="web_timeout_error_title">সাইটটি প্রতিক্রিয়া জানাতে অনেক সময় নিয়েছে</string>

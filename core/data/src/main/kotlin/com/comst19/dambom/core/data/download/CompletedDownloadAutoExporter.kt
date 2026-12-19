@@ -1,9 +1,9 @@
 package com.comst19.dambom.core.data.download
 
 import com.comst19.dambom.core.common.util.suspendRunCatching
+import com.comst19.dambom.core.data.mapper.toDomain
 import com.comst19.dambom.core.database.download.DownloadTaskEntity
 import com.comst19.dambom.core.domain.model.DownloadStatus
-import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.repository.DeviceVideoExporter
 import com.comst19.dambom.core.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.first
@@ -32,7 +32,14 @@ internal class CompletedDownloadAutoExporter
             downloadedBytes: Long,
         ) {
             val target = resolveTarget(task, completedFile) ?: return
-            val completedTask = task.toCompletedDomainTask(completedFile, downloadedBytes)
+            val completedTask =
+                task
+                    .copy(
+                        downloadedBytes = downloadedBytes,
+                        status = DownloadStatus.COMPLETED.name,
+                        failureReason = null,
+                        localFileName = completedFile.name,
+                    ).toDomain(completedFile.path, ignoreExtensionCase = true)
             suspendRunCatching {
                 exporter.exportToConfiguredLocation(completedTask, target.treeUri)
             }
@@ -59,27 +66,3 @@ internal class CompletedDownloadAutoExporter
 private data class AutoExportTarget(
     val treeUri: String?,
 )
-
-private fun DownloadTaskEntity.toCompletedDomainTask(
-    completedFile: File,
-    downloadedBytes: Long,
-): DownloadTask =
-    DownloadTask(
-        id = id,
-        url = url,
-        sourcePageUrl = sourcePageUrl,
-        title = title,
-        mimeType = if (completedFile.name.endsWith(".mp4", ignoreCase = true)) "video/mp4" else mimeType,
-        expectedBytes = expectedBytes,
-        downloadedBytes = downloadedBytes,
-        quality = quality,
-        status = DownloadStatus.COMPLETED,
-        failureReason = null,
-        localFileName = completedFile.name,
-        localFilePath = completedFile.path,
-        createdAtMillis = createdAtMillis,
-        updatedAtMillis = updatedAtMillis,
-        deletePending = false,
-        isFavorite = isFavorite,
-        isPrivate = false,
-    )

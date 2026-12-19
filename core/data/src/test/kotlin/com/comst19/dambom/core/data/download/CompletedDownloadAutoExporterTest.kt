@@ -79,6 +79,37 @@ class CompletedDownloadAutoExporterTest {
         }
 
     @Test
+    fun `completion replaces stale transfer fields and keeps original metadata`() =
+        runTest {
+            val file = temporaryFolder.newFile("result.MP4")
+            val exporter = RecordingDeviceVideoExporter()
+            val original =
+                taskEntity(mimeType = "application/vnd.apple.mpegurl").copy(
+                    status = DownloadStatus.QUEUED.name,
+                    downloadedBytes = 1L,
+                    failureReason = "NETWORK",
+                    localFileName = null,
+                    isFavorite = true,
+                )
+            CompletedDownloadAutoExporter(
+                settingsRepository = FakeAutoExportSettings(AppSettings(autoExportCompletedDownloads = true)),
+                exporter = exporter,
+            ).exportIfEnabled(original, file, 42L)
+
+            val task = exporter.exportedCalls.single().first
+            assertEquals(DownloadStatus.COMPLETED, task.status)
+            assertEquals(null, task.failureReason)
+            assertEquals(file.name, task.localFileName)
+            assertEquals(file.path, task.localFilePath)
+            assertEquals("video/mp4", task.mimeType)
+            assertEquals(42L, task.downloadedBytes)
+            assertEquals(original.expectedBytes, task.expectedBytes)
+            assertEquals(original.sourcePageUrl, task.sourcePageUrl)
+            assertEquals(original.quality, task.quality)
+            assertTrue(task.isFavorite)
+        }
+
+    @Test
     fun `exports to configured tree when grant is valid and skips when expired`() =
         runTest {
             val file = temporaryFolder.newFile("tree.mp4").apply { writeBytes(byteArrayOf(7, 8)) }

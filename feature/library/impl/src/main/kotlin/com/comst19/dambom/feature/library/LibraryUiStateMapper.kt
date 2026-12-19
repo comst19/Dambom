@@ -4,8 +4,8 @@ import com.comst19.dambom.core.domain.model.PlaybackHistory
 import com.comst19.dambom.feature.library.contract.LibrarySourceFilter
 import com.comst19.dambom.feature.library.contract.LibraryUiState
 import com.comst19.dambom.feature.library.contract.LibraryViewMode
+import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.collections.immutable.toPersistentSet
 
 @Suppress("LongParameterList")
 internal fun toLibraryUiState(
@@ -20,42 +20,27 @@ internal fun toLibraryUiState(
     playbackHistory: Map<String, PlaybackHistory> = emptyMap(),
 ): LibraryUiState {
     val savedVideos = tasks.videos
-    val sourceVideos =
-        savedVideos.filter { task ->
-            (!recentlyPlayedOnly || task.id in playbackHistory) &&
-                (!favoritesOnly || task.isFavorite) &&
-                when (sourceFilter) {
-                    LibrarySourceFilter.ALL -> {
-                        true
-                    }
-
-                    LibrarySourceFilter.X -> {
-                        videoSourcePresentation(task.sourcePageUrl).kind == VideoSourceKind.X
-                    }
-
-                    LibrarySourceFilter.WEB -> {
-                        videoSourcePresentation(task.sourcePageUrl).kind == VideoSourceKind.WEBSITE
-                    }
-                }
-        }
     val trimmedQuery = query.trim()
     val videos =
-        if (trimmedQuery.isEmpty()) {
-            sourceVideos
-        } else {
-            sourceVideos.filter { it.title.contains(trimmedQuery, ignoreCase = true) }
-        }
-    return LibraryUiState(
-        videos =
-            (
-                if (recentlyPlayedOnly) {
-                    videos.sortedByDescending { playbackHistory[it.id]?.lastPlayedAtMillis }
-                } else {
-                    videos
+        savedVideos
+            .asSequence()
+            .filter { !recentlyPlayedOnly || it.id in playbackHistory }
+            .filter { !favoritesOnly || it.isFavorite }
+            .filter { trimmedQuery.isEmpty() || it.title.contains(trimmedQuery, ignoreCase = true) }
+            .filter {
+                when (sourceFilter) {
+                    LibrarySourceFilter.ALL -> true
+                    LibrarySourceFilter.X -> videoSourcePresentation(it.sourcePageUrl).kind == VideoSourceKind.X
+                    LibrarySourceFilter.WEB -> videoSourcePresentation(it.sourcePageUrl).kind == VideoSourceKind.WEBSITE
                 }
-            ).toPersistentList(),
+            }
+    val ordered =
+        if (recentlyPlayedOnly) videos.sortedByDescending { playbackHistory[it.id]?.lastPlayedAtMillis } else videos
+    return LibraryUiState(
+        videos = ordered.toPersistentList(),
         query = query,
         hasVideos = savedVideos.isNotEmpty(),
+        isPrivateVault = tasks.isPrivateVault,
         totalBytes = tasks.totalBytes,
         totalVideoCount = tasks.totalVideoCount,
         sourceFilter = sourceFilter,
@@ -74,5 +59,5 @@ internal fun LibraryUiState.withSelection(
         selectedVideo = selectedId?.let { id -> tasks.videos.firstOrNull { it.id == id } },
         viewMode = viewMode,
         isSelecting = selection.isActive,
-        selectedIds = selection.selectedIds.filterTo(linkedSetOf()) { it in tasks.ids }.toPersistentSet(),
+        selectedIds = selection.selectedIds.mutate { it.retainAll(tasks.ids) },
     )

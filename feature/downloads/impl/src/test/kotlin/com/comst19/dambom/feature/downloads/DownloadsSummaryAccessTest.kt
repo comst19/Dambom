@@ -2,7 +2,7 @@ package com.comst19.dambom.feature.downloads
 
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
-import com.comst19.dambom.feature.downloads.contract.DownloadsUiState
+import com.comst19.dambom.feature.downloads.contract.DownloadsSnapshot
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
 import org.junit.Assert.assertEquals
@@ -20,7 +20,7 @@ class DownloadsSummaryAccessTest {
                     return values.iterator()
                 }
             }
-        val state = DownloadsUiState(tasks = tasks)
+        val state = DownloadsSnapshot(tasks = tasks)
         val traversalsAtCreation = traversals
 
         repeat(20) {

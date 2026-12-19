@@ -53,6 +53,8 @@ internal open class DownloadFileStore
 
         fun partialFile(id: String): File = partialDirectory.resolve("$id.part")
 
+        fun playlistFile(id: String): File = partialDirectory.resolve("$id.m3u8")
+
         fun hasSpaceFor(byteCount: Int): Boolean = hasSpaceFor(byteCount.toLong())
 
         fun hasSpaceFor(byteCount: Long): Boolean {
@@ -174,6 +176,7 @@ internal open class DownloadFileStore
                 buildList {
                     add(partialFile(id))
                     add(partialValidatorFile(id))
+                    add(playlistFile(id))
                     localFileNames.forEach { fileName ->
                         listOf(videoDirectory, privateVideoDirectory).forEach { directory ->
                             safeResolve(directory, fileName)?.let { videoFile ->

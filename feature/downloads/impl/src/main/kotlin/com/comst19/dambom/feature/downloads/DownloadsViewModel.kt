@@ -13,13 +13,13 @@ import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.repository.DownloadRepository
 import com.comst19.dambom.core.navigation.NavigationDispatcher
 import com.comst19.dambom.core.navigation.NavigationEvent
+import com.comst19.dambom.feature.downloads.contract.DownloadsSnapshot
 import com.comst19.dambom.feature.downloads.contract.DownloadsUiState
 import com.comst19.dambom.feature.downloads.contract.DownloadsViewMode
 import com.comst19.dambom.feature.library.api.LibraryKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -38,35 +38,18 @@ internal class DownloadsViewModel
         private val appEventBus: AppEventBus,
         @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     ) : ViewModel() {
-        private val viewMode =
-            MutableStateFlow(
-                savedStateHandle
-                    .get<String>(VIEW_MODE_KEY)
-                    ?.let { stored -> DownloadsViewMode.entries.firstOrNull { it.name == stored } }
-                    ?: DownloadsViewMode.GRID,
-            )
+        private val viewMode = savedStateHandle.getStateFlow(VIEW_MODE_KEY, DownloadsViewMode.GRID.name)
+        private val queue = combine(repository.downloads, repository.deletionPendingDownloads, ::toDownloadsSnapshot)
         val uiState: StateFlow<DownloadsUiState> =
-            combine(
-                repository.downloads,
-                repository.deletionPendingDownloads,
-                viewMode,
-            ) { tasks, pending, currentViewMode ->
-                toDownloadsUiState(
-                    tasks =
-                        (
-                            tasks.filterNot(DownloadTask::deletePending) +
-                                pending.filter { it.status != DownloadStatus.COMPLETED }
-                        ).distinctBy(DownloadTask::id),
-                    viewMode = currentViewMode,
-                )
+            combine(queue, viewMode) { snapshot, mode ->
+                DownloadsUiState(snapshot, mode.toViewMode())
             }.flowOn(defaultDispatcher).stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                initialValue = DownloadsUiState(viewMode = viewMode.value),
+                initialValue = DownloadsUiState(viewMode = viewMode.value.toViewMode()),
             )
 
         fun setViewMode(mode: DownloadsViewMode) {
-            viewMode.value = mode
             savedStateHandle[VIEW_MODE_KEY] = mode.name
         }
 
@@ -109,14 +92,21 @@ internal class DownloadsViewModel
         }
     }
 
-internal fun toDownloadsUiState(
+private fun String.toViewMode() = DownloadsViewMode.entries.firstOrNull { it.name == this } ?: DownloadsViewMode.GRID
+
+internal fun toDownloadsSnapshot(
     tasks: List<DownloadTask>,
-    viewMode: DownloadsViewMode,
-): DownloadsUiState =
-    DownloadsUiState(
-        tasks = tasks.filterNot { it.status == DownloadStatus.COMPLETED }.toPersistentList(),
-        viewMode = viewMode,
-    )
+    pending: List<DownloadTask>,
+): DownloadsSnapshot {
+    val normal = tasks.asSequence().filterNot(DownloadTask::deletePending)
+    val retryable = pending.asSequence().filterNot { it.status == DownloadStatus.COMPLETED }
+    val visible =
+        (normal + retryable)
+            .distinctBy(DownloadTask::id)
+            .filterNot { it.status == DownloadStatus.COMPLETED }
+            .toPersistentList()
+    return DownloadsSnapshot(visible)
+}
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 private const val VIEW_MODE_KEY = "downloads-view-mode"

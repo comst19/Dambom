@@ -9,6 +9,7 @@ import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.EnqueueDownloadsResult
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaVariant
@@ -270,6 +271,32 @@ class DetectionViewModelTest {
         }
 
     @Test
+    fun `web playlist is retained when the selected candidate is queued`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val playlist =
+                checkNotNull(InlineHls.parse("#EXTM3U\n#EXTINF:2,\nhttps://example.org/a.jpg\n#EXT-X-ENDLIST"))
+            val candidate =
+                MediaCandidate("id", playlist.url, "Page", "application/x-mpegURL", null, inlineHls = playlist)
+            val snapshots = MediaDetectionSnapshots()
+            val id = snapshots.save(SOURCE_URL, MediaDetectionResult.Success("Page", listOf(candidate)))
+            val downloads = RecordingDownloadRepository()
+            val viewModel =
+                testDetectionViewModel(
+                    SuccessfulDetectionRepository,
+                    downloads,
+                    SpyNavigationDispatcher(),
+                    AppEventBus(),
+                    snapshots,
+                )
+            viewModel.detect(SOURCE_URL, id)
+            advanceUntilIdle()
+            viewModel.downloadSelected("Video")
+            advanceUntilIdle()
+            val request = downloads.enqueued.single().single()
+            assertEquals(playlist, request.inlineHls)
+        }
+
+    @Test
     fun `web snapshot is displayed without fetching its page again`() =
         runTest(mainDispatcherRule.dispatcher) {
             val snapshots = MediaDetectionSnapshots()
@@ -431,26 +458,70 @@ class DetectionViewModelTest {
         }
 
     @Test
-    fun `unsupported page automatically continues in web with the same URL`() =
+    fun `automatic X fallback preserves sharing but explicit browsing stays manual`() =
         runTest(mainDispatcherRule.dispatcher) {
+            val url = "https://mobile.twitter.com/user/status/123/video/1?s=20"
             val navigation = SpyNavigationDispatcher()
-            val events = AppEventBus()
             val viewModel =
                 testDetectionViewModel(
                     UnsupportedDetectionRepository,
                     RecordingDownloadRepository(),
                     navigation,
-                    events,
+                    AppEventBus(),
                 )
-
-            viewModel.detect(SOURCE_URL)
+            viewModel.detect(url, sharedLink = true)
             advanceUntilIdle()
-
-            assertEquals(NavigationEvent.Replace(WebKey(SOURCE_URL)), navigation.dispatched.last())
             assertEquals(
-                AppEvent.ShowSnackbar(UiText.Resource(R.string.detection_no_media)),
-                events.events.first(),
+                NavigationEvent.Replace(WebKey(url, sharedLink = true, autoOpenX = true)),
+                navigation.dispatched.single(),
             )
+            viewModel.openInWeb()
+            advanceUntilIdle()
+            assertEquals(NavigationEvent.Replace(WebKey(url, sharedLink = true)), navigation.dispatched.last())
+        }
+
+    @Test
+    fun `lost X snapshot returns to existing browser when page detection fails`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val navigation = SpyNavigationDispatcher()
+            val vm =
+                testDetectionViewModel(
+                    UnsupportedDetectionRepository,
+                    RecordingDownloadRepository(),
+                    navigation,
+                    AppEventBus(),
+                )
+            vm.detect("https://x.com/user/status/42", snapshotId = "lost")
+            advanceUntilIdle()
+            assertEquals(NavigationEvent.Back, navigation.dispatched.single())
+        }
+
+    @Test
+    fun `web fallback stays silent for pending media but reports connection and access errors`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val cases =
+                mapOf(
+                    UnsupportedReason.NO_MEDIA to null,
+                    UnsupportedReason.UNSUPPORTED_FORMAT to null,
+                    UnsupportedReason.NETWORK_ERROR to R.string.detection_network_error,
+                    UnsupportedReason.ACCESS_RESTRICTED to R.string.detection_access_restricted,
+                )
+            for ((reason, expected) in cases) {
+                val navigation = SpyNavigationDispatcher()
+                val events = AppEventBus()
+                val feedback = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) { events.events.first() }
+                val repository =
+                    object : MediaDetectionRepository {
+                        override suspend fun detect(url: String) = MediaDetectionResult.Unsupported(reason)
+                    }
+                val model = testDetectionViewModel(repository, RecordingDownloadRepository(), navigation, events)
+                model.detect(SOURCE_URL)
+                advanceUntilIdle()
+                runCurrent()
+                assertEquals(NavigationEvent.Replace(WebKey(SOURCE_URL)), navigation.dispatched.single())
+                assertEquals(expected != null, feedback.isCompleted)
+                if (expected != null) assertEquals(AppEvent.ShowSnackbar(UiText.Resource(expected)), feedback.await())
+            }
         }
 
     @Test

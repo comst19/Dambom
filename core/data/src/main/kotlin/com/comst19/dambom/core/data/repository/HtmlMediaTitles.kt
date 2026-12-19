@@ -1,5 +1,6 @@
 package com.comst19.dambom.core.data.repository
 
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_TITLE_LENGTH
 import com.comst19.dambom.core.domain.model.MediaCandidate
 
 internal fun String.mediaPageTitle(): String =
@@ -23,13 +24,18 @@ internal fun MediaCandidate.withHtmlPageTitle(
 ): MediaCandidate =
     when {
         title == pageTitle && pageTitle.isNotBlank() && count > 1 -> {
-            copy(title = "$pageTitle · ${index + 1}")
+            val suffix = " · ${index + 1}"
+            copy(title = pageTitle.take(MAX_MEDIA_TITLE_LENGTH - suffix.length) + suffix)
         }
 
         title.isOpaqueMediaTitle() -> {
             val fallback =
                 pageTitle.takeIf(String::isNotBlank)?.let { "${it.candidateCollectionTitle()} · ${index + 1}" }
             copy(title = fallback.orEmpty())
+        }
+
+        title.length > MAX_MEDIA_TITLE_LENGTH -> {
+            copy(title = title.take(MAX_MEDIA_TITLE_LENGTH))
         }
 
         else -> {

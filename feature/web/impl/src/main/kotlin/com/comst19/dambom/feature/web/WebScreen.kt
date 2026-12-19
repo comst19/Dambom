@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.comst19.dambom.core.common.ui.appScaffoldPadding
 import com.comst19.dambom.feature.web.component.WebAddressBar
@@ -37,6 +39,7 @@ import com.comst19.dambom.feature.web.webview.historyState
 internal fun WebRoute(
     initialUrl: String?,
     sharedLink: Boolean = false,
+    autoOpenX: Boolean = false,
     viewModel: WebViewModel = hiltViewModel(),
     stateHost: WebViewStateHost = hiltViewModel(),
 ) {
@@ -44,7 +47,11 @@ internal fun WebRoute(
     val context = LocalContext.current
     val copiedMessage = stringResource(R.string.web_link_copied)
     val actionFailureMessage = stringResource(R.string.web_action_failure)
-    LaunchedEffect(initialUrl) { viewModel.applyInitialUrl(initialUrl, sharedLink) }
+    LaunchedEffect(initialUrl, sharedLink, autoOpenX) { viewModel.applyInitialUrl(initialUrl, sharedLink, autoOpenX) }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onWebResumed()
+        onPauseOrDispose { viewModel.onWebPaused() }
+    }
     WebScreen(
         uiState = uiState,
         callbacks =
@@ -55,6 +62,7 @@ internal fun WebRoute(
                 onPageFinished = viewModel::onPageFinished,
                 onPageChanged = viewModel::updatePage,
                 onMediaRequest = viewModel::onMediaRequest,
+                onXPostMedia = if (autoOpenX) viewModel::onXPostMedia else null,
                 onScan = viewModel::scanCurrentTab,
                 onOpenDetectedMedia = viewModel::openDetectedMedia,
                 onCreateTab = viewModel::createTab,
@@ -89,7 +97,9 @@ internal fun WebScreen(
     val webViewState = remember(currentTab.id) { mutableStateOf<WebView?>(null) }
     val historyState = remember(currentTab.id) { mutableStateOf(WebHistoryState()) }
     val navigationFailureState = remember(currentTab.id) { mutableStateOf<WebNavigationFailure?>(null) }
-    var address by rememberSaveable(currentTab.id) { mutableStateOf(currentTab.url.orEmpty()) }
+    var address by rememberSaveable(currentTab.id, stateSaver = addressSaver) {
+        mutableStateOf(currentTab.url.orEmpty())
+    }
     val focusManager = LocalFocusManager.current
 
     LaunchedEffect(currentTab.url) {
@@ -176,6 +186,7 @@ private fun ColumnScope.WebTabContent(
                     onPageFinished = callbacks.onPageFinished,
                     onPageChanged = callbacks.onPageChanged,
                     onMediaRequest = callbacks.onMediaRequest,
+                    onXPostMedia = callbacks.onXPostMedia,
                     onSaveWebState = callbacks.onSaveWebState,
                     onScan = callbacks.onScan,
                     onOpenDetectedMedia = callbacks.onOpenDetectedMedia,
@@ -184,3 +195,9 @@ private fun ColumnScope.WebTabContent(
         )
     }
 }
+
+private val addressSaver =
+    Saver<String, String>(
+        save = { it.takeIf(String::isSaveableAddress).orEmpty() },
+        restore = { it },
+    )

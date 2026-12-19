@@ -1,5 +1,9 @@
 package com.comst19.dambom.core.domain.model
 
+const val MAX_MEDIA_CANDIDATES = 100
+const val MAX_MEDIA_TITLE_LENGTH = 512
+const val MAX_MEDIA_URL_LENGTH = 8_192
+
 data class MediaCandidate(
     val id: String,
     val url: String,
@@ -11,6 +15,7 @@ data class MediaCandidate(
     val variants: List<MediaVariant> = emptyList(),
     val requestHeaders: Map<String, String> = emptyMap(),
     val videoHeight: Int? = null,
+    val inlineHls: InlineHls? = null,
 ) {
     val downloadVariants: List<MediaVariant>
         get() =

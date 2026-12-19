@@ -22,6 +22,7 @@ import androidx.webkit.WebViewFeature
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
 import com.comst19.dambom.feature.web.contract.WebHistoryState
 import com.comst19.dambom.feature.web.contract.WebTab
+import com.comst19.dambom.feature.web.shouldProbeMedia
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
@@ -88,15 +89,7 @@ internal fun createWebView(
             } else {
                 false
             }
-        installWebMediaObserver(this, tab.id, pageGeneration) { tabId, generation, request ->
-            if (!callbacks.isActive()) return@installWebMediaObserver
-            val enriched =
-                request.withBrowserContext(
-                    mediaUserAgent.get(),
-                    CookieManager.getInstance().getCookie(request.url),
-                )
-            callbacks.onMediaRequest(tabId, generation, enriched)
-        }
+        installMediaObservers(tab.id, pageGeneration, mediaUserAgent, callbacks)
         webViewClient =
             object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
@@ -178,7 +171,7 @@ internal fun createWebView(
                     if (request.isForMainFrame) {
                         navigationTracker.onMainFrameRequestIntercepted(url)
                     }
-                    if (request.method.equals("GET", true)) {
+                    if (request.method.equals("GET", true) && shouldProbeMedia(url)) {
                         val mediaRequest =
                             MediaResourceRequest(url, request.requestHeaders, request.method)
                                 .withBrowserContext(mediaUserAgent.get(), CookieManager.getInstance().getCookie(url))
@@ -296,6 +289,28 @@ internal fun createWebView(
             settings.userAgentString = userAgent
             loadUrl(urlToLoad)
         }
+    }
+}
+
+private fun WebView.installMediaObservers(
+    tabId: Long,
+    pageGeneration: AtomicLong,
+    mediaUserAgent: AtomicReference<String>,
+    callbacks: WebViewCallbacks,
+) {
+    callbacks.onXPostMedia?.let { onMedia ->
+        installXPostObserver(this) { keys ->
+            if (callbacks.isActive()) onMedia(tabId, pageGeneration.get(), keys)
+        }
+    }
+    installWebMediaObserver(this, tabId, pageGeneration) { id, generation, request ->
+        if (!callbacks.isActive()) return@installWebMediaObserver
+        val enriched =
+            request.withBrowserContext(
+                mediaUserAgent.get(),
+                if (request.inlineHls == null) CookieManager.getInstance().getCookie(request.url) else null,
+            )
+        callbacks.onMediaRequest(id, generation, enriched)
     }
 }
 

@@ -9,10 +9,25 @@ import com.comst19.dambom.feature.library.file.suggestedFileName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LibraryUiStateTest {
+    @Test
+    fun `large selections reuse valid ids and prune missing videos without mutating previous state`() {
+        val videos = List(1_000) { task("video-$it", DownloadStatus.COMPLETED, "/$it.mp4") }
+        val selection = LibrarySelectionState().selectAll(videos.map { it.id })
+        val all = toLibraryUiState(LibrarySnapshot(videos), selectedId = null, selection = selection)
+        val fewer = toLibraryUiState(LibrarySnapshot(videos.drop(1)), selectedId = null, selection = selection)
+
+        assertSame(selection.selectedIds, all.selectedIds)
+        assertEquals(1_000, all.selectedIds.size)
+        assertEquals(999, fewer.selectedIds.size)
+        assertFalse("video-0" in fewer.selectedIds)
+        assertTrue("video-0" in all.selectedIds)
+    }
+
     @Test
     fun `recently played uses playback time and excludes downloaded but never played videos`() {
         val oldDownload = task("old", DownloadStatus.COMPLETED, "/old.mp4").copy(updatedAtMillis = 1L)
@@ -122,11 +137,11 @@ class LibraryUiStateTest {
     @Test
     fun `successful deletions leave only failed items selected`() {
         val selected = LibrarySelectionState().selectAll(listOf("first", "failed", "last"))
-        val partial = selected.removeDeleted("first").removeDeleted("last")
+        val partial = selected.removeProcessed("first").removeProcessed("last")
 
         assertEquals(setOf("failed"), partial.selectedIds)
         assertTrue(partial.isActive)
-        assertEquals(LibrarySelectionState(), partial.removeDeleted("failed"))
+        assertEquals(LibrarySelectionState(), partial.removeProcessed("failed"))
     }
 
     @Test

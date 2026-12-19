@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Akukho vidiyo ifunyenweyo</string>
     <string name="web_rescan">Hlola kwakhona</string>
     <string name="web_playback_hint">Ukuba akukho vidiyo ifunyenweyo, yidlale ekhasini kwaye uzame kwakhona.</string>
+    <string name="web_rescan_empty">Akukho vidiyo zinokugcinwa Dambom ezifunyenwe kweli phepha.</string>
     <string name="web_connection_error_title">Ayikwazanga ukudibana nendawo</string>
     <string name="web_connection_error_description">Indawo ivalile ukudibana okanye ayifikelelekanga kwinethiwekhi yangoku.</string>
     <string name="web_timeout_error_title">Indawo ithathe ixesha elide ukuphendula</string>

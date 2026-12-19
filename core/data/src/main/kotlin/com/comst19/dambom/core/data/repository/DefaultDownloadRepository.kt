@@ -5,9 +5,10 @@ import com.comst19.dambom.core.data.download.DownloadFileStore
 import com.comst19.dambom.core.data.download.DownloadWorkScheduler
 import com.comst19.dambom.core.data.download.MovedPrivacyFile
 import com.comst19.dambom.core.data.download.PrivacyFileMoveResult
+import com.comst19.dambom.core.data.mapper.toDomain
+import com.comst19.dambom.core.data.mapper.toEntity
 import com.comst19.dambom.core.database.download.DownloadTaskDao
 import com.comst19.dambom.core.database.download.DownloadTaskEntity
-import com.comst19.dambom.core.domain.model.DownloadFailureReason
 import com.comst19.dambom.core.domain.model.DownloadOverview
 import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadStatus
@@ -16,7 +17,6 @@ import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.EnqueueDownloadsResult
 import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.repository.DownloadRepository
-import com.comst19.dambom.core.network.header.encodeMediaHeaders
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +30,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -52,30 +51,15 @@ class DefaultDownloadRepository
             dao
                 .observeOverview()
                 .distinctUntilChanged()
-                .map { row ->
-                    DownloadOverview(
-                        row.activeCount,
-                        row.pausedCount,
-                        row.failedCount,
-                        row.downloadedBytes,
-                        row.totalBytes,
-                        row.hasUnknownSize,
-                    )
-                }.flowOn(ioDispatcher)
+                .map { it.toDomain() }
+                .flowOn(ioDispatcher)
 
         override val statuses: Flow<List<DownloadStatusSnapshot>> =
             dao
                 .observeStatuses()
                 .distinctUntilChanged()
-                .map { rows ->
-                    rows.map { row ->
-                        DownloadStatusSnapshot(
-                            id = row.id,
-                            title = row.title,
-                            status = enumValueOrDefault(row.status, DownloadStatus.FAILED),
-                        )
-                    }
-                }.flowOn(ioDispatcher)
+                .map { rows -> rows.map { it.toDomain() } }
+                .flowOn(ioDispatcher)
 
         override val downloads: Flow<List<DownloadTask>> =
             combine(
@@ -183,7 +167,7 @@ class DefaultDownloadRepository
                 var addedCount = 0
                 var duplicateCount = 0
                 requests.distinctBy { it.url to it.quality }.forEach { request ->
-                    val inserted = dao.insert(request.toEntity(System.currentTimeMillis()))
+                    val inserted = insertDownload(request)
                     if (inserted == INSERT_IGNORED) duplicateCount++ else addedCount++
                 }
                 if (addedCount > 0) {
@@ -193,6 +177,24 @@ class DefaultDownloadRepository
                 }
                 EnqueueDownloadsResult(addedCount, duplicateCount)
             }
+
+        private suspend fun insertDownload(request: DownloadRequest): Long {
+            val entity = request.toEntity(System.currentTimeMillis())
+            val playlist = request.inlineHls ?: return dao.insert(entity)
+            require(playlist.url == request.url)
+            val file = fileStore.playlistFile(request.id)
+            return if (file.createNewFile()) {
+                var inserted = false
+                try {
+                    file.writeText(playlist.text)
+                    dao.insert(entity).also { inserted = it != INSERT_IGNORED }
+                } finally {
+                    if (!inserted) file.delete()
+                }
+            } else {
+                INSERT_IGNORED
+            }
+        }
 
         override suspend fun pause(id: String) {
             dao.pause(id, System.currentTimeMillis())
@@ -335,59 +337,4 @@ class DefaultDownloadRepository
         }
     }
 
-private fun DownloadRequest.toEntity(now: Long): DownloadTaskEntity =
-    DownloadTaskEntity(
-        id = id,
-        requestHeaders = encodeMediaHeaders(requestHeaders),
-        videoHeight = videoHeight,
-        url = url,
-        sourcePageUrl = sourcePageUrl,
-        host = URI(url).host.orEmpty().lowercase(),
-        title = title,
-        mimeType = mimeType,
-        expectedBytes = expectedBytes,
-        downloadedBytes = 0L,
-        quality = quality,
-        status = DownloadStatus.QUEUED.name,
-        failureReason = null,
-        retryCount = 0,
-        deletePending = false,
-        localFileName = null,
-        createdAtMillis = now,
-        updatedAtMillis = now,
-    )
-
-private fun DownloadTaskEntity.toDomain(localFilePath: String?): DownloadTask =
-    DownloadTask(
-        id = id,
-        url = url,
-        sourcePageUrl = sourcePageUrl,
-        title = title,
-        mimeType = completedMimeType(),
-        expectedBytes = expectedBytes,
-        downloadedBytes = downloadedBytes,
-        quality = quality,
-        status = enumValueOrDefault(status, DownloadStatus.FAILED),
-        failureReason = failureReason?.let { enumValueOrDefault(it, DownloadFailureReason.UNKNOWN) },
-        localFileName = localFileName,
-        localFilePath = localFilePath,
-        createdAtMillis = createdAtMillis,
-        updatedAtMillis = updatedAtMillis,
-        deletePending = deletePending,
-        isFavorite = isFavorite,
-        isPrivate = isPrivate,
-    )
-
-private inline fun <reified T : Enum<T>> enumValueOrDefault(
-    value: String,
-    default: T,
-): T = enumValues<T>().firstOrNull { it.name == value } ?: default
-
 private const val INSERT_IGNORED = -1L
-
-private fun DownloadTaskEntity.completedMimeType(): String? =
-    if (status == DownloadStatus.COMPLETED.name && localFileName?.endsWith(".mp4") == true) {
-        "video/mp4"
-    } else {
-        mimeType
-    }

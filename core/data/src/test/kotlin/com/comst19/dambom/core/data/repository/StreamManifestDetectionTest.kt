@@ -1,6 +1,8 @@
 package com.comst19.dambom.core.data.repository
 
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
+import com.comst19.dambom.core.domain.model.UnsupportedReason
 import com.comst19.dambom.core.network.fxtwitter.FxTwitterNetworkDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -19,6 +21,29 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class StreamManifestDetectionTest {
+    @Test
+    fun `inline HLS keeps the playlist and rejects live protected or unusable sources`() =
+        runTest {
+            val client = OkHttpClient()
+            val repository =
+                DefaultMediaDetectionRepository(client, FxTwitterNetworkDataSource(client, Json), Dispatchers.IO)
+            val vod = VOD.replace("segment.ts", "https://example.org/part.jpg")
+
+            suspend fun detect(text: String): MediaDetectionResult {
+                val playlist = checkNotNull(InlineHls.parse(text))
+                return repository.detectInlineHls(playlist, emptyMap())
+            }
+
+            val candidate = (detect(vod) as MediaDetectionResult.Success).candidates.single()
+            assertEquals(vod, candidate.inlineHls?.text)
+            assertEquals(candidate.url, candidate.inlineHls?.url)
+            for (invalid in listOf(VOD, vod.replace("https:", "file:"), vod.replace("#EXT-X-ENDLIST", ""))) {
+                assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.UNSUPPORTED_FORMAT), detect(invalid))
+            }
+            val protected = vod.replace("#EXTINF", "#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"skd://key\"\n#EXTINF")
+            assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.DRM_PROTECTED), detect(protected))
+        }
+
     @Test
     fun `metadata and escaped JSON media URLs are discovered`() {
         val html =
@@ -45,6 +70,38 @@ class StreamManifestDetectionTest {
                 assertEquals("application/x-mpegURL", candidate.mimeType)
                 assertEquals("session=test", candidate.requestHeaders["cookie"])
                 assertEquals("session=test", server.takeRequest().getHeader("Cookie"))
+            }
+        }
+
+    @Test
+    fun `mixed candidates keep page order and metadata when the stream probe budget runs out`() =
+        runTest {
+            MockWebServer().use { server ->
+                server.start()
+                val html =
+                    buildString {
+                        append("<video src='/first.mp4'></video>")
+                        append("<video src='/intro.m3u8' title='Intro clip' poster='/cover.jpg'></video>")
+                        append("<video src='/middle.mp4'></video>")
+                        repeat(20) { append("<video src='/missing-$it.m3u8'></video>") }
+                        append("<video src='/last.mp4'></video>")
+                    }
+                server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody(html))
+                server.enqueue(MockResponse().setBody(VOD))
+                repeat(20) { server.enqueue(MockResponse().setResponseCode(404)) }
+
+                val client = OkHttpClient()
+                val source = FxTwitterNetworkDataSource(client, Json)
+                val repository = DefaultMediaDetectionRepository(client, source, Dispatchers.IO)
+                val result = repository.detect(server.url("/page").toString()) as MediaDetectionResult.Success
+
+                assertEquals(17, server.requestCount)
+                assertEquals(
+                    listOf("/first.mp4", "/intro.m3u8", "/middle.mp4", "/last.mp4").map { server.url(it).toString() },
+                    result.candidates.map { it.url },
+                )
+                assertEquals("Intro clip", result.candidates[1].title)
+                assertEquals(server.url("/cover.jpg").toString(), result.candidates[1].thumbnailUrl)
             }
         }
 

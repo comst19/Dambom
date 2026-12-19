@@ -27,15 +27,14 @@ import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.ORIGINAL_QUALITY
 import com.comst19.dambom.feature.downloads.R
+import com.comst19.dambom.feature.downloads.contract.DownloadsViewMode
 
 @Composable
-internal fun DownloadGridCard(
+internal fun DownloadTaskCard(
     task: DownloadTask,
+    viewMode: DownloadsViewMode,
     canDownload: Boolean,
-    onPause: () -> Unit,
-    onResume: () -> Unit,
-    onCancel: () -> Unit,
-    onRetry: () -> Unit,
+    actions: DownloadTaskActions,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -46,41 +45,21 @@ internal fun DownloadGridCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            DownloadTaskHeader(task.status, task.deletePending)
-            DownloadTaskDetails(task)
-            DownloadActions(task.status, task.deletePending, canDownload, onPause, onResume, onCancel, onRetry)
-        }
-    }
-}
-
-@Composable
-internal fun DownloadListCard(
-    task: DownloadTask,
-    canDownload: Boolean,
-    onPause: () -> Unit,
-    onResume: () -> Unit,
-    onCancel: () -> Unit,
-    onRetry: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = DambomShapes.Card,
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                DownloadStatusIcon()
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    DownloadTaskDetails(task, maxLines = 2, showStatus = true)
+            if (viewMode == DownloadsViewMode.GRID) {
+                DownloadTaskHeader(task.status, task.deletePending)
+                DownloadTaskDetails(task)
+            } else {
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    DownloadStatusIcon()
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        DownloadTaskDetails(task, maxLines = 2, showStatus = true)
+                    }
                 }
             }
-            DownloadActions(task.status, task.deletePending, canDownload, onPause, onResume, onCancel, onRetry)
+            DownloadActions(task.id, task.status, task.deletePending, canDownload, actions)
         }
     }
 }

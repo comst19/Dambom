@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">ビデオは検出されませんでした</string>
     <string name="web_rescan">再度スキャンする</string>
     <string name="web_playback_hint">ビデオが検出されない場合、ページ上でビデオを再生し、再試行する。</string>
+    <string name="web_rescan_empty">このページには、Dambomが保存できるビデオが見つかりませんでした。</string>
     <string name="web_connection_error_title">サイトに接続できませんでした</string>
     <string name="web_connection_error_description">サイトは接続を閉じたか、現在のネットワークでは利用できません。</string>
     <string name="web_timeout_error_title">サイトの応答に時間がかかりすぎました</string>

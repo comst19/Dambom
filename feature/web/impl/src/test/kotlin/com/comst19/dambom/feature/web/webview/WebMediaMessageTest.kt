@@ -12,6 +12,37 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class WebMediaMessageTest {
     @Test
+    fun `X media must match the current status and use a Twitter video or poster host`() {
+        val url = "https://twitter.com/author/status/42"
+        val message =
+            """
+            {"post":"https://x.com/i/status/42","urls":[
+              "https://video.twimg.com/ext_tw_video/123/vid/720.mp4",
+              "https://pbs.twimg.com/amplify_video_thumb/456/img/poster.jpg",
+              "https://pbs.twimg.com.example/ext_tw_video_thumb/789/img/poster.jpg",
+              "blob:https://x.com/123"
+            ]}
+            """.trimIndent()
+        assertEquals(setOf("x:123", "x:456"), parsePostMedia(message, url)?.keys)
+        assertNull(parsePostMedia(message, "https://x.com/i/flow/login"))
+        assertNull(parsePostMedia(message, "https://x.com/author/status/43"))
+        assertNull(parsePostMedia(message, "https://x.com.example/author/status/42"))
+        assertNull(parsePostMedia("malformed", url))
+    }
+
+    @Test
+    fun `inline playlists are bounded and scoped to the document`() {
+        val payload = "HLS\n$PAGE_URL\n#EXTM3U\n#EXTINF:2,\nhttps://example.com/segment.jpg\n#EXT-X-ENDLIST"
+        val request = checkNotNull(parseWebMediaMessage(payload, PAGE_URL, true))
+        assertEquals(payload.substringAfter("$PAGE_URL\n"), request.inlineHls?.text)
+        assertEquals(request.url, parseWebMediaMessage(payload, PAGE_URL, true)?.url)
+        assertNull(parseWebMediaMessage(payload, "$PAGE_URL/other", true))
+        assertNull(parseWebMediaMessage(payload.replace("#EXTM3U", "html"), PAGE_URL, true))
+        assertNull(parseWebMediaMessage(payload + "x".repeat(524_288), PAGE_URL, true))
+        assertNull(parseWebMediaMessage(payload.replace(PAGE_URL, "file:///local"), PAGE_URL, false))
+    }
+
+    @Test
     fun `protection messages require a boolean and still reject a stale page`() {
         val protected = JSONObject(message()).put("protected", true).toString()
         assertEquals(true, parseWebMediaMessage(protected, PAGE_URL, true)?.isProtected)

@@ -8,9 +8,12 @@ import androidx.media3.exoplayer.dash.manifest.DashManifestParser
 import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
 import androidx.media3.exoplayer.hls.playlist.HlsMultivariantPlaylist
 import androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser
+import com.comst19.dambom.core.common.net.isUnsupportedVideoService
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaVariant
 import com.comst19.dambom.core.domain.model.UnsupportedReason
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.ResponseBody
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
@@ -102,17 +105,21 @@ private fun inspectHls(
 ): ManifestTracks =
     when (val playlist = HlsPlaylistParser().parse(url.toUri(), ByteArrayInputStream(text.toByteArray()))) {
         is HlsMediaPlaylist -> {
+            val invalidSegments = url.startsWith(InlineHls.BASE_URL) && !playlist.hasUsableSegments()
             ManifestTracks(
                 reason =
                     when {
                         playlist.protectionSchemes != null -> UnsupportedReason.DRM_PROTECTED
                         !playlist.hasEndTag -> UnsupportedReason.UNSUPPORTED_FORMAT
+                        invalidSegments -> UnsupportedReason.UNSUPPORTED_FORMAT
                         else -> null
                     },
             )
         }
 
         is HlsMultivariantPlaylist -> {
+            val invalidChildren =
+                url.startsWith(InlineHls.BASE_URL) && playlist.mediaPlaylistUrls.any { !it.toString().isRemoteMedia() }
             ManifestTracks(
                 heights = playlist.variants.map { it.format.height }.filter { it > 0 },
                 childPlaylistUrls =
@@ -123,6 +130,7 @@ private fun inspectHls(
                     when {
                         playlist.sessionKeyDrmInitData.isNotEmpty() -> UnsupportedReason.DRM_PROTECTED
                         playlist.variants.isEmpty() -> UnsupportedReason.UNSUPPORTED_FORMAT
+                        invalidChildren -> UnsupportedReason.UNSUPPORTED_FORMAT
                         else -> null
                     },
             )
@@ -172,11 +180,26 @@ private fun unsupportedStream(reason: UnsupportedReason = UnsupportedReason.UNSU
     StreamManifestInspection(MediaDetectionResult.Unsupported(reason))
 
 private const val MAX_MANIFEST_BYTES = 2L * 1024L * 1024L
-private const val HLS_MIME = "application/x-mpegURL"
+internal const val HLS_MIME = "application/x-mpegURL"
 private const val DASH_MIME = "application/dash+xml"
 
 private val HLS_CONTENT_TYPES =
     setOf("application/vnd.apple.mpegurl", "application/x-mpegurl", "audio/mpegurl", "audio/x-mpegurl")
+
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun HlsMediaPlaylist.hasUsableSegments(): Boolean =
+    segments.isNotEmpty() &&
+        segments.all { segment ->
+            segment.url.isRemoteMedia() &&
+                segment.initializationSegment?.url?.isRemoteMedia() != false &&
+                segment.fullSegmentEncryptionKeyUri?.isRemoteMedia() != false
+        }
+
+private fun String.isRemoteMedia(): Boolean {
+    val url = toHttpUrlOrNull() ?: return false
+    return url.username.isEmpty() && url.password.isEmpty() &&
+        url.host != "inline-hls.invalid" && !isUnsupportedVideoService()
+}
 
 private fun String.hasProtectedHlsKeys(): Boolean =
     lineSequence().filter { it.startsWith("#EXT-X-KEY:") || it.startsWith("#EXT-X-SESSION-KEY:") }.any { line ->

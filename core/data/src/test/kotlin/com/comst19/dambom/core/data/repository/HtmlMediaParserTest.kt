@@ -113,4 +113,39 @@ class HtmlMediaParserTest {
         assertEquals("Trip", result.candidates.single().title)
         assertEquals("https://example.com/media/trip.mp4?a=1&b=2", result.candidates.single().url)
     }
+
+    @Test
+    fun `large pages bound distinct media and repeated title text in document order`() {
+        val title = "x".repeat(32_768)
+        val html =
+            buildString {
+                append("<title>$title</title>")
+                repeat(1_024) {
+                    append("<video src='/clip-$it.mp4'></video>")
+                    append("<video src='/clip-$it.mp4'></video>")
+                }
+            }
+        val result = parseHtmlMedia("https://example.com/page", html) as MediaDetectionResult.Success
+        assertEquals(100 * 512, result.candidates.sumOf { it.title.length })
+        assertEquals(100, result.candidates.size)
+        assertEquals("https://example.com/clip-99.mp4", result.candidates.last().url)
+        assertEquals(
+            " · 100",
+            result.candidates
+                .last()
+                .title
+                .takeLast(6),
+        )
+    }
+
+    @Test
+    fun `duplicate and invalid embedded links do not consume the candidate budget`() {
+        val html =
+            "<source src='/clip.mp4'>".repeat(300) +
+                "<a href='https://example.com/" + "x".repeat(9_000) + ".mp4'>oversized</a>" +
+                "<meta property='og:video' content='/other.mp4'>"
+        val result = parseHtmlMedia("https://example.com/page", html) as MediaDetectionResult.Success
+        val urls = result.candidates.map { it.url }
+        assertEquals(listOf("https://example.com/clip.mp4", "https://example.com/other.mp4"), urls)
+    }
 }

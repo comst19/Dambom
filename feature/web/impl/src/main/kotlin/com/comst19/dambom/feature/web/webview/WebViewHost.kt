@@ -51,6 +51,7 @@ internal fun ColumnScope.WebContent(
     val lastConsumedNavigationRequestId =
         remember(tab.id) { AtomicLong(callbacks.consumedNavigationRequestId(tab.id)) }
     val loadingProgress = remember(tab.id) { mutableIntStateOf(0) }
+    val finishedGeneration = remember(tab.id) { mutableStateOf<Long?>(null) }
     var webViewGeneration by remember(tab.id) { mutableIntStateOf(0) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) { webView?.onResume() }
@@ -70,6 +71,7 @@ internal fun ColumnScope.WebContent(
                         activeWebView = activeWebView,
                         lastConsumedNavigationRequestId = lastConsumedNavigationRequestId,
                         loadingProgress = loadingProgress,
+                        finishedGeneration = finishedGeneration,
                         navigationFailureState = navigationFailureState,
                         onWebViewChanged = { webView = it },
                         onReplaceWebView = { webViewGeneration += 1 },
@@ -88,7 +90,7 @@ internal fun ColumnScope.WebContent(
             }
             if (navigationFailureState.value == null && tab.detectionState !is WebDetectionState.Scanning) {
                 Box(modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-                    WebRescanButton(detectionState = tab.detectionState, onScan = callbacks.onScan)
+                    WebRescanButton(tab.detectionState, finishedGeneration.value, callbacks.onScan)
                 }
             }
         }
@@ -106,6 +108,7 @@ private data class WebViewRuntimeState(
     val activeWebView: AtomicReference<WebView?>,
     val lastConsumedNavigationRequestId: AtomicLong,
     val loadingProgress: MutableIntState,
+    val finishedGeneration: MutableState<Long?>,
     val navigationFailureState: MutableState<WebNavigationFailure?>,
     val onWebViewChanged: (WebView?) -> Unit,
     val onReplaceWebView: () -> Unit,
@@ -168,6 +171,7 @@ private fun WebViewSurface(
                 runtimeState.lastConsumedNavigationRequestId.getAndSet(request.id) != request.id
             ) {
                 callbacks.onNavigationRequestConsumed(tab.id, request.id)
+                runtimeState.finishedGeneration.value = null
                 view.loadUrl(request.url)
             }
         },
@@ -184,11 +188,16 @@ private fun buildWebViewCallbacks(
     WebViewCallbacks(
         onPageStarted = { id, url, title, generation ->
             runtimeState.loadingProgress.intValue = 0
+            runtimeState.finishedGeneration.value = null
             callbacks.onPageStarted(id, url, title, generation)
         },
-        onPageFinished = callbacks.onPageFinished,
+        onPageFinished = { id, url, title, generation ->
+            runtimeState.finishedGeneration.value = generation
+            callbacks.onPageFinished(id, url, title, generation)
+        },
         onPageChanged = callbacks.onPageChanged,
         onMediaRequest = callbacks.onMediaRequest,
+        onXPostMedia = callbacks.onXPostMedia,
         onProgress = { runtimeState.loadingProgress.intValue = it },
         onNavigationFailure = { runtimeState.navigationFailureState.value = it },
         onRendererGone = { failedWebView ->

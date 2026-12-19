@@ -16,5 +16,5 @@ val webNavSerializersModule: SerializersModule =
     }
 
 fun EntryProviderScope<NavKey>.webEntries() {
-    entry<WebKey> { key -> WebRoute(key.url, sharedLink = key.sharedLink) }
+    entry<WebKey> { key -> WebRoute(key.url, sharedLink = key.sharedLink, autoOpenX = key.autoOpenX) }
 }

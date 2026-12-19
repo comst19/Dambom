@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Akukho mavidiyo atholiwe</string>
     <string name="web_rescan">Hlola futhi</string>
     <string name="web_playback_hint">Uma kungekho vidiyo etholakele, idlale ekhasini bese uzama futhi.</string>
+    <string name="web_rescan_empty">Azikho amavidiyo i- Dambom engakwazi ukulondoloza atholakele kuleli khasi.</string>
     <string name="web_connection_error_title">Akukwazi ukuxhuma kusayithi</string>
     <string name="web_connection_error_description">Isayithi livale uxhumano noma alitholakali kwinethiwekhi yamanje.</string>
     <string name="web_timeout_error_title">Isayithi lithathe isikhathi eside ukuphendula</string>

@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">未检测到视频</string>
     <string name="web_rescan">再次扫描</string>
     <string name="web_playback_hint">如果没有检测到视频，则在页面上播放视频并重试。</string>
+    <string name="web_rescan_empty">该页面没有找到Dambom可以保存的视频。</string>
     <string name="web_connection_error_title">无法连接到该站点</string>
     <string name="web_connection_error_description">该站点关闭了连接或者在当前网络上不可用。</string>
     <string name="web_timeout_error_title">该站点响应时间过长</string>

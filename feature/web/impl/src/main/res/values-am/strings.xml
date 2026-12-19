@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">ምንም የተገኙ ቪዲዮዎች የሉም</string>
     <string name="web_rescan">እንደገና ይቃኙ</string>
     <string name="web_playback_hint">ምንም ቪዲዮ ካልተገኘ በገጹ ላይ ያጫውቱትና እንደገና ይሞክሩ።</string>
+    <string name="web_rescan_empty">Dambom ሊያድናቸው የማይችላቸው ቪዲዮዎች በዚህ ገጽ ላይ አልተገኙም።</string>
     <string name="web_connection_error_title">ከጣቢያው ጋር መገናኘት አልተቻለም</string>
     <string name="web_connection_error_description">ጣቢያው ግንኙነቱን ዘግቷል ወይም አሁን ባለው አውታረ መረብ ላይ አይገኝም።</string>
     <string name="web_timeout_error_title">ጣቢያው ምላሽ ለመስጠት ብዙ ጊዜ ወስዷል</string>

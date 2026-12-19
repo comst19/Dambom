@@ -81,6 +81,34 @@ class DambomPlayerControlsTest {
         compose.runOnIdle { assertEquals(1, clicks) }
     }
 
+    @Test
+    fun `subsecond progress changes update the seek range while time text stays on whole seconds`() {
+        val position = mutableLongStateOf(0L)
+        val player = player {}
+        compose.setContent {
+            MaterialTheme {
+                DambomPlayerControls(
+                    player = player,
+                    showPlay = true,
+                    playEnabled = true,
+                    onPlayPause = {},
+                    positionMillis = { position.longValue },
+                    durationMillis = { 10_000L },
+                    modifier = Modifier.size(300.dp),
+                )
+            }
+        }
+        val seek = compose.onNodeWithContentDescription("Playback position")
+        for (tick in 0..20) {
+            compose.runOnIdle { position.longValue = tick * 100L }
+            val config = seek.fetchSemanticsNode().config
+            assertEquals(tick / 100f, config[SemanticsProperties.ProgressBarRangeInfo].current, 0.0001f)
+            val time = "00:0${tick / 10} / 00:10"
+            assertEquals(time, config[SemanticsProperties.StateDescription])
+            compose.onNodeWithText(time).assertIsDisplayed()
+        }
+    }
+
     private fun player(onSeek: (Long) -> Unit): Player =
         Proxy.newProxyInstance(Player::class.java.classLoader, arrayOf(Player::class.java)) { proxy, method, args ->
             when (method.name) {

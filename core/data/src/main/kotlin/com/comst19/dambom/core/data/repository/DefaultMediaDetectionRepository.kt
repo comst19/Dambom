@@ -164,36 +164,40 @@ internal class DefaultMediaDetectionRepository
             sourceUrl: String,
         ): MediaDetectionResult {
             if (result !is MediaDetectionResult.Success) return result
-            val pending = result.candidates.filter(MediaCandidate::requiresPreflight)
-            val candidates = result.candidates.toMutableList()
+            val candidates = ArrayList<MediaCandidate>(result.candidates.size)
             var failure: MediaDetectionResult.Unsupported? = null
             var remainingProbes = MAX_STREAM_PLAYLISTS
-            for (candidate in pending) {
-                val targetHeaders = mediaHeadersForUrl(headers, sourceUrl, candidate.url)
-                val page = if (remainingProbes-- > 0) fetchPage(candidate.url, targetHeaders) else null
-                remainingProbes -= page?.childPlaylistUrls?.size ?: 0
+            for (candidate in result.candidates) {
+                if (!candidate.requiresPreflight()) {
+                    candidates += candidate
+                    continue
+                }
                 val checked =
-                    if (page == null || remainingProbes < 0) {
+                    if (remainingProbes <= 0) {
                         unsupported(UnsupportedReason.UNSUPPORTED_FORMAT)
                     } else {
-                        validateStreamPlaylists(page, targetHeaders, candidate.url)
+                        val targetHeaders = mediaHeadersForUrl(headers, sourceUrl, candidate.url)
+                        val page = fetchPage(candidate.url, targetHeaders)
+                        remainingProbes -= 1 + page.childPlaylistUrls.size
+                        if (remainingProbes < 0) {
+                            unsupported(UnsupportedReason.UNSUPPORTED_FORMAT)
+                        } else {
+                            validateStreamPlaylists(page, targetHeaders, candidate.url)
+                        }
                     }
                 when (checked) {
                     is MediaDetectionResult.Unsupported -> {
-                        candidates.remove(candidate)
                         if (failure?.reason != UnsupportedReason.DRM_PROTECTED) failure = checked
                     }
 
                     is MediaDetectionResult.Success -> {
                         val resolved = checked.candidates.firstOrNull()
-                        if (resolved != null) {
-                            candidates[candidates.indexOf(candidate)] =
-                                resolved.copy(
-                                    id = candidate.id,
-                                    title = candidate.title,
-                                    thumbnailUrl = candidate.thumbnailUrl,
-                                )
-                        }
+                        candidates +=
+                            resolved?.copy(
+                                id = candidate.id,
+                                title = candidate.title,
+                                thumbnailUrl = candidate.thumbnailUrl,
+                            ) ?: candidate
                     }
                 }
             }

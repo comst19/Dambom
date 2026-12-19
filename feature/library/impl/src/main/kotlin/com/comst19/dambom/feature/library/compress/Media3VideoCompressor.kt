@@ -84,8 +84,8 @@ internal class Media3VideoCompressor
             files.save(destination) { output ->
                 val source = inspect(path)
                 val settings = source.settings(profile)
-                transformVideo(context, output, onProgress) {
-                    setEncoderFactory(compressionEncoder(settings))
+                transformVideo(context, output, onProgress) { builder ->
+                    builder.setEncoderFactory(compressionEncoder(settings))
                     EditedMediaItem
                         .Builder(MediaItem.fromUri(Uri.fromFile(File(path))))
                         .setEffects(

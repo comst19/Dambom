@@ -23,7 +23,7 @@ internal suspend fun transformVideo(
     context: Context,
     output: File,
     onProgress: (Int?) -> Unit,
-    configure: Transformer.Builder.() -> EditedMediaItem,
+    configure: (Transformer.Builder) -> EditedMediaItem,
 ) = VideoExportGate.shared.run {
     withContext(Dispatchers.Main.immediate) {
         val completed = CompletableDeferred<Unit>()
@@ -51,7 +51,7 @@ internal suspend fun transformVideo(
                         }
                     },
                 )
-        val item = builder.configure()
+        val item = configure(builder)
         val transformer = builder.build()
         val progress =
             launch {

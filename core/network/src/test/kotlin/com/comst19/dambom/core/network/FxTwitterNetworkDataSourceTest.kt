@@ -55,6 +55,85 @@ class FxTwitterNetworkDataSourceTest {
         }
 
     @Test
+    fun `no video or restricted access does not contact another provider`() =
+        runTest {
+            val restricted = FxTwitterNetworkResult.Unsupported(FxTwitterNetworkFailure.ACCESS_RESTRICTED)
+            val missing = FxTwitterNetworkResult.Unsupported(FxTwitterNetworkFailure.NO_MEDIA)
+            val responses =
+                listOf(
+                    MockResponse().setResponseCode(401) to restricted,
+                    MockResponse().setResponseCode(403) to restricted,
+                    MockResponse().setBody("""{"code":403,"message":"PRIVATE_TWEET"}""") to restricted,
+                    MockResponse().setBody(VALID_JSON) to missing,
+                )
+            for ((response, expected) in responses) {
+                MockWebServer().use { server ->
+                    server.start()
+                    server.enqueue(response)
+                    server.enqueue(MockResponse().setResponseCode(500))
+                    assertEquals(expected, detectLink(server))
+                    assertEquals(1, server.requestCount)
+                }
+            }
+        }
+
+    @Test
+    fun `fallback ignores unrelated posts quoted media and untrusted video URLs`() =
+        runTest {
+            val otherPost = VX_JSON.replace("\"tweetID\":\"123\"", "\"tweetID\":\"456\"")
+            val invalid =
+                listOf(
+                    otherPost,
+                    VX_JSON.replace("\"type\":\"video\"", "\"type\":\"image\""),
+                    VX_JSON.replace("https://video.twimg.com", "http://video.twimg.com"),
+                    VX_JSON.replace("video.twimg.com", "video.twimg.com.example.org"),
+                    VX_JSON.replace("video.twimg.com", "user@video.twimg.com"),
+                    VX_JSON.replace("video.mp4", "video.m3u8"),
+                )
+            MockWebServer().use { server ->
+                server.start()
+                val missing = FxTwitterNetworkResult.Unsupported(FxTwitterNetworkFailure.NO_MEDIA)
+                for (body in invalid) {
+                    server.enqueue(MockResponse().setResponseCode(404))
+                    server.enqueue(MockResponse().setBody(body))
+                    assertEquals(missing, detectLink(server))
+                }
+                assertEquals(2 * invalid.size, server.requestCount)
+            }
+        }
+
+    @Test
+    fun `fallback cannot redirect a post id and never loads an offsite thumbnail`() =
+        runTest {
+            MockWebServer().use { server ->
+                server.start()
+                server.enqueue(MockResponse().setResponseCode(404))
+                server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", server.url("/other")))
+                server.enqueue(MockResponse().setResponseCode(404))
+                server.enqueue(MockResponse().setBody(VX_JSON))
+                val error = FxTwitterNetworkResult.Unsupported(FxTwitterNetworkFailure.NETWORK_ERROR)
+                assertEquals(error, detectLink(server))
+                assertEquals(2, server.requestCount)
+                val result = detectLink(server) as FxTwitterNetworkResult.Success
+                val video = result.videos.single()
+                assertEquals(null, video.thumbnailUrl)
+                assertEquals("https://video.twimg.com/video.mp4", video.variants.single().url)
+            }
+        }
+
+    private suspend fun detectLink(server: MockWebServer): FxTwitterNetworkResult? {
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    chain.proceed(request.newBuilder().url(server.url(request.url.encodedPath)).build())
+                }.build()
+        return FxTwitterNetworkDataSource(client, Json { ignoreUnknownKeys = true })
+            .detect("https://x.com/i/status/123", allowPublicFallback = true)
+    }
+
+    @Test
     fun `metadata at limit remains readable`() =
         runTest {
             val body = TrackingBody(VALID_JSON.padEnd(LIMIT), LIMIT.toLong())
@@ -123,6 +202,15 @@ class FxTwitterNetworkDataSourceTest {
     }
 
     private companion object {
+        const val VX_JSON = """
+            {
+              "tweetID":"123","user_name":"Example","user_screen_name":"example",
+              "media_extended":[
+                {"type":"video","url":"https://video.twimg.com/video.mp4","thumbnail_url":"https://example.org/cover.jpg"}
+              ],
+              "qrt":{"media_extended":[{"type":"video","url":"https://video.twimg.com/other.mp4"}]}
+            }
+        """
         const val LIMIT = 1024 * 1024
         const val VALID_JSON = "{\"code\":200,\"message\":\"OK\"}"
     }

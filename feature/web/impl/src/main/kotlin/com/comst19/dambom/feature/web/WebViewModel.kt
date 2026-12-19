@@ -250,7 +250,7 @@ internal class WebViewModel
             if (!automatic) updateCurrentTabIf(tabId) { it.copy(detectionState = WebDetectionState.Scanning) }
             page.scan =
                 viewModelScope.launch {
-                    val result = mediaDetectionRepository.detect(url)
+                    val result = mediaDetectionRepository.detectWebPage(url)
                     ensureActive()
                     val currentTab = uiState.value.tabs.firstOrNull { it.id == tabId }
                     if (pages[tabId] !== page || currentTab?.url != url) return@launch

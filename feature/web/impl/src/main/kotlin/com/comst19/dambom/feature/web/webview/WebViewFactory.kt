@@ -22,6 +22,7 @@ import androidx.webkit.WebViewFeature
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
 import com.comst19.dambom.feature.web.contract.WebHistoryState
 import com.comst19.dambom.feature.web.contract.WebTab
+import com.comst19.dambom.feature.web.shouldProbeMedia
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
@@ -170,7 +171,7 @@ internal fun createWebView(
                     if (request.isForMainFrame) {
                         navigationTracker.onMainFrameRequestIntercepted(url)
                     }
-                    if (request.method.equals("GET", true)) {
+                    if (request.method.equals("GET", true) && shouldProbeMedia(url)) {
                         val mediaRequest =
                             MediaResourceRequest(url, request.requestHeaders, request.method)
                                 .withBrowserContext(mediaUserAgent.get(), CookieManager.getInstance().getCookie(url))

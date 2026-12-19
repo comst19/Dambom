@@ -2,6 +2,8 @@ package com.comst19.dambom.feature.web.webview
 
 import com.comst19.dambom.core.common.net.isHttpUrl
 import com.comst19.dambom.core.domain.model.InlineHls
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_TITLE_LENGTH
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_URL_LENGTH
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
 import org.json.JSONObject
 import java.net.URI
@@ -63,6 +65,4 @@ private fun String.validatedMediaUrl(): String? =
     }
 
 private const val HLS_PREFIX = "HLS\n"
-private const val MAX_MEDIA_TITLE_LENGTH = 512
-private const val MAX_MEDIA_URL_LENGTH = 8_192
 private const val MAX_MEDIA_MESSAGE_LENGTH = 16_384

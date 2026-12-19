@@ -161,6 +161,45 @@ class XFallbackTest {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
+class WebProbeQueueTest {
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun `queued probes are bounded and released after a burst without hiding direct media`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val ready = CompletableDeferred<Unit>()
+            var calls = 0
+            val repository =
+                object : MediaDetectionRepository {
+                    override suspend fun detect(url: String): MediaDetectionResult {
+                        calls++
+                        ready.await()
+                        return MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA)
+                    }
+                }
+            val viewModel = WebViewModel(repository, FakeNavigationDispatcher, SavedStateHandle())
+            val id = viewModel.uiState.value.currentTabId
+            viewModel.onPageStarted(id, FIRST_PAGE_URL, "Page", 1L)
+            repeat(512) { viewModel.onMediaRequest(id, 1L, "https://example.com/$it.m3u8") }
+            runCurrent()
+            assertEquals(2, calls)
+            viewModel.onMediaRequest(id, 1L, "https://example.com/direct.mp4")
+            runCurrent()
+            assertEquals(
+                WebDetectionState.Found(1),
+                viewModel.uiState.value.currentTab
+                    ?.detectionState,
+            )
+            ready.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(128, calls)
+            viewModel.onMediaRequest(id, 1L, "https://example.com/later.m3u8")
+            advanceUntilIdle()
+            assertEquals(129, calls)
+        }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class WebViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
 

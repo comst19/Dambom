@@ -3,7 +3,6 @@ package com.comst19.dambom.feature.web
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.comst19.dambom.core.common.net.hasVideoFileExtension
 import com.comst19.dambom.core.common.net.isUnsupportedVideoService
 import com.comst19.dambom.core.common.net.xPost
 import com.comst19.dambom.core.domain.model.MediaCandidate
@@ -24,15 +23,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -47,12 +44,7 @@ internal class WebViewModel
         private val mutableUiState = MutableStateFlow(savedStateHandle.restoreWebUiState())
         val uiState: StateFlow<WebUiState> = mutableUiState.asStateFlow()
         private val consumedNavigationRequestIds = mutableMapOf<Long, Long>()
-        private val mediaByTab = mutableMapOf<Long, WebMediaCandidates>()
-        private val blockedTabs = mutableMapOf<Long, UnsupportedReason>()
-        private val pageGenerations = mutableMapOf<Long, Long>()
-        private val automaticallyScannedTabs = mutableSetOf<Long>()
-        private val scanJobs = mutableMapOf<Long, Job>()
-        private val probeJobs = mutableMapOf<Long, MutableList<Job>>()
+        private val pages = mutableMapOf<Long, WebPageDetection>()
         private val probeSlots = Semaphore(2)
         private var nextTabId =
             savedStateHandle[NEXT_TAB_ID_KEY] ?: (
@@ -68,7 +60,6 @@ internal class WebViewModel
             set(value) {
                 savedStateHandle[X_FALLBACK_TAB_ID] = value
             }
-        private var postMedia = XPostMedia()
         private var openingResult = false
         private var paused = false
 
@@ -183,7 +174,7 @@ internal class WebViewModel
                         title = title?.takeIf(String::isNotBlank) ?: safeUrl.hostLabel(),
                         detectionState = if (pageChanged) WebDetectionState.Idle else previousTab.detectionState,
                     )
-                val tabs = if (updatedTab == previousTab) state.tabs else state.tabs.set(index, updatedTab)
+                val tabs = if (updatedTab == previousTab) state.tabs else state.tabs.replacingAt(index, updatedTab)
                 val recentPages =
                     (
                         listOf(RecentPage(updatedTab.title, safeUrl)) +
@@ -199,12 +190,20 @@ internal class WebViewModel
             title: String?,
             generation: Long,
         ) {
+            if (uiState.value.tabs.none { it.id == tabId }) return
             invalidatePage(tabId)
-            pageGenerations[tabId] = generation
             updatePage(tabId, url, title)
-            pageGenerations[tabId] = generation
-            updateCurrentTabIf(tabId) { it.copy(detectionState = WebDetectionState.Idle) }
-            if (url?.isUnsupportedVideoService() == true) blockDownloads(tabId, UnsupportedReason.UNSUPPORTED_SERVICE)
+            val blocked = url?.isUnsupportedVideoService() == true
+            pages[tabId] = WebPageDetection(generation, blocked)
+            updateCurrentTabIf(tabId) {
+                val state =
+                    if (blocked) {
+                        WebDetectionState.NotFound(UnsupportedReason.UNSUPPORTED_SERVICE)
+                    } else {
+                        WebDetectionState.Idle
+                    }
+                it.copy(detectionState = state)
+            }
         }
 
         fun onPageFinished(
@@ -214,11 +213,17 @@ internal class WebViewModel
             generation: Long,
         ) {
             val safeUrl = url?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: return
-            if (!isCurrentPage(tabId, safeUrl, generation)) return
+            val page = activePage(tabId, generation) ?: return
+            if (uiState.value.tabs
+                    .firstOrNull { it.id == tabId }
+                    ?.url != safeUrl
+            ) {
+                return
+            }
             updatePage(tabId, safeUrl, title)
             if (safeUrl.hasVideoExtension()) {
                 onMediaRequest(tabId, generation, safeUrl)
-            } else if (automaticallyScannedTabs.add(tabId) && scanJobs[tabId]?.isActive != true) {
+            } else if (page.shouldScanAutomatically()) {
                 scanTab(tabId, automatic = true)
             }
         }
@@ -231,41 +236,26 @@ internal class WebViewModel
             tabId: Long,
             automatic: Boolean,
         ) {
-            val tab = uiState.value.tabs.firstOrNull { it.id == tabId && tabId !in blockedTabs } ?: return
-            val url = tab.url ?: return
-            val generation = pageGenerations[tab.id]
-            scanJobs.remove(tab.id)?.cancel()
+            val url =
+                uiState.value.tabs
+                    .firstOrNull { it.id == tabId }
+                    ?.url ?: return
+            val page = pages.getOrPut(tabId) { WebPageDetection(generation = null) }
+            if (page.blocked) return
+            page.scan?.cancel()
             if (!automatic) updateCurrentTabIf(tabId) { it.copy(detectionState = WebDetectionState.Scanning) }
-            scanJobs[tab.id] =
+            page.scan =
                 viewModelScope.launch {
-                    when (val result = mediaDetectionRepository.detect(url)) {
-                        is MediaDetectionResult.Success -> {
-                            if (!isCurrentPage(tab.id, url, generation)) return@launch
-                            val media = mediaByTab.getOrPut(tab.id, ::WebMediaCandidates)
-                            media.merge(result.candidates, containsProtectedMedia = result.hasProtectedMedia)
-                            updateCurrentTabIf(tab.id) { it.copy(detectionState = media.detectionState()) }
-                            if (tab.id == pendingXTab && !postMedia.blocked) {
-                                val keys = result.candidates.mapTo(mutableSetOf()) { it.url.detectedVideoKey() }
-                                postMedia = XPostMedia(keys)
-                                openPostMediaIfReady(tab.id, result.pageTitle)
-                            }
-                        }
-
-                        is MediaDetectionResult.Unsupported -> {
-                            updateTabIfCurrentPage(tab.id, url, generation) {
-                                val media = mediaByTab.getOrPut(tab.id, ::WebMediaCandidates)
-                                if (result.reason == UnsupportedReason.DRM_PROTECTED) media.rejectProtected(url)
-                                val detectionState =
-                                    if (media.count > 0 || media.hasProtectedMedia) {
-                                        media.detectionState()
-                                    } else if (automatic) {
-                                        it.detectionState
-                                    } else {
-                                        WebDetectionState.NotFound(result.reason)
-                                    }
-                                it.copy(detectionState = detectionState)
-                            }
-                        }
+                    val result = mediaDetectionRepository.detect(url)
+                    ensureActive()
+                    val currentTab = uiState.value.tabs.firstOrNull { it.id == tabId }
+                    if (pages[tabId] !== page || currentTab?.url != url) return@launch
+                    val detection = page.applyScan(url, result, automatic)
+                    if (detection != null) updateCurrentTabIf(tabId) { it.copy(detectionState = detection) }
+                    if (tabId == pendingXTab && !page.postMedia.blocked && result is MediaDetectionResult.Success) {
+                        val keys = result.candidates.mapTo(mutableSetOf()) { it.url.detectedVideoKey() }
+                        page.postMedia = XPostMedia(keys)
+                        openPostMediaIfReady(tabId, result.pageTitle)
                     }
                 }
         }
@@ -275,8 +265,9 @@ internal class WebViewModel
             generation: Long,
             media: XPostMedia,
         ) {
-            if (pendingXTab != tabId || pageGenerations[tabId] != generation) return
-            postMedia = media
+            if (pendingXTab != tabId) return
+            val page = activePage(tabId, generation) ?: return
+            page.postMedia = media
             openPostMediaIfReady(tabId)
         }
 
@@ -284,16 +275,16 @@ internal class WebViewModel
             tabId: Long,
             pageTitle: String? = null,
         ) {
-            if (pendingXTab != tabId || paused || !postMedia.canOpen) return
+            val page = pages[tabId]
+            if (pendingXTab != tabId || paused || page?.postMedia?.canOpen != true) return
             val tab = uiState.value.currentTab?.takeIf { it.id == tabId } ?: return
-            val candidates = mediaByTab[tabId]?.candidates.orEmpty()
-            val matching = candidates.filter { it.url.detectedVideoKey() in postMedia.keys }
+            val matching = page.media.candidates.filter { it.url.detectedVideoKey() in page.postMedia.keys }
             openResult(tab, matching, pageTitle ?: tab.title)
         }
 
         fun openDetectedMedia() {
             val tab = uiState.value.currentTab ?: return
-            openResult(tab, mediaByTab[tab.id]?.candidates.orEmpty(), tab.title)
+            openResult(tab, pages[tab.id]?.media?.candidates.orEmpty(), tab.title)
         }
 
         private fun openResult(
@@ -307,11 +298,8 @@ internal class WebViewModel
                 pendingXTab = null
                 openingResult = true
             }
-            val snapshotId =
-                snapshots.save(
-                    url,
-                    MediaDetectionResult.Success(pageTitle, candidates, mediaByTab[tab.id]?.hasProtectedMedia == true),
-                )
+            val hasProtectedMedia = pages[tab.id]?.media?.hasProtectedMedia == true
+            val snapshotId = snapshots.save(url, MediaDetectionResult.Success(pageTitle, candidates, hasProtectedMedia))
             val sharedLink =
                 savedStateHandle.get<Long>(SHARED_ORIGIN_TAB_ID) == tab.id &&
                     savedStateHandle.get<String>(SHARED_ORIGIN_URL) == url
@@ -340,67 +328,25 @@ internal class WebViewModel
             request: MediaResourceRequest,
         ) {
             viewModelScope.launch {
-                if (pageGenerations[tabId] != generation || tabId in blockedTabs) return@launch
+                val page = activePage(tabId, generation) ?: return@launch
                 if (request.isProtected) {
-                    val media = mediaByTab.getOrPut(tabId, ::WebMediaCandidates)
-                    media.rejectProtected(request.url)
-                    updateCurrentTabIf(tabId) { it.copy(detectionState = media.detectionState()) }
+                    page.media.rejectProtected(request.url)
+                    updateCurrentTabIf(tabId) { it.copy(detectionState = page.detectionState()) }
                     return@launch
                 }
                 if (!request.method.equals("GET", true) || !shouldProbeMedia(request.url)) return@launch
-                probeJobs.getOrPut(tabId, ::mutableListOf).apply {
-                    removeAll { it.isCompleted }
-                    add(coroutineContext.job)
-                }
                 val tab = uiState.value.tabs.firstOrNull { it.id == tabId } ?: return@launch
-                val media = mediaByTab.getOrPut(tabId, ::WebMediaCandidates)
-                if (!media.claim(request)) return@launch
-                val result = detectMediaRequest(request, tab.title)
-                if (pageGenerations[tabId] != generation || tabId in blockedTabs) return@launch
-                applyMediaProbe(tabId, request.url, media, result)
+                val result = page.probe(request, tab.title, mediaDetectionRepository, probeSlots) ?: return@launch
+                if (pages[tabId] !== page) return@launch
+                val title =
+                    uiState.value.tabs
+                        .firstOrNull { it.id == tabId }
+                        ?.title
+                        .orEmpty()
+                val detection = page.applyProbe(request.url, title, result) ?: return@launch
+                updateCurrentTabIf(tabId) { it.copy(detectionState = detection) }
                 if (result is MediaDetectionResult.Success) openPostMediaIfReady(tabId)
             }
-        }
-
-        private suspend fun detectMediaRequest(
-            request: MediaResourceRequest,
-            title: String,
-        ): MediaDetectionResult =
-            if (request.url.hasVideoFileExtension()) {
-                directMediaResult(request, title)
-            } else {
-                probeSlots.withPermit {
-                    request.inlineHls?.let { mediaDetectionRepository.detectInlineHls(it, request.headers) }
-                        ?: mediaDetectionRepository.detectRequest(request.url, request.headers)
-                }
-            }
-
-        private fun applyMediaProbe(
-            tabId: Long,
-            sourceUrl: String,
-            media: WebMediaCandidates,
-            result: MediaDetectionResult,
-        ) {
-            when (result) {
-                is MediaDetectionResult.Unsupported -> {
-                    if (result.reason != UnsupportedReason.DRM_PROTECTED) return
-                    media.rejectProtected(sourceUrl)
-                }
-
-                is MediaDetectionResult.Success -> {
-                    media.merge(
-                        result.candidates,
-                        preserveExistingTitle = true,
-                        pageTitle =
-                            uiState.value.tabs
-                                .firstOrNull { it.id == tabId }
-                                ?.title
-                                .orEmpty(),
-                        containsProtectedMedia = result.hasProtectedMedia,
-                    )
-                }
-            }
-            updateCurrentTabIf(tabId) { it.copy(detectionState = media.detectionState()) }
         }
 
         fun consumedNavigationRequestId(tabId: Long): Long = consumedNavigationRequestIds[tabId] ?: 0L
@@ -430,30 +376,14 @@ internal class WebViewModel
                 if (index < 0) return@updateState state
                 val previousTab = state.tabs[index]
                 val updatedTab = transform(previousTab)
-                if (updatedTab == previousTab) state else state.copy(tabs = state.tabs.set(index, updatedTab))
+                if (updatedTab == previousTab) state else state.copy(tabs = state.tabs.replacingAt(index, updatedTab))
             }
         }
 
-        private fun updateTabIfCurrentPage(
+        private fun activePage(
             tabId: Long,
-            url: String,
-            generation: Long?,
-            transform: (WebTab) -> WebTab,
-        ) {
-            if (!isCurrentPage(tabId, url, generation)) return
-            updateCurrentTabIf(tabId, transform)
-        }
-
-        private fun isCurrentPage(
-            tabId: Long,
-            url: String,
-            generation: Long?,
-        ): Boolean =
-            pageGenerations[tabId] == generation &&
-                tabId !in blockedTabs &&
-                uiState.value.tabs
-                    .firstOrNull { it.id == tabId }
-                    ?.url == url
+            generation: Long,
+        ): WebPageDetection? = pages[tabId]?.takeIf { !it.blocked && it.generation == generation }
 
         private fun onUrlChanged(
             tabId: Long,
@@ -476,25 +406,8 @@ internal class WebViewModel
             savedStateHandle.remove<String>(SHARED_ORIGIN_URL)
         }
 
-        private fun blockDownloads(
-            tabId: Long,
-            reason: UnsupportedReason,
-        ) {
-            blockedTabs[tabId] = reason
-            scanJobs.remove(tabId)?.cancel()
-            probeJobs.remove(tabId)?.forEach(Job::cancel)
-            mediaByTab.remove(tabId)
-            updateCurrentTabIf(tabId) { it.copy(detectionState = WebDetectionState.NotFound(reason)) }
-        }
-
         private fun invalidatePage(tabId: Long) {
-            if (pendingXTab == tabId) postMedia = XPostMedia()
-            blockedTabs.remove(tabId)
-            scanJobs.remove(tabId)?.cancel()
-            automaticallyScannedTabs.remove(tabId)
-            probeJobs.remove(tabId)?.forEach(Job::cancel)
-            mediaByTab.remove(tabId)
-            pageGenerations.remove(tabId)
+            pages.remove(tabId)?.cancel()
         }
 
         private fun updateState(transform: (WebUiState) -> WebUiState) {
@@ -517,10 +430,3 @@ private const val INITIAL_URL_APPLIED_KEY = "web-initial-url-applied"
 private const val X_FALLBACK_TAB_ID = "xFallbackTabId"
 private const val SHARED_ORIGIN_TAB_ID = "sharedOriginTabId"
 private const val SHARED_ORIGIN_URL = "sharedOriginUrl"
-
-private fun WebMediaCandidates.detectionState(): WebDetectionState =
-    when {
-        count > 0 -> WebDetectionState.Found(count, hasProtectedMedia)
-        hasProtectedMedia -> WebDetectionState.NotFound(UnsupportedReason.DRM_PROTECTED)
-        else -> WebDetectionState.Idle
-    }

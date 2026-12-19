@@ -203,6 +203,34 @@ class VideoPlayerViewModelJvmTest {
         }
 
     @Test
+    fun `one tap restarts an ended video with play intent and the next tap pauses it`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val model = createViewModel(controller, scope = backgroundScope)
+            val store = bindToStore(model)
+
+            try {
+                model.prepare(savedVideo("clip").copy(localFilePath = "/videos/clip.mp4"))
+                runCurrent()
+                model.requestPlayPause()
+                controller.positionMillis = controller.durationMillis
+                controller.emitPlaybackEnded()
+                assertTrue(controller.playWhenReady)
+
+                model.requestPlayPause()
+                assertEquals(0L, controller.positionMillis)
+                assertTrue(controller.playWhenReady)
+
+                controller.positionMillis = 2_000L
+                model.requestPlayPause()
+                assertFalse(controller.playWhenReady)
+                assertEquals(2_000L, controller.positionMillis)
+            } finally {
+                store.clear()
+            }
+        }
+
+    @Test
     fun `playback end emits advance event only when continuous playback is enabled and UI is visible`() =
         runTest(mainDispatcher.dispatcher) {
             val controller = FakeVideoPlaybackController()
@@ -382,6 +410,7 @@ private class FakeVideoPlaybackController(
 
     override fun seekToDefaultPosition() {
         positionMillis = 0L
+        isEnded = false
     }
 
     override fun setPlaybackSpeed(speed: Float) {

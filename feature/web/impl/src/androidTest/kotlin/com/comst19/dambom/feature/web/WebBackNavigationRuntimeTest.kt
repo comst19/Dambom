@@ -6,7 +6,10 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -27,10 +30,12 @@ import com.comst19.dambom.core.domain.repository.MediaDetectionRepository
 import com.comst19.dambom.core.domain.repository.MediaDetectionSnapshots
 import com.comst19.dambom.core.navigation.NavigationDispatcher
 import com.comst19.dambom.core.navigation.NavigationEvent
+import com.comst19.dambom.feature.detection.api.DetectionResultKey
 import com.comst19.dambom.feature.web.contract.WebDetectionState
 import com.comst19.dambom.feature.web.contract.WebTab
 import com.comst19.dambom.feature.web.contract.WebUiState
 import com.comst19.dambom.feature.web.webview.WebViewStateHost
+import com.comst19.dambom.feature.web.webview.installXPostObserver
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
@@ -193,6 +198,82 @@ class WebBackNavigationRuntimeTest {
         composeRule.waitForIdle()
         backButton().assertIsNotEnabled()
         forwardButton().assertIsEnabled()
+    }
+
+    @Test
+    fun xFallbackWaitsForOriginalVideoAndIgnoresLoginAndRecommendations() {
+        val url = "https://x.com/user/status/42"
+        val video = "https://video.twimg.com/ext_tw_video/77/vid/720/clip.mp4"
+        val dispatched = CopyOnWriteArrayList<NavigationEvent>()
+        val navigation =
+            object : NavigationDispatcher {
+                override val events: Flow<NavigationEvent> = emptyFlow()
+
+                override suspend fun dispatch(event: NavigationEvent) {
+                    dispatched.add(event)
+                }
+            }
+        val snapshots = MediaDetectionSnapshots()
+        val vm = WebViewModel(NoOpRuntimeMediaDetectionRepository, navigation, SavedStateHandle(), snapshots)
+        val observed = CopyOnWriteArrayList<XPostMedia>()
+        lateinit var view: WebView
+        composeRule.runOnUiThread {
+            vm.applyInitialUrl(url, autoOpenX = true)
+            vm.onPageStarted(1L, url, "Post", 1L)
+            vm.onMediaRequest(1L, 1L, video.replace("/77/", "/88/"))
+            vm.onMediaRequest(1L, 1L, video)
+            view = WebView(composeRule.activity)
+            view.settings.javaScriptEnabled = true
+            installXPostObserver(view) {
+                observed.add(it)
+                vm.onXPostMedia(1L, 1L, it)
+            }
+            val html =
+                """
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'">
+                <article><a href="/user/status/42"><time>Now</time></a></article>
+                <article><a href="/user/status/43"><time>Other</time></a>
+                <video poster="https://pbs.twimg.com/ext_tw_video_thumb/88/pu/img/poster.jpg"></video></article>
+                """.trimIndent()
+            view.webViewClient =
+                object : WebViewClient() {
+                    override fun shouldInterceptRequest(
+                        view: WebView,
+                        request: WebResourceRequest,
+                    ): WebResourceResponse {
+                        val body = if (request.isForMainFrame) html else ""
+                        return WebResourceResponse("text/html", "UTF-8", body.byteInputStream())
+                    }
+                }
+            view.loadUrl(url)
+        }
+        try {
+            composeRule.waitUntil(WAIT_TIMEOUT_MS) { observed.isNotEmpty() }
+            assertTrue(dispatched.isEmpty())
+            composeRule.runOnUiThread {
+                view.evaluateJavascript(
+                    """
+                    const dialog = document.createElement('div');
+                    dialog.setAttribute('role', 'dialog');
+                    document.body.append(dialog);
+                    const video = document.createElement('video');
+                    video.src = 'blob:https://x.com/clip';
+                    video.poster = 'https://pbs.twimg.com/ext_tw_video_thumb/77/pu/img/poster.jpg';
+                    document.querySelector('article').append(video);
+                    """.trimIndent(),
+                    null,
+                )
+            }
+            composeRule.waitUntil(WAIT_TIMEOUT_MS) { observed.last().blocked }
+            assertTrue(dispatched.isEmpty())
+            composeRule.runOnUiThread { view.evaluateJavascript("dialog.remove()", null) }
+            composeRule.waitUntil(WAIT_TIMEOUT_MS) { dispatched.isNotEmpty() }
+            val destination = (dispatched.single() as NavigationEvent.Navigate).key as DetectionResultKey
+            val snapshot = snapshots.get(checkNotNull(destination.snapshotId), destination.url)
+            assertEquals(video, snapshot?.candidates?.single()?.url)
+        } finally {
+            composeRule.runOnUiThread { view.destroy() }
+        }
     }
 
     @Test

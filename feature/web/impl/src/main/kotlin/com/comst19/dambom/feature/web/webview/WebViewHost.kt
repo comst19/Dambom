@@ -189,6 +189,7 @@ private fun buildWebViewCallbacks(
         onPageFinished = callbacks.onPageFinished,
         onPageChanged = callbacks.onPageChanged,
         onMediaRequest = callbacks.onMediaRequest,
+        onXPostMedia = callbacks.onXPostMedia,
         onProgress = { runtimeState.loadingProgress.intValue = it },
         onNavigationFailure = { runtimeState.navigationFailureState.value = it },
         onRendererGone = { failedWebView ->

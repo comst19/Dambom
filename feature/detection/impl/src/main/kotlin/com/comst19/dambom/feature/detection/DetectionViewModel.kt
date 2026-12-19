@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.comst19.dambom.core.common.net.DefaultMediaHeaderPolicy
 import com.comst19.dambom.core.common.net.MediaHeaderPolicy
+import com.comst19.dambom.core.common.net.xPost
 import com.comst19.dambom.core.common.ui.AppEvent
 import com.comst19.dambom.core.common.ui.AppEventBus
 import com.comst19.dambom.core.common.ui.UiText
@@ -73,11 +74,13 @@ internal class DetectionViewModel
                 viewModelScope.launch {
                     suspendRunCatching { snapshotId?.let { snapshots.get(it, url) } ?: repository.detect(url) }
                         .onSuccess { result ->
-                            if (generation == requestGeneration) applyDetectionResult(url, result, generation)
+                            if (generation == requestGeneration) {
+                                applyDetectionResult(url, result, generation, snapshotId)
+                            }
                         }.onFailure {
                             if (generation == requestGeneration) {
                                 appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(R.string.detection_failed)))
-                                navigation.dispatch(NavigationEvent.Replace(WebKey(url, sharedLink = loadedSharedLink)))
+                                navigation.dispatch(webFallback(url, snapshotId, loadedSharedLink))
                             }
                         }
                 }
@@ -108,6 +111,7 @@ internal class DetectionViewModel
             url: String,
             result: MediaDetectionResult,
             generation: Long,
+            snapshotId: String?,
         ) {
             when (result) {
                 is MediaDetectionResult.Success -> {
@@ -145,7 +149,7 @@ internal class DetectionViewModel
                         mutableUiState.value = DetectionUiState.Unsupported(result.reason)
                     } else {
                         appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(result.reason.messageRes())))
-                        navigation.dispatch(NavigationEvent.Replace(WebKey(url, sharedLink = loadedSharedLink)))
+                        navigation.dispatch(webFallback(url, snapshotId, loadedSharedLink))
                     }
                 }
             }
@@ -202,6 +206,19 @@ internal class DetectionViewModel
             viewModelScope.launch { navigation.dispatch(NavigationEvent.Back) }
         }
     }
+
+private fun webFallback(
+    url: String,
+    snapshotId: String?,
+    sharedLink: Boolean,
+): NavigationEvent {
+    val isXPost = url.xPost() != null
+    return if (isXPost && snapshotId != null) {
+        NavigationEvent.Back
+    } else {
+        NavigationEvent.Replace(WebKey(url, sharedLink = sharedLink, autoOpenX = isXPost))
+    }
+}
 
 private val EnqueueDownloadsResult.feedbackMessage: UiText
     get() =

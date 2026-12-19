@@ -233,14 +233,15 @@ internal class VideoPlayerViewModel
                 playRequestedWhilePreparing = true
                 return
             }
-            if (playback.playWhenReady) {
+            val ended = playback.isEnded
+            if (playback.playWhenReady && !ended) {
                 playback.pause()
             } else {
                 val candidate = resumeCandidate
                 if (candidate != null) {
                     _resumePromptPosition.value = candidate
                 } else {
-                    if (playback.isEnded) playback.seekToDefaultPosition()
+                    if (ended) playback.seekToDefaultPosition()
                     playback.play()
                 }
             }

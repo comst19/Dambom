@@ -34,17 +34,14 @@ internal class DefaultMediaDetectionRepository
         private val fxTwitterNetworkDataSource: FxTwitterNetworkDataSource,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) : MediaDetectionRepository {
-        override suspend fun detect(url: String): MediaDetectionResult =
-            detectMedia(
-                url = url,
-                headers = emptyMap(),
-                useSiteMetadata = true,
-            )
+        override suspend fun detect(url: String) = detectMedia(url, emptyMap(), DetectionSource.LINK)
+
+        override suspend fun detectWebPage(url: String) = detectMedia(url, emptyMap(), DetectionSource.WEB_PAGE)
 
         override suspend fun detectRequest(
             url: String,
             headers: Map<String, String>,
-        ): MediaDetectionResult = detectMedia(url, sanitizeMediaHeaders(headers), useSiteMetadata = false)
+        ): MediaDetectionResult = detectMedia(url, sanitizeMediaHeaders(headers), DetectionSource.RESOURCE)
 
         override suspend fun detectInlineHls(
             playlist: InlineHls,
@@ -68,19 +65,23 @@ internal class DefaultMediaDetectionRepository
         private suspend fun detectMedia(
             url: String,
             headers: Map<String, String>,
-            useSiteMetadata: Boolean,
+            source: DetectionSource,
         ): MediaDetectionResult =
             withContext(ioDispatcher) {
                 val inputUrl = normalizeUrl(url) ?: return@withContext unsupported(UnsupportedReason.INVALID_URL)
                 if (inputUrl.isUnsupportedVideoService()) {
                     return@withContext unsupported(UnsupportedReason.UNSUPPORTED_SERVICE)
                 }
+                val useSiteMetadata = source != DetectionSource.RESOURCE
                 val normalizedUrl = if (useSiteMetadata) siteDetectionUrl(inputUrl) else inputUrl
                 try {
                     if (useSiteMetadata) {
-                        fxTwitterNetworkDataSource.detect(normalizedUrl)?.let { result ->
-                            return@withContext result.toDomain()
-                        }
+                        val result =
+                            fxTwitterNetworkDataSource.detect(
+                                normalizedUrl,
+                                allowPublicFallback = source == DetectionSource.LINK,
+                            )
+                        if (result != null) return@withContext result.toDomain()
                     }
                     detectWithPlayers(normalizedUrl, headers)
                 } catch (_: IOException) {
@@ -281,21 +282,23 @@ internal class DefaultMediaDetectionRepository
                 }
             return result
         }
-
-        private fun detectHtmlResponse(
-            requestUrl: String,
-            body: ResponseBody,
-        ): MediaPageDetection {
-            val html =
-                body.readUtf8UpTo(MAX_HTML_BYTES)
-                    ?: return MediaPageDetection(unsupported(UnsupportedReason.UNSUPPORTED_FORMAT))
-            val result =
-                parsePlayerConfig(requestUrl, html)
-                    ?: parseSproutDownloads(requestUrl, html)
-                    ?: parseHtmlMedia(requestUrl, html)
-            return MediaPageDetection(result, playerFollowUpUrls(requestUrl, html))
-        }
     }
+
+private enum class DetectionSource { LINK, WEB_PAGE, RESOURCE }
+
+private fun detectHtmlResponse(
+    requestUrl: String,
+    body: ResponseBody,
+): MediaPageDetection {
+    val html =
+        body.readUtf8UpTo(MAX_HTML_BYTES)
+            ?: return MediaPageDetection(unsupported(UnsupportedReason.UNSUPPORTED_FORMAT))
+    val result =
+        parsePlayerConfig(requestUrl, html)
+            ?: parseSproutDownloads(requestUrl, html)
+            ?: parseHtmlMedia(requestUrl, html)
+    return MediaPageDetection(result, playerFollowUpUrls(requestUrl, html))
+}
 
 private fun normalizeUrl(value: String): String? = runCatching { URI(value.trim()).toHttpUrlOrNull() }.getOrNull()
 

@@ -7,6 +7,8 @@ import com.comst19.dambom.core.domain.model.UnsupportedReason
 interface MediaDetectionRepository {
     suspend fun detect(url: String): MediaDetectionResult
 
+    suspend fun detectWebPage(url: String): MediaDetectionResult = detect(url)
+
     suspend fun detectInlineHls(
         playlist: InlineHls,
         headers: Map<String, String>,

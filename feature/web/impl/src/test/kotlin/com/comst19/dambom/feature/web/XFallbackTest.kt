@@ -3,6 +3,7 @@ package com.comst19.dambom.feature.web
 import androidx.lifecycle.SavedStateHandle
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
+import com.comst19.dambom.core.domain.repository.MediaDetectionRepository
 import com.comst19.dambom.core.domain.repository.MediaDetectionSnapshots
 import com.comst19.dambom.core.navigation.NavigationEvent
 import com.comst19.dambom.core.testing.MainDispatcherRule
@@ -20,6 +21,32 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class XFallbackTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun `browser scans never perform a direct link lookup even in X fallback`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val scanned = mutableListOf<String>()
+            val repository =
+                object : MediaDetectionRepository {
+                    override suspend fun detect(url: String): MediaDetectionResult = error("Unexpected link lookup")
+
+                    override suspend fun detectWebPage(url: String): MediaDetectionResult {
+                        scanned += url
+                        return FakeMediaDetectionRepository.detect(url)
+                    }
+                }
+            for (autoOpen in listOf(false, true)) {
+                val vm = WebViewModel(repository, SpyNavigationDispatcher(), SavedStateHandle())
+                vm.applyInitialUrl(X_PAGE, autoOpenX = autoOpen)
+                val id = vm.uiState.value.currentTabId
+                vm.onPageStarted(id, X_PAGE, "Post", 1L)
+                vm.onPageFinished(id, X_PAGE, "Post", 1L)
+                runCurrent()
+                vm.scanCurrentTab()
+                runCurrent()
+            }
+            assertEquals(List(4) { X_PAGE }, scanned)
+        }
 
     @Test
     fun `X fallback matches only original post media in either order and consumes navigation once`() =

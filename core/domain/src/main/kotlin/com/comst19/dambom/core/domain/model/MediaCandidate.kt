@@ -11,6 +11,7 @@ data class MediaCandidate(
     val variants: List<MediaVariant> = emptyList(),
     val requestHeaders: Map<String, String> = emptyMap(),
     val videoHeight: Int? = null,
+    val inlineHls: InlineHls? = null,
 ) {
     val downloadVariants: List<MediaVariant>
         get() =

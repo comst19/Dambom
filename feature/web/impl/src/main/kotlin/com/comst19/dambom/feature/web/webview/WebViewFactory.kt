@@ -93,7 +93,7 @@ internal fun createWebView(
             val enriched =
                 request.withBrowserContext(
                     mediaUserAgent.get(),
-                    CookieManager.getInstance().getCookie(request.url),
+                    if (request.inlineHls == null) CookieManager.getInstance().getCookie(request.url) else null,
                 )
             callbacks.onMediaRequest(tabId, generation, enriched)
         }

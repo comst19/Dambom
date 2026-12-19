@@ -9,6 +9,7 @@ import com.comst19.dambom.core.domain.model.MediaResourceRequest
 
 internal class WebMediaCandidates {
     private val attempted = mutableMapOf<String, Map<String, String>>()
+    private var inlinePlaylists = 0
     private val metadata = mutableMapOf<String, Metadata>()
     private val detected = linkedMapOf<String, MediaCandidate>()
     private val protectedKeys = mutableSetOf<String>()
@@ -18,6 +19,10 @@ internal class WebMediaCandidates {
     val candidates: List<MediaCandidate> get() = detected.values.toList()
 
     fun claim(request: MediaResourceRequest): Boolean {
+        if (request.inlineHls != null) {
+            if (request.url in attempted || inlinePlaylists >= MAX_INLINE_PLAYLISTS) return false
+            inlinePlaylists++
+        }
         updateMetadata(request)
         val knownMedia = request.url.hasVideoFileExtension() || request.url.hasStreamManifestExtension()
         val budgetExhausted = attempted.size >= MAX_MEDIA_PROBES && request.url !in attempted
@@ -98,6 +103,7 @@ internal fun shouldProbeMedia(url: String): Boolean =
     }.getOrDefault(false)
 
 private const val MAX_MEDIA_PROBES = 128
+private const val MAX_INLINE_PLAYLISTS = 4
 
 private val NON_MEDIA_EXTENSIONS =
     setOf(

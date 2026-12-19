@@ -388,7 +388,7 @@ class DetectionCandidateContentTest {
     ): List<Pair<String, Map<String, String>>> {
         val recorded = mutableListOf<Pair<String, Map<String, String>>>()
         val factory =
-            MediaPreviewDataSourceFactory { url, headers ->
+            MediaPreviewDataSourceFactory { url, headers, _ ->
                 recorded += url to headers
                 DataSource.Factory { NoOpDataSource }
             }

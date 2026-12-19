@@ -4,6 +4,8 @@ import android.webkit.WebView
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.comst19.dambom.core.common.net.isUnsupportedVideoService
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
 import java.util.concurrent.atomic.AtomicLong
 
@@ -25,7 +27,13 @@ internal fun installWebMediaObserver(
                 val request =
                     parseWebMediaMessage(message.data, webView.url, isMainFrame)
                         ?: return@addWebMessageListener
-                onMediaRequest(tabId, generation.get(), request)
+                if (request.inlineHls != null) {
+                    val origin = sourceOrigin.toString().trimEnd('/')
+                    if (origin.isUnsupportedVideoService()) return@addWebMessageListener
+                    onMediaRequest(tabId, generation.get(), request.copy(headers = mapOf("Referer" to "$origin/")))
+                } else {
+                    onMediaRequest(tabId, generation.get(), request)
+                }
             }
             WebViewCompat.addDocumentStartJavaScript(view, WEB_MEDIA_OBSERVER_SCRIPT, setOf("*"))
         }
@@ -85,12 +93,34 @@ internal const val WEB_MEDIA_OBSERVER_SCRIPT = """
     }
   })).observe(document, {childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'poster', 'title', 'aria-label']});
   const mediaType = (value) => /^(video\/|audio\/(x-)?mpegurl|application\/(vnd\.apple\.mpegurl|x-mpegurl|dash\+xml))/i.test(value || '');
+  const blobs = new Set();
+  const maxBytes = ${InlineHls.MAX_BYTES};
+  const reportPlaylist = async (url, mime, read) => {
+    if (!/mpegurl/i.test(mime) || blobs.has(url) || blobs.size >= 4) return;
+    blobs.add(url);
+    const page = location.href;
+    try {
+      let body = read();
+      if (body instanceof ArrayBuffer && body.byteLength <= maxBytes) body = new TextDecoder().decode(body);
+      if (body instanceof Blob && body.size <= maxBytes) body = await body.text();
+      if (body instanceof Response) body = await body.text();
+      if (typeof body !== 'string' || body.length > maxBytes || page !== location.href) return;
+      const text = body.trimStart();
+      if (text.startsWith('#EXTM3U')) window.dambomMedia.postMessage('HLS\n' + page + '\n' + text);
+    } catch (_) {}
+  };
   if (window.fetch) {
     const originalFetch = window.fetch;
     window.fetch = function(input, init) {
       const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
       return originalFetch.apply(this, arguments).then((response) => {
-        if (method === 'GET' && mediaType(response.headers.get('Content-Type'))) report(response.url);
+        const mime = response.headers.get('Content-Type');
+        if (method === 'GET' && mediaType(mime)) {
+          if (!response.url.startsWith('blob:')) report(response.url);
+          else if (response.ok && Number(response.headers.get('Content-Length') || Infinity) <= maxBytes) {
+            reportPlaylist(response.url, mime, () => response.clone());
+          }
+        }
         return response;
       });
     };
@@ -100,7 +130,10 @@ internal const val WEB_MEDIA_OBSERVER_SCRIPT = """
   XMLHttpRequest.prototype.open = function(method) {
     if (!xhrMethods.has(this)) {
       this.addEventListener('load', () => {
-        if (xhrMethods.get(this) === 'GET' && mediaType(this.getResponseHeader('Content-Type'))) report(this.responseURL);
+        const mime = this.getResponseHeader('Content-Type');
+        if (xhrMethods.get(this) !== 'GET' || !mediaType(mime)) return;
+        if (!this.responseURL.startsWith('blob:')) report(this.responseURL);
+        else if (this.status === 200) reportPlaylist(this.responseURL, mime, () => this.response);
       });
     }
     xhrMethods.set(this, String(method).toUpperCase());

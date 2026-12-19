@@ -297,7 +297,10 @@ internal class WebViewModel
                     if (request.url.hasVideoFileExtension()) {
                         directMediaResult(request, tab.title)
                     } else {
-                        probeSlots.withPermit { mediaDetectionRepository.detectRequest(request.url, request.headers) }
+                        probeSlots.withPermit {
+                            request.inlineHls?.let { mediaDetectionRepository.detectInlineHls(it, request.headers) }
+                                ?: mediaDetectionRepository.detectRequest(request.url, request.headers)
+                        }
                     }
                 if (pageGenerations[tabId] != generation || tabId in blockedTabs) return@launch
                 applyMediaProbe(tabId, request.url, media, result)

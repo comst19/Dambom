@@ -511,6 +511,7 @@ internal class DownloadQueueRunner
                 throw DownloadStoppedException(DownloadStopReason.OWNERSHIP_LOST)
             }
             fileStore.partialValidatorFile(task.id).delete()
+            fileStore.playlistFile(task.id).delete()
             fileStore.clearStream(task.id)
             autoExporter.exportIfEnabled(task, completedFile, downloadedBytes)
             notifier.completed(task.id, task.title)

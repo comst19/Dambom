@@ -7,4 +7,5 @@ data class MediaResourceRequest(
     val thumbnailUrl: String? = null,
     val title: String? = null,
     val isProtected: Boolean = false,
+    val inlineHls: InlineHls? = null,
 )

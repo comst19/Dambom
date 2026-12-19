@@ -40,6 +40,7 @@ internal suspend fun MediaDetectionRepository.selectedDownloadRequests(
             quality = variant.quality,
             videoHeight = variant.videoHeight,
             requestHeaders = variant.requestHeaders,
+            inlineHls = candidate.inlineHls,
         )
     }
 

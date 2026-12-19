@@ -31,7 +31,9 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import com.comst19.dambom.core.common.util.VideoExportGate
+import com.comst19.dambom.core.data.media.withInlineHls
 import com.comst19.dambom.core.domain.model.DownloadFailureReason
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.network.header.mediaRequestClient
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -72,10 +74,15 @@ internal class StreamDownloadEngine(
         var completed = false
         try {
             requireSpaceFor(STREAM_SPACE_CHECK_BYTES)
-            val upstream =
-                OkHttpDataSource.Factory(
-                    mediaRequestClient(client, url, headers).bindToNetworkCallFactory(networkSession),
-                )
+            val playlist =
+                if (url.startsWith(InlineHls.BASE_URL)) {
+                    InlineHls.parse(fileStore.playlistFile(id).readText())?.takeIf { it.url == url }
+                        ?: throw IOException("Invalid local HLS playlist")
+                } else {
+                    null
+                }
+            val streamClient = mediaRequestClient(client, url, headers).withInlineHls(playlist)
+            val upstream = OkHttpDataSource.Factory(streamClient.bindToNetworkCallFactory(networkSession))
             val downloadSource = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(upstream)
             val item =
                 MediaItem

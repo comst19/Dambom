@@ -52,7 +52,7 @@ class CandidatePreviewPlayerTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val recorded = mutableListOf<Pair<String, Map<String, String>>>()
         val factory =
-            MediaPreviewDataSourceFactory { mediaUrl, requestHeaders ->
+            MediaPreviewDataSourceFactory { mediaUrl, requestHeaders, _ ->
                 recorded += mediaUrl to requestHeaders
                 DefaultDataSource.Factory(context)
             }

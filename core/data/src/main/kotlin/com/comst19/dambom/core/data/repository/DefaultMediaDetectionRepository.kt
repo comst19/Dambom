@@ -6,6 +6,7 @@ import com.comst19.dambom.core.common.net.isUnsupportedVideoService
 import com.comst19.dambom.core.coroutine.IoDispatcher
 import com.comst19.dambom.core.data.mapper.toDomain
 import com.comst19.dambom.core.data.media.hasMp4FileTypeBox
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.UnsupportedReason
@@ -20,6 +21,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import java.io.IOException
 import java.net.URI
@@ -43,6 +45,25 @@ internal class DefaultMediaDetectionRepository
             url: String,
             headers: Map<String, String>,
         ): MediaDetectionResult = detectMedia(url, sanitizeMediaHeaders(headers), useSiteMetadata = false)
+
+        override suspend fun detectInlineHls(
+            playlist: InlineHls,
+            headers: Map<String, String>,
+        ): MediaDetectionResult =
+            withContext(ioDispatcher) {
+                try {
+                    val inspection = inspectStreamManifest(playlist.url, HLS_MIME, playlist.text.toResponseBody())
+                    val page = MediaPageDetection(inspection.result, childPlaylistUrls = inspection.childPlaylistUrls)
+                    val result = validateStreamPlaylists(page, headers, playlist.url)
+                    if (result !is MediaDetectionResult.Success) return@withContext result
+                    val candidate = result.candidates.single().copy(title = "", inlineHls = playlist)
+                    result.copy(pageTitle = "", candidates = listOf(candidate)).withHeaders(headers, playlist.url)
+                } catch (_: IOException) {
+                    unsupported(UnsupportedReason.NETWORK_ERROR)
+                } catch (_: IllegalArgumentException) {
+                    unsupported(UnsupportedReason.INVALID_URL)
+                }
+            }
 
         private suspend fun detectMedia(
             url: String,

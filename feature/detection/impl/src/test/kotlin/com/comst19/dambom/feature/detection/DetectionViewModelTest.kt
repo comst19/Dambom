@@ -9,6 +9,7 @@ import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.EnqueueDownloadsResult
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaVariant
@@ -267,6 +268,32 @@ class DetectionViewModelTest {
             assertTrue(state.selectedIds.isEmpty())
             assertEquals(false, state.automaticDownloadPending)
             assertEquals(true, state.automaticQuality)
+        }
+
+    @Test
+    fun `web playlist is retained when the selected candidate is queued`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val playlist =
+                checkNotNull(InlineHls.parse("#EXTM3U\n#EXTINF:2,\nhttps://example.org/a.jpg\n#EXT-X-ENDLIST"))
+            val candidate =
+                MediaCandidate("id", playlist.url, "Page", "application/x-mpegURL", null, inlineHls = playlist)
+            val snapshots = MediaDetectionSnapshots()
+            val id = snapshots.save(SOURCE_URL, MediaDetectionResult.Success("Page", listOf(candidate)))
+            val downloads = RecordingDownloadRepository()
+            val viewModel =
+                testDetectionViewModel(
+                    SuccessfulDetectionRepository,
+                    downloads,
+                    SpyNavigationDispatcher(),
+                    AppEventBus(),
+                    snapshots,
+                )
+            viewModel.detect(SOURCE_URL, id)
+            advanceUntilIdle()
+            viewModel.downloadSelected("Video")
+            advanceUntilIdle()
+            val request = downloads.enqueued.single().single()
+            assertEquals(playlist, request.inlineHls)
         }
 
     @Test

@@ -1,6 +1,8 @@
 package com.comst19.dambom.core.data.repository
 
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
+import com.comst19.dambom.core.domain.model.UnsupportedReason
 import com.comst19.dambom.core.network.fxtwitter.FxTwitterNetworkDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -19,6 +21,29 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class StreamManifestDetectionTest {
+    @Test
+    fun `inline HLS keeps the playlist and rejects live protected or unusable sources`() =
+        runTest {
+            val client = OkHttpClient()
+            val repository =
+                DefaultMediaDetectionRepository(client, FxTwitterNetworkDataSource(client, Json), Dispatchers.IO)
+            val vod = VOD.replace("segment.ts", "https://example.org/part.jpg")
+
+            suspend fun detect(text: String): MediaDetectionResult {
+                val playlist = checkNotNull(InlineHls.parse(text))
+                return repository.detectInlineHls(playlist, emptyMap())
+            }
+
+            val candidate = (detect(vod) as MediaDetectionResult.Success).candidates.single()
+            assertEquals(vod, candidate.inlineHls?.text)
+            assertEquals(candidate.url, candidate.inlineHls?.url)
+            for (invalid in listOf(VOD, vod.replace("https:", "file:"), vod.replace("#EXT-X-ENDLIST", ""))) {
+                assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.UNSUPPORTED_FORMAT), detect(invalid))
+            }
+            val protected = vod.replace("#EXTINF", "#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"skd://key\"\n#EXTINF")
+            assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.DRM_PROTECTED), detect(protected))
+        }
+
     @Test
     fun `metadata and escaped JSON media URLs are discovered`() {
         val html =

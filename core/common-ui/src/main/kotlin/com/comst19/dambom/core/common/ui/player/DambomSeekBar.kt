@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 @Suppress("LongParameterList", "LongMethod")
 fun DambomSeekBar(
-    value: Float,
+    value: () -> Float,
     enabled: Boolean,
     contentDescription: String,
     stateDescription: String,
@@ -34,7 +34,6 @@ fun DambomSeekBar(
 ) {
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val currentOnInteractionChanged by rememberUpdatedState(onInteractionChanged)
-    val clampedValue = normalizedSeekBarValue(value)
     val colors = DambomSliderDefaults.colors()
     val activeColor = colors.activeTrackColor
     val inactiveColor = if (enabled) colors.inactiveTrackColor else colors.disabledInactiveTrackColor
@@ -47,7 +46,7 @@ fun DambomSeekBar(
                 .semantics(mergeDescendants = true) {
                     this.contentDescription = contentDescription
                     this.stateDescription = stateDescription
-                    progressBarRangeInfo = ProgressBarRangeInfo(clampedValue, 0f..1f)
+                    progressBarRangeInfo = ProgressBarRangeInfo(normalizedSeekBarValue(value()), 0f..1f)
                     if (enabled) {
                         setProgress { target ->
                             currentOnValueChange(normalizedSeekBarValue(target))
@@ -82,7 +81,7 @@ fun DambomSeekBar(
         val centerY = size.height / 2f
         val trackStroke = DambomSliderDefaults.TrackHeight.toPx()
         val thumbRadius = DambomSliderDefaults.ThumbDiameter.toPx() / 2f
-        val thumbX = size.width * clampedValue
+        val thumbX = size.width * normalizedSeekBarValue(value())
         drawLine(
             inactiveColor,
             Offset.Zero.copy(y = centerY),

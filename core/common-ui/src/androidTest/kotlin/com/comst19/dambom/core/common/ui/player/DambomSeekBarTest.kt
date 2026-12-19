@@ -111,7 +111,7 @@ class DambomSeekBarTest {
         composeRule.setContent {
             MaterialTheme {
                 DambomSeekBar(
-                    value = value,
+                    value = { value },
                     enabled = enabled,
                     contentDescription = "Playback position",
                     stateDescription = "0:15 / 1:00",

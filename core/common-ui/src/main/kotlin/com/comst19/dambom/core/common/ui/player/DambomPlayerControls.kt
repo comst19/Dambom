@@ -24,7 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -133,42 +135,32 @@ private fun PlaybackTimeline(
     contentColor: Color,
     modifier: Modifier,
 ) {
-    val currentPosition = positionMillis()
     val safeDuration = durationMillis().coerceAtLeast(0L)
-    val progress =
-        if (safeDuration > 0L) {
-            (currentPosition.toFloat() / safeDuration).coerceIn(0f, 1f)
-        } else {
-            0f
-        }
-    val durationText = safeDuration.toTimeText()
-    val seekDescription = stringResource(R.string.playback_seek_description)
-    var scrubPosition by remember { mutableStateOf(0L) }
-    val positionText = (if (isTimelineInteracting) scrubPosition else currentPosition).toTimeText()
+    var scrubPosition by remember { mutableLongStateOf(0L) }
+    val displayPosition = { if (isTimelineInteracting) scrubPosition else positionMillis() }
+    val elapsedSeconds by remember(displayPosition) {
+        derivedStateOf { displayPosition().coerceAtLeast(0L) / DateUtils.SECOND_IN_MILLIS }
+    }
+    val timeText = "${DateUtils.formatElapsedTime(elapsedSeconds)} / ${safeDuration.toTimeText()}"
     Column(modifier = modifier) {
         DambomSeekBar(
-            value =
-                if (isTimelineInteracting && safeDuration > 0) {
-                    scrubPosition.toFloat() / safeDuration
-                } else {
-                    progress
-                },
+            value = { if (safeDuration > 0L) displayPosition().toFloat() / safeDuration else 0f },
             enabled = isDambomSeekBarEnabled(safeDuration),
-            contentDescription = seekDescription,
-            stateDescription = "$positionText / $durationText",
+            contentDescription = stringResource(R.string.playback_seek_description),
+            stateDescription = timeText,
             onValueChange = { value ->
                 val targetPosition = (value * safeDuration).roundToLong()
                 if (!isTimelineInteracting || targetPosition != scrubPosition) player.seekTo(targetPosition)
                 scrubPosition = targetPosition
             },
             onInteractionChanged = { interacting ->
-                if (interacting) scrubPosition = currentPosition
+                if (interacting) scrubPosition = positionMillis()
                 onTimelineInteractionChanged(interacting)
                 if (interacting) onInteraction()
             },
         )
         Text(
-            text = "$positionText / $durationText",
+            text = timeText,
             modifier = Modifier.fillMaxWidth(),
             color = contentColor,
             style = MaterialTheme.typography.bodySmall,

@@ -30,7 +30,7 @@ class DambomSeekBarGestureTest {
         composeRule.setContent {
             MaterialTheme {
                 DambomSeekBar(
-                    value = 0f,
+                    value = { 0f },
                     enabled = true,
                     contentDescription = "Seek",
                     stateDescription = "",

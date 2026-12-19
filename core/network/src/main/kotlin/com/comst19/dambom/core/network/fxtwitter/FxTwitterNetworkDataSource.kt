@@ -1,5 +1,6 @@
 package com.comst19.dambom.core.network.fxtwitter
 
+import com.comst19.dambom.core.common.net.xPost
 import com.comst19.dambom.core.network.fxtwitter.model.FxAuthor
 import com.comst19.dambom.core.network.fxtwitter.model.FxTweet
 import com.comst19.dambom.core.network.fxtwitter.model.FxTwitterResponse
@@ -21,7 +22,7 @@ class FxTwitterNetworkDataSource
         private val json: Json,
     ) {
         suspend fun detect(url: String): FxTwitterNetworkResult? {
-            val (handle, statusId) = url.xStatusPath()?.destructured ?: return null
+            val (handle, statusId) = url.xPost() ?: return null
             return try {
                 fetch("i", statusId)
                     ?: handle
@@ -78,13 +79,6 @@ private fun buildRequest(
         .header("Accept", "application/json")
         .header("User-Agent", FXTWITTER_USER_AGENT)
         .build()
-
-private fun String.xStatusPath(): MatchResult? {
-    val uri = runCatching { URI(this) }.getOrNull()
-    return uri
-        ?.takeIf { parsed -> parsed.host?.lowercase() in X_HOSTS }
-        ?.let { parsed -> X_STATUS_PATH_REGEX.matchEntire(parsed.path) }
-}
 
 private fun FxTwitterResponse.toNetworkResult(): FxTwitterNetworkResult =
     when (message) {
@@ -174,18 +168,8 @@ private fun FxAuthor.displayName(): String = "$name (@$screenName)"
 private fun unsupported(reason: FxTwitterNetworkFailure) = FxTwitterNetworkResult.Unsupported(reason)
 
 private val WHITESPACE_REGEX = Regex("\\s+")
-private val X_STATUS_PATH_REGEX = Regex("^/([^/]+)/status/(\\d+)(?:/.*)?$")
 private val X_HANDLE_REGEX = Regex("[A-Za-z0-9_]{1,15}")
 private val VIDEO_DIMENSIONS_REGEX = Regex("/vid/(\\d+)x(\\d+)/")
-private val X_HOSTS =
-    setOf(
-        "x.com",
-        "www.x.com",
-        "mobile.x.com",
-        "twitter.com",
-        "www.twitter.com",
-        "mobile.twitter.com",
-    )
 private const val X_MEDIA_HOST = "video.twimg.com"
 private const val FXTWITTER_BASE_URL = "https://api.fxtwitter.com"
 private const val FXTWITTER_USER_AGENT = "Dambom/1.0 (public-video-metadata)"

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.comst19.dambom.core.common.ui.appScaffoldPadding
 import com.comst19.dambom.feature.web.component.WebAddressBar
@@ -37,6 +38,7 @@ import com.comst19.dambom.feature.web.webview.historyState
 internal fun WebRoute(
     initialUrl: String?,
     sharedLink: Boolean = false,
+    autoOpenX: Boolean = false,
     viewModel: WebViewModel = hiltViewModel(),
     stateHost: WebViewStateHost = hiltViewModel(),
 ) {
@@ -44,7 +46,11 @@ internal fun WebRoute(
     val context = LocalContext.current
     val copiedMessage = stringResource(R.string.web_link_copied)
     val actionFailureMessage = stringResource(R.string.web_action_failure)
-    LaunchedEffect(initialUrl) { viewModel.applyInitialUrl(initialUrl, sharedLink) }
+    LaunchedEffect(initialUrl, sharedLink, autoOpenX) { viewModel.applyInitialUrl(initialUrl, sharedLink, autoOpenX) }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onWebResumed()
+        onPauseOrDispose { viewModel.onWebPaused() }
+    }
     WebScreen(
         uiState = uiState,
         callbacks =
@@ -55,6 +61,7 @@ internal fun WebRoute(
                 onPageFinished = viewModel::onPageFinished,
                 onPageChanged = viewModel::updatePage,
                 onMediaRequest = viewModel::onMediaRequest,
+                onXPostMedia = if (autoOpenX) viewModel::onXPostMedia else null,
                 onScan = viewModel::scanCurrentTab,
                 onOpenDetectedMedia = viewModel::openDetectedMedia,
                 onCreateTab = viewModel::createTab,
@@ -176,6 +183,7 @@ private fun ColumnScope.WebTabContent(
                     onPageFinished = callbacks.onPageFinished,
                     onPageChanged = callbacks.onPageChanged,
                     onMediaRequest = callbacks.onMediaRequest,
+                    onXPostMedia = callbacks.onXPostMedia,
                     onSaveWebState = callbacks.onSaveWebState,
                     onScan = callbacks.onScan,
                     onOpenDetectedMedia = callbacks.onOpenDetectedMedia,

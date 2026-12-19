@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Vîdyoyên nehatine tespîtkirin</string>
     <string name="web_rescan">Dîsa scan bike</string>
     <string name="web_playback_hint">Ger vîdeo neyê tespîtkirin, wê li ser rûpelê bilîzin û dîsa biceribînin.</string>
+    <string name="web_rescan_empty">Vîdyoyên ku Dambom bikaribe hilîne li ser vê rûpelê nehat dîtin.</string>
     <string name="web_connection_error_title">Nekarî bi malperê ve were girêdan</string>
     <string name="web_connection_error_description">Malperê girêdan girt an jî li ser tora heyî tune ye.</string>
     <string name="web_timeout_error_title">Malperê pir dirêj kir ku bersiv bide</string>

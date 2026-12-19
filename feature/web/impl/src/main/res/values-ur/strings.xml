@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">کوئی ویڈیو نہیں ملی</string>
     <string name="web_rescan">دوبارہ اسکین کریں۔</string>
     <string name="web_playback_hint">اگر کوئی ویڈیو نہیں ملی تو اسے صفحہ پر چلائیں اور دوبارہ کوشش کریں۔</string>
+    <string name="web_rescan_empty">اس صفحہ پر Dambom محفوظ کرنے والی کوئی ویڈیو نہیں ملی۔</string>
     <string name="web_connection_error_title">سائٹ سے رابطہ نہیں ہو سکا</string>
     <string name="web_connection_error_description">سائٹ نے کنکشن بند کر دیا ہے یا موجودہ نیٹ ورک پر دستیاب نہیں ہے۔</string>
     <string name="web_timeout_error_title">سائٹ نے جواب دینے میں بہت زیادہ وقت لیا۔</string>

@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">గుర్తించబడిన వీడియోలు లేవు</string>
     <string name="web_rescan">మళ్లీ స్కాన్ చేయండి</string>
     <string name="web_playback_hint">వీడియో కనుగొనబడకపోతే, దాన్ని పేజీలో ప్లే చేసి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="web_rescan_empty">ఈ పేజీలో Dambom సేవ్ చేయగల వీడియోలు ఏవీ కనుగొనబడలేదు.</string>
     <string name="web_connection_error_title">సైట్‌కి కనెక్ట్ చేయడం సాధ్యపడలేదు</string>
     <string name="web_connection_error_description">సైట్ కనెక్షన్‌ని మూసివేసింది లేదా ప్రస్తుత నెట్‌వర్క్‌లో అందుబాటులో లేదు.</string>
     <string name="web_timeout_error_title">సైట్ ప్రతిస్పందించడానికి చాలా సమయం పట్టింది</string>

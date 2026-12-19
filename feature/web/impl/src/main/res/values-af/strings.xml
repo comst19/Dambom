@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Geen opgetekende video\'s nie</string>
     <string name="web_rescan">Skandeer weer</string>
     <string name="web_playback_hint">As geen video opgespoor word nie, speel dit op die bladsy af en probeer weer.</string>
+    <string name="web_rescan_empty">Geen video\'s wat Dambom kan stoor, is op hierdie bladsy gevind nie.</string>
     <string name="web_connection_error_title">Kon nie aan die webwerf koppel nie</string>
     <string name="web_connection_error_description">Die webwerf het die verbinding gesluit of is nie beskikbaar op die huidige netwerk nie.</string>
     <string name="web_timeout_error_title">Die webwerf het te lank geneem om te reageer</string>

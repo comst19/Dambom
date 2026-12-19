@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Babu bidiyon da aka gano</string>
     <string name="web_rescan">A sake dubawa</string>
     <string name="web_playback_hint">Idan ba a gano bidiyo ba, kunna shi a shafin kuma a sake gwadawa.</string>
+    <string name="web_rescan_empty">Babu bidiyon da Dambom zai iya ajiyewa da aka samu akan wannan shafin.</string>
     <string name="web_connection_error_title">Ba a iya haɗawa da rukunin yanar gizon ba</string>
     <string name="web_connection_error_description">Shafin ya rufe haɗin yanar gizo ko kuma babu shi akan hanyar sadarwa na yanzu.</string>
     <string name="web_timeout_error_title">Shafin ya dauki lokaci mai tsawo kafin ya mayar da martani</string>

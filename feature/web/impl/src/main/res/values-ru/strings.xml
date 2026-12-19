@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Видео не обнаружено</string>
     <string name="web_rescan">Сканировать снова</string>
     <string name="web_playback_hint">Если видео не обнаружено, воспроизведите его на странице и попробуйте снова.</string>
+    <string name="web_rescan_empty">На этой странице не найдено видео, которое Dambom может сохранить.</string>
     <string name="web_connection_error_title">Не удалось подключиться к сайту</string>
     <string name="web_connection_error_description">Сайт закрыл соединение или недоступен в текущей сети.</string>
     <string name="web_timeout_error_title">Сайт слишком долго отвечает</string>

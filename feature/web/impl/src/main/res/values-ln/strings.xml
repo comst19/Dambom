@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Ba vidéos oyo ezwami te</string>
     <string name="web_rescan">Scan lisusu</string>
     <string name="web_playback_hint">Soki video moko te ezwami, beta yango na lokasa mpe meka lisusu.</string>
+    <string name="web_rescan_empty">Ba vidéos oyo Dambom akoki kobomba ezwami na lokasa oyo te.</string>
     <string name="web_connection_error_title">Ekoki te kozala na boyokani na site</string>
     <string name="web_connection_error_description">Site ekangaki boyokani to ezali te na réseau ya lelo.</string>
     <string name="web_timeout_error_title">Site ezwaki ntango molai mingi mpo na koyanola</string>

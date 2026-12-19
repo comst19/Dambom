@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Ko si awọn fidio ti a rii</string>
     <string name="web_rescan">Ṣayẹwo lẹẹkansi</string>
     <string name="web_playback_hint">Ti ko ba ri fidio, mu ṣiṣẹ sori oju-iwe naa ki o tun gbiyanju lẹẹkansi.</string>
+    <string name="web_rescan_empty">Ko si awọn fidio ti Dambom le fipamọ ni a rii ni oju-iwe yii.</string>
     <string name="web_connection_error_title">Ko le sopọ si aaye naa</string>
     <string name="web_connection_error_description">Aaye naa ti paade asopọ tabi ko si lori nẹtiwọki lọwọlọwọ.</string>
     <string name="web_timeout_error_title">Aaye naa ti pẹ ju lati dahun</string>

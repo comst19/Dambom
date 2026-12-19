@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Heç bir video aşkarlanmır</string>
     <string name="web_rescan">Yenidən skan edin</string>
     <string name="web_playback_hint">Əgər heç bir video aşkarlanmasa, onu səhifədə oynadın və yenidən cəhd edin.</string>
+    <string name="web_rescan_empty">Bu səhifədə Dambom -nin saxlaya biləcəyi video tapılmadı.</string>
     <string name="web_connection_error_title">Sayta qoşulmaq mümkün olmadı</string>
     <string name="web_connection_error_description">Sayt bağlantını bağladı və ya cari şəbəkədə mövcud deyil.</string>
     <string name="web_timeout_error_title">Sayt cavab verməkdə çox gecikdi</string>

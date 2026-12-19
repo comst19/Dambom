@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Hakuna video zilizogunduliwa</string>
     <string name="web_rescan">Changanua tena</string>
     <string name="web_playback_hint">Ikiwa hakuna video iliyotambuliwa, icheze kwenye ukurasa na ujaribu tena.</string>
+    <string name="web_rescan_empty">Hakuna video ambazo Dambom inaweza kuhifadhi zilipatikana kwenye ukurasa huu.</string>
     <string name="web_connection_error_title">Haikuweza kuunganisha kwenye tovuti</string>
     <string name="web_connection_error_description">Tovuti ilifunga muunganisho au haipatikani kwenye mtandao wa sasa.</string>
     <string name="web_timeout_error_title">Tovuti ilichukua muda mrefu sana kujibu</string>

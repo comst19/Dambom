@@ -2,7 +2,7 @@ package com.comst19.dambom.feature.web
 
 import android.webkit.WebViewClient
 import com.comst19.dambom.core.domain.model.UnsupportedReason
-import com.comst19.dambom.feature.web.component.shouldShowPlaybackHint
+import com.comst19.dambom.feature.web.component.rescanMessage
 import com.comst19.dambom.feature.web.contract.WebDetectionState
 import com.comst19.dambom.feature.web.webview.WEB_MEDIA_GUARD_SCRIPT
 import com.comst19.dambom.feature.web.webview.WebNavigationFailure
@@ -108,13 +108,17 @@ class WebMediaPolicyTest {
     }
 
     @Test
-    fun `playback hint is shown before detection and after media detection fails`() {
-        assertTrue(WebDetectionState.NotFound(UnsupportedReason.NO_MEDIA).shouldShowPlaybackHint())
-        assertTrue(WebDetectionState.NotFound(UnsupportedReason.UNSUPPORTED_FORMAT).shouldShowPlaybackHint())
-        assertTrue(WebDetectionState.Idle.shouldShowPlaybackHint())
-        assertFalse(WebDetectionState.Scanning.shouldShowPlaybackHint())
-        assertFalse(WebDetectionState.Found(1).shouldShowPlaybackHint())
-        assertFalse(WebDetectionState.NotFound(UnsupportedReason.NETWORK_ERROR).shouldShowPlaybackHint())
+    fun `playback hint waits for a loaded page and manual scans have distinct feedback`() {
+        assertEquals(null, WebDetectionState.Idle.rescanMessage(null))
+        assertEquals(R.string.web_playback_hint, WebDetectionState.Idle.rescanMessage(1L))
+        for (reason in listOf(UnsupportedReason.NO_MEDIA, UnsupportedReason.UNSUPPORTED_FORMAT)) {
+            assertEquals(null, WebDetectionState.NotFound(reason).rescanMessage(null))
+            assertEquals(R.string.web_rescan_empty, WebDetectionState.NotFound(reason).rescanMessage(1L))
+        }
+        assertEquals(null, WebDetectionState.Scanning.rescanMessage(1L))
+        assertEquals(null, WebDetectionState.Found(1).rescanMessage(1L))
+        assertEquals(null, WebDetectionState.NotFound(UnsupportedReason.NETWORK_ERROR).rescanMessage(1L))
+        assertEquals(null, WebDetectionState.NotFound(UnsupportedReason.DRM_PROTECTED).rescanMessage(1L))
     }
 
     @Test

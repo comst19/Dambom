@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Hech qanday video aniqlanmagan</string>
     <string name="web_rescan">Qayta skanerlash</string>
     <string name="web_playback_hint">Agar video aniqlanmasa, uni sahifada oʻynatib, qaytadan urinib koʻring.</string>
+    <string name="web_rescan_empty">Bu sahifada Dambom saqlay oladigan videolar topilmadi.</string>
     <string name="web_connection_error_title">Saytga ulanib boʻlmadi</string>
     <string name="web_connection_error_description">Sayt ulanishni yopdi yoki joriy tarmoqda mavjud emas.</string>
     <string name="web_timeout_error_title">Sayt javob berish uchun juda uzoq vaqt talab qildi</string>

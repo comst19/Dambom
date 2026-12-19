@@ -32,6 +32,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,7 @@ import com.comst19.dambom.feature.web.R
 import com.comst19.dambom.feature.web.contract.WebDetectionState
 import com.comst19.dambom.feature.web.contract.WebHistoryState
 import com.comst19.dambom.feature.web.webview.WebNavigationFailure
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun WebToolbar(
@@ -98,23 +100,37 @@ private fun WebToolbarActions(
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun WebRescanButton(
     detectionState: WebDetectionState,
+    finishedGeneration: Long?,
     onScan: () -> Unit,
 ) {
-    val tooltipState = rememberTooltipState()
-    LaunchedEffect(detectionState) {
-        if (detectionState.shouldShowPlaybackHint()) tooltipState.show()
+    val message = detectionState.rescanMessage(finishedGeneration)
+    if (message == null) {
+        RescanAction(onScan)
+        return
     }
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(stringResource(R.string.web_playback_hint)) } },
-        state = tooltipState,
-    ) {
-        FloatingActionButton(onClick = onScan) {
-            Icon(
-                imageVector = Icons.Outlined.ScreenSearchDesktop,
-                contentDescription = stringResource(R.string.web_rescan),
-            )
+    key(finishedGeneration, detectionState) {
+        val tooltipState = rememberTooltipState()
+        LaunchedEffect(tooltipState) {
+            if (detectionState == WebDetectionState.Idle) delay(PLAYBACK_HINT_DELAY_MILLIS)
+            tooltipState.show()
         }
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = { PlainTooltip { Text(stringResource(message)) } },
+            state = tooltipState,
+        ) {
+            RescanAction(onScan)
+        }
+    }
+}
+
+@Composable
+private fun RescanAction(onScan: () -> Unit) {
+    FloatingActionButton(onClick = onScan) {
+        Icon(
+            imageVector = Icons.Outlined.ScreenSearchDesktop,
+            contentDescription = stringResource(R.string.web_rescan),
+        )
     }
 }
 
@@ -165,18 +181,21 @@ internal fun WebNavigationErrorContent(
     }
 }
 
-internal fun WebDetectionState.shouldShowPlaybackHint(): Boolean =
-    this == WebDetectionState.Idle ||
-        (
-            this is WebDetectionState.NotFound &&
-                (reason == UnsupportedReason.NO_MEDIA || reason == UnsupportedReason.UNSUPPORTED_FORMAT)
-        )
+internal fun WebDetectionState.rescanMessage(finishedGeneration: Long?): Int? =
+    when {
+        finishedGeneration == null -> null
+        this == WebDetectionState.Idle -> R.string.web_playback_hint
+        this is WebDetectionState.NotFound && reason in EMPTY_SCAN_REASONS -> R.string.web_rescan_empty
+        else -> null
+    }
 
 @Composable
 private fun WebDetectionState.resultLabel(): String =
     when (this) {
-        WebDetectionState.Idle -> stringResource(R.string.web_no_detected_video)
-        WebDetectionState.Scanning -> stringResource(R.string.web_detecting)
+        WebDetectionState.Idle, WebDetectionState.Scanning -> stringResource(R.string.web_detecting)
         is WebDetectionState.Found -> stringResource(R.string.web_open_detected_count, count)
         is WebDetectionState.NotFound -> stringResource(R.string.web_no_detected_video)
     }
+
+private const val PLAYBACK_HINT_DELAY_MILLIS = 2_000L
+private val EMPTY_SCAN_REASONS = setOf(UnsupportedReason.NO_MEDIA, UnsupportedReason.UNSUPPORTED_FORMAT)

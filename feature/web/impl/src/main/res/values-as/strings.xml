@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">কোনো ভিডিঅ’ চিনাক্ত হোৱা নাই</string>
     <string name="web_rescan">পুনৰ স্কেন কৰক</string>
     <string name="web_playback_hint">যদি কোনো ভিডিঅ’ চিনাক্ত নহয়, পৃষ্ঠাত খেলাওক আৰু পুনৰ প্ৰচেষ্টা কৰক।</string>
+    <string name="web_rescan_empty">এই পৃষ্ঠাত Dambom সংৰক্ষণ কৰিব পৰা কোনো ভিডিঅ\' পোৱা নগ\'ল।</string>
     <string name="web_connection_error_title">চাইটত সংযোগ স্থাপন কৰিব পৰা নগ’ল</string>
     <string name="web_connection_error_description">চাইটটোৱে সংযোগ বন্ধ কৰিছে অথবা বৰ্তমান নেটৱৰ্কত উপলব্ধ নহয়।</string>
     <string name="web_timeout_error_title">চাইটটোৱে প্ৰত্যুত্তৰ দিবলৈ অধিক সময় লৈছে</string>

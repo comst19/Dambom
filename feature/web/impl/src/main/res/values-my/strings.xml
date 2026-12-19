@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">တွေ့ရှိထားသည့် ဗီဒီယိုများ မရှိပါ။</string>
     <string name="web_rescan">ထပ်မံစကင်ဖတ်ပါ။</string>
     <string name="web_playback_hint">မည်သည့်ဗီဒီယိုကိုမျှ ရှာမတွေ့ပါက ၎င်းကို စာမျက်နှာပေါ်တွင် ဖွင့်ပြီး ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="web_rescan_empty">Dambom သိမ်းဆည်းနိုင်သော ဗီဒီယိုများကို ဤစာမျက်နှာတွင် မတွေ့ပါ။</string>
     <string name="web_connection_error_title">ဆိုက်သို့ ချိတ်ဆက်၍မရပါ။</string>
     <string name="web_connection_error_description">ဆိုက်သည် ချိတ်ဆက်မှုကို ပိတ်လိုက်သည် သို့မဟုတ် လက်ရှိကွန်ရက်တွင် မရရှိနိုင်ပါ။</string>
     <string name="web_timeout_error_title">ဆိုက်သည် တုံ့ပြန်ရန် အလွန်ကြာပါသည်။</string>

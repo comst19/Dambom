@@ -18,7 +18,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -93,15 +92,9 @@ internal class DownloadQueueRunner
                 executionMutex.withLock {
                     dao.resetInterrupted(System.currentTimeMillis())
                     try {
-                        drainQueue(
-                            networkSession = networkSession,
-                            isConstraintSatisfied = isConstraintSatisfied,
-                            constraintRecheckDelayMillis = constraintRecheckDelayMillis,
-                            progressReporter = progressReporter,
-                        )
-                        DownloadQueueRunResult.COMPLETED
-                    } catch (_: RetryQueueException) {
-                        DownloadQueueRunResult.RETRY
+                        val constraints =
+                            DownloadConstraints(networkSession, isConstraintSatisfied, constraintRecheckDelayMillis)
+                        drainQueue(constraints, progressReporter)
                     } finally {
                         withContext(NonCancellable) {
                             networkSession?.evictAll()
@@ -112,9 +105,7 @@ internal class DownloadQueueRunner
             }
 
         private suspend fun drainQueue(
-            networkSession: DownloadNetworkSession?,
-            isConstraintSatisfied: () -> Boolean,
-            constraintRecheckDelayMillis: Long,
+            constraints: DownloadConstraints,
             progressReporter: DownloadProgressReporter,
         ) = coroutineScope {
             val running = linkedMapOf<String, RunningDownload>()
@@ -124,47 +115,40 @@ internal class DownloadQueueRunner
             try {
                 while (true) {
                     val queued = dao.getQueued().toMutableList()
-                    if (queued.isNotEmpty() && !canStartTransfer(networkSession, isConstraintSatisfied)) {
+                    if (queued.isNotEmpty() && !constraints.canStartTransfer()) {
                         retryRequired = true
                     } else {
                         fillDownloadSlots(
                             queued = queued,
                             running = running,
-                            networkSession = networkSession,
-                            isConstraintSatisfied = isConstraintSatisfied,
-                            constraintRecheckDelayMillis = constraintRecheckDelayMillis,
+                            constraints = constraints,
                             progressReporter = progressReporter,
                         )
                     }
-                    if (running.isEmpty()) {
-                        if (retryRequired) throw RetryQueueException()
-                        return@coroutineScope
-                    }
+                    if (running.isEmpty()) break
                     val completed =
                         select<Pair<String, DownloadOutcome>?> {
                             queueUpdates.onReceive { null }
                             running.forEach { (id, download) ->
                                 download.job.onAwait { id to it }
                             }
-                        } ?: continue
-                    val (completedId, outcome) = completed
-                    running.remove(completedId)
-                    if (outcome == DownloadOutcome.RETRYABLE_FAILURE || outcome == DownloadOutcome.CONSTRAINT_LOST) {
-                        retryRequired = true
+                        }
+                    if (completed != null) {
+                        val (completedId, outcome) = completed
+                        running.remove(completedId)
+                        if (outcome.requiresRetry) retryRequired = true
                     }
                 }
+                if (retryRequired) DownloadQueueRunResult.RETRY else DownloadQueueRunResult.COMPLETED
             } finally {
                 queueUpdates.cancel()
             }
         }
 
-        @Suppress("LongParameterList")
         private suspend fun kotlinx.coroutines.CoroutineScope.fillDownloadSlots(
             queued: MutableList<DownloadTaskEntity>,
             running: LinkedHashMap<String, RunningDownload>,
-            networkSession: DownloadNetworkSession?,
-            isConstraintSatisfied: () -> Boolean,
-            constraintRecheckDelayMillis: Long,
+            constraints: DownloadConstraints,
             progressReporter: DownloadProgressReporter,
         ) {
             while (running.size < MAX_CONCURRENT_DOWNLOADS) {
@@ -191,9 +175,7 @@ internal class DownloadQueueRunner
                                 async {
                                     downloadSafely(
                                         task = next,
-                                        networkSession = networkSession,
-                                        isConstraintSatisfied = isConstraintSatisfied,
-                                        constraintRecheckDelayMillis = constraintRecheckDelayMillis,
+                                        constraints = constraints,
                                         progressReporter = progressReporter,
                                     )
                                 },
@@ -202,50 +184,17 @@ internal class DownloadQueueRunner
             }
         }
 
-        private fun canStartTransfer(
-            networkSession: DownloadNetworkSession?,
-            isConstraintSatisfied: () -> Boolean,
-        ): Boolean = (networkSession == null || networkSession.currentBinding() != null) && isConstraintSatisfied()
-
-        private suspend fun isConstraintLoss(
-            failure: IOException,
-            networkSession: DownloadNetworkSession?,
-            isConstraintSatisfied: () -> Boolean,
-            constraintRecheckDelayMillis: Long,
-        ): Boolean =
-            when {
-                failure.hasMissingJobNetworkCause() || !canStartTransfer(networkSession, isConstraintSatisfied) -> {
-                    true
-                }
-
-                networkSession == null || constraintRecheckDelayMillis <= 0L -> {
-                    false
-                }
-
-                else -> {
-                    delay(constraintRecheckDelayMillis)
-                    !canStartTransfer(networkSession, isConstraintSatisfied)
-                }
-            }
-
-        private fun Throwable.hasMissingJobNetworkCause(): Boolean =
-            generateSequence<Throwable>(this) { it.cause }
-                .take(MAX_CAUSE_CHAIN_DEPTH)
-                .any { it is MissingJobNetworkException }
-
         @Suppress("TooGenericExceptionCaught")
         private suspend fun downloadSafely(
             task: DownloadTaskEntity,
-            networkSession: DownloadNetworkSession?,
-            isConstraintSatisfied: () -> Boolean,
-            constraintRecheckDelayMillis: Long,
+            constraints: DownloadConstraints,
             progressReporter: DownloadProgressReporter,
         ): DownloadOutcome =
             try {
-                if (!canStartTransfer(networkSession, isConstraintSatisfied)) {
+                if (!constraints.canStartTransfer()) {
                     throw MissingJobNetworkException()
                 }
-                download(task, networkSession, progressReporter, allowRestart = true)
+                download(task, constraints.networkSession, progressReporter, allowRestart = true)
                 DownloadOutcome.COMPLETED
             } catch (stopped: DownloadStoppedException) {
                 stopped.reason.toOutcome()
@@ -259,7 +208,7 @@ internal class DownloadQueueRunner
             } catch (_: MissingJobNetworkException) {
                 DownloadOutcome.CONSTRAINT_LOST
             } catch (failure: IOException) {
-                if (isConstraintLoss(failure, networkSession, isConstraintSatisfied, constraintRecheckDelayMillis)) {
+                if (constraints.wasLost(failure)) {
                     DownloadOutcome.CONSTRAINT_LOST
                 } else {
                     handleNetworkFailure(task)
@@ -588,9 +537,11 @@ private enum class DownloadOutcome {
     CONSTRAINT_LOST,
     RETRYABLE_FAILURE,
     PERMANENT_FAILURE,
+    ;
+
+    val requiresRetry: Boolean get() = this == RETRYABLE_FAILURE || this == CONSTRAINT_LOST
 }
 
-private const val MAX_CAUSE_CHAIN_DEPTH = 16
 private const val DEFAULT_CONSTRAINT_RECHECK_DELAY_MS = 500L
 
 private class DownloadFailureException(
@@ -614,8 +565,6 @@ private fun DownloadStopReason.toOutcome(): DownloadOutcome =
         DownloadStopReason.OWNERSHIP_LOST -> DownloadOutcome.OWNERSHIP_LOST
         DownloadStopReason.CANCELLED -> DownloadOutcome.CANCELLED
     }
-
-private class RetryQueueException : IOException()
 
 internal class ForegroundUpdateException(
     override val cause: IllegalStateException,

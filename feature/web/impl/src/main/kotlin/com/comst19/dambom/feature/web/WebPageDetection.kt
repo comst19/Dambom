@@ -1,5 +1,6 @@
 package com.comst19.dambom.feature.web
 
+import com.comst19.dambom.core.common.net.hasStreamManifestExtension
 import com.comst19.dambom.core.common.net.hasVideoFileExtension
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
@@ -55,7 +56,8 @@ internal class WebPageDetection(
         slots: Semaphore,
     ): MediaDetectionResult? {
         val direct = request.url.hasVideoFileExtension()
-        val full = !direct && request.inlineHls == null && probes.size >= MAX_MEDIA_PROBES
+        val limit = if (request.url.hasStreamManifestExtension()) MAX_MEDIA_PROBES else MAX_PENDING_UNKNOWN
+        val full = !direct && request.inlineHls == null && probes.size >= limit
         if (full || !media.claim(request)) return null
         return if (direct) {
             directMediaResult(request, title)
@@ -116,3 +118,6 @@ internal class WebPageDetection(
         probes.toList().forEach(Job::cancel)
     }
 }
+
+private const val RESERVED_MANIFEST_SLOTS = 4
+private const val MAX_PENDING_UNKNOWN = MAX_MEDIA_PROBES - RESERVED_MANIFEST_SLOTS

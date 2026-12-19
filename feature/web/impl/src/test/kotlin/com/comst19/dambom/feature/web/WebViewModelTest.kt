@@ -8,18 +8,13 @@ import com.comst19.dambom.core.domain.model.MediaResourceRequest
 import com.comst19.dambom.core.domain.model.UnsupportedReason
 import com.comst19.dambom.core.domain.repository.MediaDetectionRepository
 import com.comst19.dambom.core.domain.repository.MediaDetectionSnapshots
-import com.comst19.dambom.core.navigation.NavigationDispatcher
 import com.comst19.dambom.core.navigation.NavigationEvent
 import com.comst19.dambom.core.testing.MainDispatcherRule
 import com.comst19.dambom.core.testing.SpyNavigationDispatcher
 import com.comst19.dambom.feature.detection.api.DetectionResultKey
 import com.comst19.dambom.feature.web.contract.MAX_WEB_TABS
-import com.comst19.dambom.feature.web.contract.RecentPage
 import com.comst19.dambom.feature.web.contract.WebDetectionState
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -28,176 +23,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-
-@OptIn(ExperimentalCoroutinesApi::class)
-class XFallbackTest {
-    @get:Rule val mainDispatcherRule = MainDispatcherRule()
-
-    @Test
-    fun `X fallback matches only original post media in either order and consumes navigation once`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            for (domFirst in listOf(true, false)) {
-                val saved = SavedStateHandle()
-                val navigation = SpyNavigationDispatcher()
-                val snapshots = MediaDetectionSnapshots()
-                val vm = WebViewModel(FakeMediaDetectionRepository, navigation, saved, snapshots)
-                vm.applyInitialUrl(X_PAGE, sharedLink = true, autoOpenX = true)
-                val id = vm.uiState.value.currentTabId
-                vm.onPageStarted(id, X_PAGE, "Post", 1L)
-                vm.onMediaRequest(id, 1L, X_VIDEO.replace("/123/", "/987/"))
-                vm.onPageFinished(id, X_PAGE, "Post", 1L)
-                runCurrent()
-                assertTrue(navigation.dispatched.isEmpty())
-                val request = MediaResourceRequest(X_VIDEO, headers = mapOf("Referer" to X_PAGE), title = "Video")
-                if (domFirst) vm.onXPostMedia(id, 1L, XPostMedia(setOf("x:123")))
-                vm.onMediaRequest(id, 1L, request)
-                runCurrent()
-                if (!domFirst) {
-                    assertTrue(navigation.dispatched.isEmpty())
-                    vm.onXPostMedia(id, 1L, XPostMedia(setOf("x:123")))
-                }
-                vm.onXPostMedia(id, 1L, XPostMedia(setOf("x:123")))
-                vm.onMediaRequest(id, 1L, X_VIDEO.replace("720", "360"))
-                vm.openDetectedMedia()
-                advanceUntilIdle()
-                val key = (navigation.dispatched.single() as NavigationEvent.Navigate).key as DetectionResultKey
-                assertTrue(key.sharedLink)
-                val snapshot = checkNotNull(snapshots.get(checkNotNull(key.snapshotId), key.url))
-                assertEquals("Post", snapshot.pageTitle)
-                assertEquals(directMediaResult(request, "Post").candidates, snapshot.candidates)
-
-                val restored = WebViewModel(FakeMediaDetectionRepository, navigation, saved)
-                restored.applyInitialUrl(X_PAGE, autoOpenX = true)
-                restored.onPageStarted(id, X_PAGE, "Post", 2L)
-                restored.onXPostMedia(id, 2L, XPostMedia(setOf("x:123")))
-                restored.onMediaRequest(id, 2L, X_VIDEO)
-                runCurrent()
-                assertEquals(1, navigation.dispatched.size)
-                restored.openDetectedMedia()
-                runCurrent()
-                assertEquals(2, navigation.dispatched.size)
-            }
-        }
-
-    @Test
-    fun `X page scan keeps variants and excludes other resources after canonical redirect`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val repo = ControllableMediaDetectionRepository()
-            val snapshots = MediaDetectionSnapshots()
-            val navigation = SpyNavigationDispatcher()
-            val vm = WebViewModel(repo, navigation, SavedStateHandle(), snapshots)
-            vm.applyInitialUrl("https://twitter.com/i/status/42?s=20", autoOpenX = true)
-            val id = vm.uiState.value.currentTabId
-            vm.onPageStarted(id, X_PAGE, "Web", 1L)
-            vm.onMediaRequest(id, 1L, "https://example.com/unrelated.mp4")
-            vm.onPageFinished(id, X_PAGE, "Web", 1L)
-            val video = directMediaResult(MediaResourceRequest(X_VIDEO), "Title").candidates.single()
-            val candidate = video.copy(variants = video.downloadVariants)
-            val success = MediaDetectionResult.Success("Author", listOf(candidate), true)
-            repo.complete(success)
-            advanceUntilIdle()
-            vm.onXPostMedia(id, 1L, XPostMedia(setOf("x:123")))
-            runCurrent()
-            val key = (navigation.dispatched.single() as NavigationEvent.Navigate).key as DetectionResultKey
-            assertEquals(X_PAGE, key.url)
-            assertEquals(success, snapshots.get(checkNotNull(key.snapshotId), key.url))
-        }
-
-    @Test
-    fun `login dialog blocks successful rescan and paused browser waits for resume`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val navigation = SpyNavigationDispatcher()
-            val repo = ControllableMediaDetectionRepository()
-            val vm = WebViewModel(repo, navigation, SavedStateHandle())
-            vm.applyInitialUrl(X_PAGE, autoOpenX = true)
-            vm.onPageStarted(1L, X_PAGE, "Post", 1L)
-            vm.onXPostMedia(1L, 1L, XPostMedia(blocked = true))
-            vm.onPageFinished(1L, X_PAGE, "Post", 1L)
-            repo.complete(directMediaResult(MediaResourceRequest(X_VIDEO), "Post"))
-            advanceUntilIdle()
-            assertTrue(navigation.dispatched.isEmpty())
-            vm.onWebPaused()
-            vm.onXPostMedia(1L, 1L, XPostMedia(setOf("x:123")))
-            advanceUntilIdle()
-            assertTrue(navigation.dispatched.isEmpty())
-            vm.onWebResumed()
-            advanceUntilIdle()
-            assertEquals(1, navigation.dispatched.size)
-            vm.onWebPaused()
-            vm.onWebResumed()
-            vm.onMediaRequest(1L, 1L, X_VIDEO)
-            vm.onXPostMedia(1L, 1L, XPostMedia(setOf("x:123")))
-            advanceUntilIdle()
-            assertEquals(1, navigation.dispatched.size)
-            vm.openDetectedMedia()
-            advanceUntilIdle()
-            assertEquals(2, navigation.dispatched.size)
-        }
-
-    @Test
-    fun `manual browsing login navigation and stale or background X results do not redirect`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val navigation = SpyNavigationDispatcher()
-            for (page in listOf(X_PAGE, FIRST_PAGE_URL, "https://x.com/i/flow/login", "https://x.com/u/status/43")) {
-                val vm = WebViewModel(FakeMediaDetectionRepository, navigation, SavedStateHandle())
-                vm.applyInitialUrl(X_PAGE, autoOpenX = page != X_PAGE)
-                vm.onPageStarted(1L, page, "Page", 1L)
-                vm.onPageStarted(1L, X_PAGE, "Returned", 2L)
-                vm.onXPostMedia(1L, 2L, XPostMedia(setOf("x:123")))
-                vm.onMediaRequest(1L, 2L, X_VIDEO)
-                advanceUntilIdle()
-            }
-            val vm = WebViewModel(FakeMediaDetectionRepository, navigation, SavedStateHandle())
-            vm.applyInitialUrl(X_PAGE, autoOpenX = true)
-            vm.onPageStarted(1L, X_PAGE, "Post", 3L)
-            vm.onXPostMedia(1L, 2L, XPostMedia(setOf("x:123")))
-            vm.onMediaRequest(1L, 3L, X_VIDEO)
-            runCurrent()
-            vm.createTab(SECOND_PAGE_URL)
-            vm.onXPostMedia(1L, 3L, XPostMedia(setOf("x:123")))
-            advanceUntilIdle()
-            assertTrue(navigation.dispatched.isEmpty())
-        }
-}
-
-@OptIn(ExperimentalCoroutinesApi::class)
-class WebProbeQueueTest {
-    @get:Rule val mainDispatcherRule = MainDispatcherRule()
-
-    @Test
-    fun `queued probes are bounded and released after a burst without hiding direct media`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val ready = CompletableDeferred<Unit>()
-            var calls = 0
-            val repository =
-                object : MediaDetectionRepository {
-                    override suspend fun detect(url: String): MediaDetectionResult {
-                        calls++
-                        ready.await()
-                        return MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA)
-                    }
-                }
-            val viewModel = WebViewModel(repository, FakeNavigationDispatcher, SavedStateHandle())
-            val id = viewModel.uiState.value.currentTabId
-            viewModel.onPageStarted(id, FIRST_PAGE_URL, "Page", 1L)
-            repeat(512) { viewModel.onMediaRequest(id, 1L, "https://example.com/$it.m3u8") }
-            runCurrent()
-            assertEquals(2, calls)
-            viewModel.onMediaRequest(id, 1L, "https://example.com/direct.mp4")
-            runCurrent()
-            assertEquals(
-                WebDetectionState.Found(1),
-                viewModel.uiState.value.currentTab
-                    ?.detectionState,
-            )
-            ready.complete(Unit)
-            advanceUntilIdle()
-            assertEquals(128, calls)
-            viewModel.onMediaRequest(id, 1L, "https://example.com/later.m3u8")
-            advanceUntilIdle()
-            assertEquals(129, calls)
-        }
-}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WebViewModelTest {
@@ -233,7 +58,7 @@ class WebViewModelTest {
     @Test
     fun `blob protection signal does not discard a separate clear video`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = createWebViewModel()
             val id = viewModel.uiState.value.currentTabId
             viewModel.onPageStarted(id, FIRST_PAGE_URL, "Mixed", 1L)
             viewModel.onMediaRequest(id, 1L, MediaResourceRequest(FIRST_PAGE_URL, isProtected = true))
@@ -285,7 +110,7 @@ class WebViewModelTest {
     @Test
     fun `YouTube page warns before playback and cannot collect preview or ad files`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = createWebViewModel()
             val id = viewModel.uiState.value.currentTabId
             val url = "https://m.youtube.com/watch?v=123"
             viewModel.onPageStarted(id, url, "YouTube", 1L)
@@ -395,7 +220,7 @@ class WebViewModelTest {
     @Test
     fun `automatic scan failure stays idle and does not interrupt another tab`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = createWebViewModel()
             val id = viewModel.uiState.value.currentTabId
             viewModel.onPageStarted(id, FIRST_PAGE_URL, "Page", 1L)
             viewModel.createTab(SECOND_PAGE_URL)
@@ -497,23 +322,6 @@ class WebViewModelTest {
         }
 
     @Test
-    fun `unknown resource probe budget does not hide later video requests`() =
-        runTest {
-            val viewModel = createViewModel()
-            val id = viewModel.uiState.value.currentTabId
-            viewModel.onPageStarted(id, FIRST_PAGE_URL, "Page", 1L)
-            repeat(140) { viewModel.onMediaRequest(id, 1L, "https://example.com/api/$it") }
-            advanceUntilIdle()
-            viewModel.onMediaRequest(id, 1L, "https://example.com/video.mp4")
-            advanceUntilIdle()
-            assertEquals(
-                WebDetectionState.Found(1),
-                viewModel.uiState.value.currentTab
-                    ?.detectionState,
-            )
-        }
-
-    @Test
     fun `web accepts uppercase explicit schemes and still supplies a missing scheme`() {
         assertEquals("HTTP://example.com/video.mp4", "HTTP://example.com/video.mp4".normalizeAddress())
         assertEquals("https://example.com/video.mp4", "example.com/video.mp4".normalizeAddress())
@@ -528,7 +336,7 @@ class WebViewModelTest {
 
     @Test
     fun `tabs can be created selected and closed without leaving an empty list`() {
-        val viewModel = createViewModel()
+        val viewModel = createWebViewModel()
 
         viewModel.applyInitialUrl("example.com")
         val firstTabId = viewModel.uiState.value.currentTabId
@@ -564,7 +372,7 @@ class WebViewModelTest {
 
     @Test
     fun `tab creation is bounded while preserving the current tab`() {
-        val viewModel = createViewModel()
+        val viewModel = createWebViewModel()
 
         repeat(MAX_WEB_TABS - 1) { viewModel.createTab("https://example.com/$it") }
         val currentTabId = viewModel.uiState.value.currentTabId
@@ -576,7 +384,7 @@ class WebViewModelTest {
 
     @Test
     fun `media detection state belongs to its tab`() {
-        val viewModel = createViewModel()
+        val viewModel = createWebViewModel()
         val firstTabId = viewModel.uiState.value.currentTabId
 
         viewModel.onPageStarted(firstTabId, FIRST_PAGE_URL, "First", 1L)
@@ -603,7 +411,7 @@ class WebViewModelTest {
 
     @Test
     fun `x quality requests count as one detected video`() {
-        val viewModel = createViewModel()
+        val viewModel = createWebViewModel()
         val tabId = viewModel.uiState.value.currentTabId
         viewModel.onPageStarted(tabId, FIRST_PAGE_URL, "First", 1L)
         viewModel.onPageFinished(tabId, FIRST_PAGE_URL, "First", 1L)
@@ -631,118 +439,6 @@ class WebViewModelTest {
                 ?.detectionState,
         )
     }
-
-    @Test
-    fun `tabs current selection and recent pages restore from saved state`() {
-        val savedStateHandle = SavedStateHandle()
-        val viewModel = createViewModel(savedStateHandle)
-        val firstTabId = viewModel.uiState.value.currentTabId
-        viewModel.navigateCurrentTab("example.com")
-        viewModel.updatePage(firstTabId, "https://example.com/article", "Article")
-        viewModel.createTab("https://media.w3.org")
-
-        val restored = createViewModel(savedStateHandle).uiState.value
-
-        assertEquals(2, restored.tabs.size)
-        assertEquals("https://media.w3.org", restored.currentTab?.url)
-        assertEquals(RecentPage("Article", "https://example.com/article"), restored.recentPages.single())
-    }
-
-    @Test
-    fun `legacy localized empty tab title restores as display placeholder`() {
-        val savedStateHandle =
-            SavedStateHandle(
-                mapOf(
-                    "web-tab-ids" to longArrayOf(1L),
-                    "web-tab-titles" to arrayListOf("새 탭"),
-                ),
-            )
-
-        val restored = createViewModel(savedStateHandle).uiState.value
-
-        assertEquals("", restored.currentTab?.title)
-    }
-
-    @Test
-    fun `media detection failure restores after activity recreation`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val savedStateHandle = SavedStateHandle()
-            val viewModel = createViewModel(savedStateHandle)
-            viewModel.applyInitialUrl("https://example.com")
-
-            viewModel.scanCurrentTab()
-            advanceUntilIdle()
-
-            val restored = createViewModel(savedStateHandle).uiState.value
-
-            assertEquals(
-                WebDetectionState.NotFound(UnsupportedReason.NO_MEDIA),
-                restored.currentTab?.detectionState,
-            )
-        }
-
-    @Test
-    fun `shared origin is restricted to the original shared page`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            for (page in listOf(FIRST_PAGE_URL, SECOND_PAGE_URL)) {
-                val navigation = SpyNavigationDispatcher()
-                val viewModel = WebViewModel(FakeMediaDetectionRepository, navigation, SavedStateHandle())
-                viewModel.applyInitialUrl(FIRST_PAGE_URL, sharedLink = true)
-                val tabId = viewModel.uiState.value.currentTabId
-                viewModel.onPageStarted(tabId, page, "Page", 1L)
-                viewModel.onPageFinished(tabId, page, "Page", 1L)
-                viewModel.onMediaRequest(tabId, 1L, "https://example.com/video.mp4")
-                runCurrent()
-
-                viewModel.openDetectedMedia()
-                advanceUntilIdle()
-
-                val key = (navigation.dispatched.single() as NavigationEvent.Navigate).key as DetectionResultKey
-                assertEquals(page == FIRST_PAGE_URL, key.sharedLink)
-            }
-        }
-
-    @Test
-    fun `navigating another tab preserves shared origin after recreation`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val navigation = SpyNavigationDispatcher()
-            val savedState = SavedStateHandle()
-            val original = WebViewModel(FakeMediaDetectionRepository, navigation, savedState)
-            original.applyInitialUrl(FIRST_PAGE_URL, sharedLink = true)
-            val sharedTab = original.uiState.value.currentTabId
-            original.createTab()
-            original.navigateCurrentTab(SECOND_PAGE_URL)
-            original.selectTab(sharedTab)
-            val restored = WebViewModel(FakeMediaDetectionRepository, navigation, savedState)
-            restored.onPageStarted(sharedTab, FIRST_PAGE_URL, "Shared", 1L)
-            restored.onMediaRequest(sharedTab, 1L, "https://example.com/video.mp4")
-            runCurrent()
-
-            restored.openDetectedMedia()
-            advanceUntilIdle()
-
-            val key = (navigation.dispatched.single() as NavigationEvent.Navigate).key as DetectionResultKey
-            assertTrue(key.sharedLink)
-        }
-
-    @Test
-    fun `returning to the shared page does not revive its original consent`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val navigation = SpyNavigationDispatcher()
-            val viewModel = WebViewModel(FakeMediaDetectionRepository, navigation, SavedStateHandle())
-            viewModel.applyInitialUrl(FIRST_PAGE_URL, sharedLink = true)
-            val tabId = viewModel.uiState.value.currentTabId
-            viewModel.onPageStarted(tabId, SECOND_PAGE_URL, "Other", 1L)
-            viewModel.onPageStarted(tabId, FIRST_PAGE_URL, "Returned", 2L)
-            viewModel.onMediaRequest(tabId, 2L, "https://example.com/video.mp4")
-            runCurrent()
-
-            viewModel.openDetectedMedia()
-            advanceUntilIdle()
-
-            val key = (navigation.dispatched.single() as NavigationEvent.Navigate).key as DetectionResultKey
-            assertEquals(false, key.sharedLink)
-        }
 
     @Test
     fun `opening detected media captures the tab before dispatch`() =
@@ -813,7 +509,7 @@ class WebViewModelTest {
     @Test
     fun `page navigation clears media detected on the previous page`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = createWebViewModel()
             val tabId = viewModel.uiState.value.currentTabId
             viewModel.navigateCurrentTab(FIRST_PAGE_URL)
             viewModel.onPageStarted(tabId, FIRST_PAGE_URL, "First", 1L)
@@ -833,7 +529,7 @@ class WebViewModelTest {
     @Test
     fun `current page media is collected during loading and stale generations are ignored`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = createWebViewModel()
             val tabId = viewModel.uiState.value.currentTabId
             viewModel.onPageStarted(tabId, FIRST_PAGE_URL, "First", 1L)
 
@@ -859,7 +555,7 @@ class WebViewModelTest {
     @Test
     fun `direct video url is detected when the page finishes`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = createWebViewModel()
             val tabId = viewModel.uiState.value.currentTabId
             val videoUrl = "https://example.com/direct.mp4"
 
@@ -895,31 +591,3 @@ class WebViewModelTest {
             )
         }
 }
-
-private class ControllableMediaDetectionRepository : MediaDetectionRepository {
-    private val result = CompletableDeferred<MediaDetectionResult>()
-
-    override suspend fun detect(url: String): MediaDetectionResult = result.await()
-
-    fun complete(value: MediaDetectionResult) {
-        result.complete(value)
-    }
-}
-
-private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
-    WebViewModel(FakeMediaDetectionRepository, FakeNavigationDispatcher, savedStateHandle)
-
-private object FakeMediaDetectionRepository : MediaDetectionRepository {
-    override suspend fun detect(url: String): MediaDetectionResult = MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA)
-}
-
-private object FakeNavigationDispatcher : NavigationDispatcher {
-    override val events: Flow<NavigationEvent> = emptyFlow()
-
-    override suspend fun dispatch(event: NavigationEvent) = Unit
-}
-
-private const val FIRST_PAGE_URL = "https://example.com/first"
-private const val SECOND_PAGE_URL = "https://example.com/second"
-private const val X_PAGE = "https://x.com/user/status/42"
-private const val X_VIDEO = "https://video.twimg.com/ext_tw_video/123/vid/720/video.mp4?tag=1"

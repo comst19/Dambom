@@ -55,6 +55,7 @@ internal class WebViewModel
             )
         private var initialUrlApplied = savedStateHandle[INITIAL_URL_APPLIED_KEY] ?: false
 
+        private var sharedOriginUrl: String? = savedStateHandle[SHARED_ORIGIN_URL]
         private var pendingXTab: Long?
             get() = savedStateHandle[X_FALLBACK_TAB_ID]
             set(value) {
@@ -87,7 +88,8 @@ internal class WebViewModel
             if (autoOpenX && normalizedUrl.xPost() != null) pendingXTab = uiState.value.currentTabId
             if (sharedLink) {
                 savedStateHandle[SHARED_ORIGIN_TAB_ID] = uiState.value.currentTabId
-                savedStateHandle[SHARED_ORIGIN_URL] = normalizedUrl
+                sharedOriginUrl = normalizedUrl
+                savedStateHandle[SHARED_ORIGIN_URL] = normalizedUrl.takeIf(String::isSaveableAddress)
             }
         }
 
@@ -174,10 +176,12 @@ internal class WebViewModel
                         title = title?.takeIf(String::isNotBlank) ?: safeUrl.hostLabel(),
                         detectionState = if (pageChanged) WebDetectionState.Idle else previousTab.detectionState,
                     )
+                val recent = RecentPage(updatedTab.title, safeUrl)
+                if (updatedTab == previousTab && state.recentPages.firstOrNull() == recent) return@updateState state
                 val tabs = if (updatedTab == previousTab) state.tabs else state.tabs.replacingAt(index, updatedTab)
                 val recentPages =
                     (
-                        listOf(RecentPage(updatedTab.title, safeUrl)) +
+                        listOf(recent) +
                             state.recentPages.filterNot { it.url == safeUrl }.take(MAX_RECENT_PAGES - 1)
                     ).toPersistentList()
                 state.copy(tabs = tabs, recentPages = recentPages)
@@ -302,7 +306,7 @@ internal class WebViewModel
             val snapshotId = snapshots.save(url, MediaDetectionResult.Success(pageTitle, candidates, hasProtectedMedia))
             val sharedLink =
                 savedStateHandle.get<Long>(SHARED_ORIGIN_TAB_ID) == tab.id &&
-                    savedStateHandle.get<String>(SHARED_ORIGIN_URL) == url
+                    sharedOriginUrl == url
             viewModelScope.launch {
                 navigation.dispatch(
                     NavigationEvent.Navigate(
@@ -403,6 +407,7 @@ internal class WebViewModel
         private fun clearSharedOrigin(tabId: Long) {
             if (savedStateHandle.get<Long>(SHARED_ORIGIN_TAB_ID) != tabId) return
             savedStateHandle.remove<Long>(SHARED_ORIGIN_TAB_ID)
+            sharedOriginUrl = null
             savedStateHandle.remove<String>(SHARED_ORIGIN_URL)
         }
 
@@ -411,8 +416,10 @@ internal class WebViewModel
         }
 
         private fun updateState(transform: (WebUiState) -> WebUiState) {
+            val previous = uiState.value
             mutableUiState.update(transform)
-            savedStateHandle.persist(uiState.value, nextTabId)
+            val current = uiState.value
+            if (current !== previous) savedStateHandle.persist(current, nextTabId)
         }
     }
 

@@ -1,6 +1,8 @@
 package com.comst19.dambom.feature.web
 
 import androidx.lifecycle.SavedStateHandle
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_TITLE_LENGTH
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_URL_LENGTH
 import com.comst19.dambom.core.domain.model.UnsupportedReason
 import com.comst19.dambom.feature.web.contract.MAX_WEB_TABS
 import com.comst19.dambom.feature.web.contract.RecentPage
@@ -55,15 +57,22 @@ internal fun SavedStateHandle.persist(
     state: WebUiState,
     nextTabId: Long,
 ) {
-    this[TAB_IDS_KEY] = state.tabs.map(WebTab::id).toLongArray()
-    this[TAB_TITLES_KEY] = ArrayList(state.tabs.map(WebTab::title))
-    this[TAB_URLS_KEY] = ArrayList(state.tabs.map { it.url ?: NULL_URL })
-    this[TAB_DETECTION_STATES_KEY] = ArrayList(state.tabs.map { it.detectionState.persistedValue() })
+    val tabs =
+        state.tabs.map { tab ->
+            if (tab.url != null && !tab.url.isSaveableAddress()) WebTab(id = tab.id) else tab
+        }
+    val recent = state.recentPages.filter { it.url.isSaveableAddress() }
+    this[TAB_IDS_KEY] = tabs.map(WebTab::id).toLongArray()
+    this[TAB_TITLES_KEY] = tabs.mapTo(ArrayList()) { it.title.take(MAX_MEDIA_TITLE_LENGTH) }
+    this[TAB_URLS_KEY] = tabs.mapTo(ArrayList()) { it.url ?: NULL_URL }
+    this[TAB_DETECTION_STATES_KEY] = tabs.mapTo(ArrayList()) { it.detectionState.persistedValue() }
     this[CURRENT_TAB_ID_KEY] = state.currentTabId
-    this[RECENT_TITLES_KEY] = ArrayList(state.recentPages.map(RecentPage::title))
-    this[RECENT_URLS_KEY] = ArrayList(state.recentPages.map(RecentPage::url))
+    this[RECENT_TITLES_KEY] = recent.mapTo(ArrayList()) { it.title.take(MAX_MEDIA_TITLE_LENGTH) }
+    this[RECENT_URLS_KEY] = recent.mapTo(ArrayList(), RecentPage::url)
     this[NEXT_TAB_ID_KEY] = nextTabId
 }
+
+internal fun String.isSaveableAddress(): Boolean = length <= MAX_MEDIA_URL_LENGTH
 
 private fun WebDetectionState.persistedValue(): String =
     when (this) {

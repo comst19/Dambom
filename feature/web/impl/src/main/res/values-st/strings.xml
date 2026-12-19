@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Ha ho livideo tse lemohoang</string>
     <string name="web_rescan">Skena hape</string>
     <string name="web_playback_hint">Haeba ha ho video e lemohoang, e bapala leqepheng ebe o leka hape.</string>
+    <string name="web_rescan_empty">Ha ho livideo tseo Dambom e ka li bolokang tse fumanoeng leqephe lena.</string>
     <string name="web_connection_error_title">E sitsoe ho ikopanya le sebaka sa marang-rang</string>
     <string name="web_connection_error_description">Sebaka sa marang-rang se koetse khokahano kapa ha se fumanehe marang-rang a hajoale.</string>
     <string name="web_timeout_error_title">Sebaka sa marang-rang se nka nako e telele ho araba</string>

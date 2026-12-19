@@ -148,7 +148,9 @@ internal class DetectionViewModel
                     if (result.reason == UnsupportedReason.INVALID_URL || result.reason.blocksDownload) {
                         mutableUiState.value = DetectionUiState.Unsupported(result.reason)
                     } else {
-                        appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(result.reason.messageRes())))
+                        if (result.reason in WEB_FALLBACK_ERRORS) {
+                            appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(result.reason.messageRes())))
+                        }
                         navigation.dispatch(webFallback(url, snapshotId, loadedSharedLink))
                     }
                 }
@@ -206,6 +208,8 @@ internal class DetectionViewModel
             viewModelScope.launch { navigation.dispatch(NavigationEvent.Back) }
         }
     }
+
+private val WEB_FALLBACK_ERRORS = setOf(UnsupportedReason.NETWORK_ERROR, UnsupportedReason.ACCESS_RESTRICTED)
 
 private fun webFallback(
     url: String,

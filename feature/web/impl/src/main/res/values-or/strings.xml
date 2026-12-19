@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">କୌଣସି ଚିହ୍ନଟ ହୋଇଥିବା ଭିଡିଓ ନାହିଁ</string>
     <string name="web_rescan">ପୁନର୍ବାର ସ୍କାନ୍ କରନ୍ତୁ</string>
     <string name="web_playback_hint">ଯଦି କୌଣସି ଭିଡିଓ ଚିହ୍ନଟ ହୋଇନାହିଁ, ତେବେ ଏହାକୁ ପୃଷ୍ଠାରେ ଚାଳନ କରନ୍ତୁ ଏବଂ ପୁନଃଚେଷ୍ଟା କରନ୍ତୁ।</string>
+    <string name="web_rescan_empty">କ page ଣସି ଭିଡିଓ ଯାହା Dambom ସଞ୍ଚୟ କରିପାରିବ ଏହି ପୃଷ୍ଠାରେ ମିଳିଲା ନାହିଁ |</string>
     <string name="web_connection_error_title">ସାଇଟକୁ ସଂଯୋଗ କରାଯାଇ ପାରିଲା ନାହିଁ</string>
     <string name="web_connection_error_description">ସାଇଟ୍ ସଂଯୋଗ ବନ୍ଦ କରିଛି କିମ୍ବା ସାମ୍ପ୍ରତିକ ନେଟୱାର୍କରେ ଅନୁପଲବ୍ଧ ।</string>
     <string name="web_timeout_error_title">ସାଇଟ୍ ପ୍ରତିକ୍ରିୟା କରିବାକୁ ବହୁତ ସମୟ ନେଇଥିଲା</string>

@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Keine Videos erkannt</string>
     <string name="web_rescan">Erneut scannen</string>
     <string name="web_playback_hint">Wenn kein Video erkannt wird, spielen Sie es auf der Seite ab und versuchen Sie es erneut.</string>
+    <string name="web_rescan_empty">Auf dieser Seite wurden keine Videos gefunden, die Dambom speichern kann.</string>
     <string name="web_connection_error_title">Es konnte keine Verbindung zur Site hergestellt werden</string>
     <string name="web_connection_error_description">Die Site hat die Verbindung geschlossen oder ist im aktuellen Netzwerk nicht verfügbar.</string>
     <string name="web_timeout_error_title">Die Website brauchte zu lange, um zu antworten</string>

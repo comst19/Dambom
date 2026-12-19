@@ -497,26 +497,31 @@ class DetectionViewModelTest {
         }
 
     @Test
-    fun `unsupported page automatically continues in web with the same URL`() =
+    fun `web fallback stays silent for pending media but reports connection and access errors`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val navigation = SpyNavigationDispatcher()
-            val events = AppEventBus()
-            val viewModel =
-                testDetectionViewModel(
-                    UnsupportedDetectionRepository,
-                    RecordingDownloadRepository(),
-                    navigation,
-                    events,
+            val cases =
+                mapOf(
+                    UnsupportedReason.NO_MEDIA to null,
+                    UnsupportedReason.UNSUPPORTED_FORMAT to null,
+                    UnsupportedReason.NETWORK_ERROR to R.string.detection_network_error,
+                    UnsupportedReason.ACCESS_RESTRICTED to R.string.detection_access_restricted,
                 )
-
-            viewModel.detect(SOURCE_URL)
-            advanceUntilIdle()
-
-            assertEquals(NavigationEvent.Replace(WebKey(SOURCE_URL)), navigation.dispatched.last())
-            assertEquals(
-                AppEvent.ShowSnackbar(UiText.Resource(R.string.detection_no_media)),
-                events.events.first(),
-            )
+            for ((reason, expected) in cases) {
+                val navigation = SpyNavigationDispatcher()
+                val events = AppEventBus()
+                val feedback = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) { events.events.first() }
+                val repository =
+                    object : MediaDetectionRepository {
+                        override suspend fun detect(url: String) = MediaDetectionResult.Unsupported(reason)
+                    }
+                val model = testDetectionViewModel(repository, RecordingDownloadRepository(), navigation, events)
+                model.detect(SOURCE_URL)
+                advanceUntilIdle()
+                runCurrent()
+                assertEquals(NavigationEvent.Replace(WebKey(SOURCE_URL)), navigation.dispatched.single())
+                assertEquals(expected != null, feedback.isCompleted)
+                if (expected != null) assertEquals(AppEvent.ShowSnackbar(UiText.Resource(expected)), feedback.await())
+            }
         }
 
     @Test

@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">ዝኾነ ዝተረኽበ ቪድዮ የለን</string>
     <string name="web_rescan">እንደገና ስካን ግበር</string>
     <string name="web_playback_hint">ዝኾነ ቪድዮ እንተዘይተረኺቡ ኣብቲ ገጽ ኣጻወቶ እሞ እንደገና ፈትኖ።</string>
+    <string name="web_rescan_empty">Dambom ክዕቅቦ ዝኽእል ቪድዮ ኣብዚ ገጽ ኣይተረኽበን።</string>
     <string name="web_connection_error_title">ምስቲ መርበብ ሓበሬታ ክራኸብ ኣይከኣለን</string>
     <string name="web_connection_error_description">እቲ ሳይት ነቲ ምትእስሳር ዓጽይዎ ወይ ኣብቲ ሕጂ ዘሎ መርበብ ኣይርከብን።</string>
     <string name="web_timeout_error_title">እቲ ሳይት መልሲ ንምሃብ ኣዝዩ ነዊሕ ግዜ ወሲዱሉ።</string>

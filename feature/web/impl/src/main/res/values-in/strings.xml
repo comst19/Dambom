@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Tidak ada video yang terdeteksi</string>
     <string name="web_rescan">Pindai lagi</string>
     <string name="web_playback_hint">Jika tidak ada video yang terdeteksi, putar video tersebut di halaman dan coba lagi.</string>
+    <string name="web_rescan_empty">Tidak ada video yang dapat disimpan Dambom ditemukan di halaman ini.</string>
     <string name="web_connection_error_title">Tidak dapat terhubung ke situs</string>
     <string name="web_connection_error_description">Situs menutup koneksi atau tidak tersedia di jaringan saat ini.</string>
     <string name="web_timeout_error_title">Situs ini membutuhkan waktu terlalu lama untuk merespons</string>

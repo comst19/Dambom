@@ -346,6 +346,8 @@ class WebViewModelTest {
             )
 
             viewModel.onPageStarted(id, FIRST_PAGE_URL, "Page", 2L)
+            val reloading = checkNotNull(viewModel.uiState.value.currentTab)
+            assertEquals(WebDetectionState.Idle, reloading.detectionState)
             viewModel.onPageFinished(id, FIRST_PAGE_URL, "Page", 2L)
             advanceUntilIdle()
             assertEquals(listOf(FIRST_PAGE_URL, FIRST_PAGE_URL), calls)

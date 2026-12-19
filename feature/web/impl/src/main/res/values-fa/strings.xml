@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">هیچ ویدیویی شناسایی نشده است</string>
     <string name="web_rescan">دوباره اسکن کنید</string>
     <string name="web_playback_hint">اگر ویدیویی شناسایی نشد، آن را در صفحه پخش کنید و دوباره امتحان کنید.</string>
+    <string name="web_rescan_empty">هیچ ویدیویی که Dambom بتواند ذخیره کند در این صفحه یافت نشد.</string>
     <string name="web_connection_error_title">به سایت متصل نشد</string>
     <string name="web_connection_error_description">سایت اتصال را بسته یا در شبکه فعلی در دسترس نیست.</string>
     <string name="web_timeout_error_title">پاسخ سایت خیلی طول کشید</string>

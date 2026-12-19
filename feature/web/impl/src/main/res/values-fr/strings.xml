@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Aucune vidéo détectée</string>
     <string name="web_rescan">Scannez à nouveau</string>
     <string name="web_playback_hint">Si aucune vidéo n\'est détectée, lisez-la sur la page et réessayez.</string>
+    <string name="web_rescan_empty">Aucune vidéo que Dambom peut enregistrer n\'a été trouvée sur cette page.</string>
     <string name="web_connection_error_title">Impossible de se connecter au site</string>
     <string name="web_connection_error_description">Le site a fermé la connexion ou est indisponible sur le réseau actuel.</string>
     <string name="web_timeout_error_title">Le site a mis trop de temps à répondre</string>

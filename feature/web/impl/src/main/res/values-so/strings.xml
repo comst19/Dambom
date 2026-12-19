@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Ma jiro muuqaallo la arkay</string>
     <string name="web_rescan">Mar labaad baadh</string>
     <string name="web_playback_hint">Haddii aan muuqaal la helin, ku ciyaar bogga oo isku day mar kale.</string>
+    <string name="web_rescan_empty">Ma jiro muuqaalo uu Dambom kaydin karo oo laga helay boggan.</string>
     <string name="web_connection_error_title">Laguma xidhi karo goobta</string>
     <string name="web_connection_error_description">Goobtu way xidhay xidhiidhka ama lagama heli karo shabakada hadda jirta.</string>
     <string name="web_timeout_error_title">Goobtu waxay qaadatay waqti aad u dheer in laga jawaabo</string>

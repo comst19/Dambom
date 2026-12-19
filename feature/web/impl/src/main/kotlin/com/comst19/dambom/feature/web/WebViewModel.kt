@@ -203,6 +203,7 @@ internal class WebViewModel
             pageGenerations[tabId] = generation
             updatePage(tabId, url, title)
             pageGenerations[tabId] = generation
+            updateCurrentTabIf(tabId) { it.copy(detectionState = WebDetectionState.Idle) }
             if (url?.isUnsupportedVideoService() == true) blockDownloads(tabId, UnsupportedReason.UNSUPPORTED_SERVICE)
         }
 

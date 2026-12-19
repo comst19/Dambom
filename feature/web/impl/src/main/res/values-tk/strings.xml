@@ -15,6 +15,7 @@
     <string name="web_no_detected_video">Howa çykarylan wideo ýok</string>
     <string name="web_rescan">Täzeden skanirle</string>
     <string name="web_playback_hint">Eger wideo tapylanok bolsa, ony sahypada ýatyryň we gaýtadan synanyşyň.</string>
+    <string name="web_rescan_empty">Dambom -iň ýatda saklap biljek wideolary bu sahypada tapylmady.</string>
     <string name="web_connection_error_title">Sahypa bilen baglanyşyk gazanyp bolmady</string>
     <string name="web_connection_error_description">Sahypa baglanyşygy ýapdy ýa-da häzirki torda elýeterli däl.</string>
     <string name="web_timeout_error_title">Sahypa jogap bermäge goýlan wagty artykdy</string>

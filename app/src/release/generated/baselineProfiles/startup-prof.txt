@@ -6944,7 +6944,7 @@ SPLandroidx/compose/runtime/GapComposer;->insertedGroupVirtualIndex(I)I
 SPLandroidx/compose/runtime/GapComposer;->invokeMovableContentLambda$lambda$0(Landroidx/compose/runtime/MovableContent;Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 SPLandroidx/compose/runtime/GapComposer;->invokeMovableContentLambda(Landroidx/compose/runtime/MovableContent;Landroidx/compose/runtime/PersistentCompositionLocalMap;Ljava/lang/Object;Z)V
 SPLandroidx/compose/runtime/GapComposer;->isComposing$runtime()Z
-HSPLandroidx/compose/runtime/GapComposer;->nextSlot()Ljava/lang/Object;
+SPLandroidx/compose/runtime/GapComposer;->nextSlot()Ljava/lang/Object;
 SPLandroidx/compose/runtime/GapComposer;->nextSlotForCache()Ljava/lang/Object;
 SPLandroidx/compose/runtime/GapComposer;->nodeAt(Landroidx/compose/runtime/composer/gapbuffer/SlotReader;I)Ljava/lang/Object;
 SPLandroidx/compose/runtime/GapComposer;->nodeIndexOf(IIII)I
@@ -9823,7 +9823,7 @@ SPLandroidx/compose/ui/graphics/AndroidImageBitmap_androidKt;->asAndroidBitmap(L
 SPLandroidx/compose/ui/graphics/AndroidImageBitmap_androidKt;->toBitmapConfig-1JJdX4A(I)Landroid/graphics/Bitmap$Config;
 SPLandroidx/compose/ui/graphics/AndroidImageBitmap_androidKt;->toImageConfig(Landroid/graphics/Bitmap$Config;)I
 Landroidx/compose/ui/graphics/AndroidMatrixConversions_androidKt;
-SPLandroidx/compose/ui/graphics/AndroidMatrixConversions_androidKt;->setFrom-tU-YjHk([FLandroid/graphics/Matrix;)V
+HSPLandroidx/compose/ui/graphics/AndroidMatrixConversions_androidKt;->setFrom-tU-YjHk([FLandroid/graphics/Matrix;)V
 Landroidx/compose/ui/graphics/AndroidPaint;
 SPLandroidx/compose/ui/graphics/AndroidPaint;-><clinit>()V
 SPLandroidx/compose/ui/graphics/AndroidPaint;-><init>()V
@@ -14021,7 +14021,7 @@ HSPLandroidx/compose/ui/semantics/SemanticsConfigurationKt;->getOrNull(Landroidx
 Landroidx/compose/ui/semantics/SemanticsConfigurationKt$getOrNull$1;
 SPLandroidx/compose/ui/semantics/SemanticsConfigurationKt$getOrNull$1;-><clinit>()V
 SPLandroidx/compose/ui/semantics/SemanticsConfigurationKt$getOrNull$1;-><init>()V
-SPLandroidx/compose/ui/semantics/SemanticsConfigurationKt$getOrNull$1;->invoke()Ljava/lang/Object;
+HSPLandroidx/compose/ui/semantics/SemanticsConfigurationKt$getOrNull$1;->invoke()Ljava/lang/Object;
 Landroidx/compose/ui/semantics/SemanticsInfo;
 Landroidx/compose/ui/semantics/SemanticsListener;
 Landroidx/compose/ui/semantics/SemanticsModifier;
@@ -14038,7 +14038,6 @@ HSPLandroidx/compose/ui/semantics/SemanticsNode;->emitFakeNodes(Ljava/util/List;
 HSPLandroidx/compose/ui/semantics/SemanticsNode;->fakeSemanticsNode-ypyhhiA(Landroidx/compose/ui/semantics/Role;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/semantics/SemanticsNode;
 HSPLandroidx/compose/ui/semantics/SemanticsNode;->fillOneLayerOfSemanticsWrappers(Landroidx/compose/ui/node/LayoutNode;Ljava/util/List;Z)V
 HSPLandroidx/compose/ui/semantics/SemanticsNode;->findCoordinatorToGetBounds$ui()Landroidx/compose/ui/node/NodeCoordinator;
-HSPLandroidx/compose/ui/semantics/SemanticsNode;->findSemanticsModifierNodeToGetBounds()Landroidx/compose/ui/node/SemanticsModifierNode;
 HSPLandroidx/compose/ui/semantics/SemanticsNode;->getBoundsInRoot()Landroidx/compose/ui/geometry/Rect;
 SPLandroidx/compose/ui/semantics/SemanticsNode;->getChildren$ui$default(Landroidx/compose/ui/semantics/SemanticsNode;ZZZILjava/lang/Object;)Ljava/util/List;
 HSPLandroidx/compose/ui/semantics/SemanticsNode;->getChildren$ui(ZZZ)Ljava/util/List;
@@ -15782,7 +15781,7 @@ SPLandroidx/compose/ui/unit/Constraints$Companion;->fitPrioritizingWidth-Zbe2FdA
 SPLandroidx/compose/ui/unit/Constraints$Companion;->fixed-JhjzzOo(II)J
 Landroidx/compose/ui/unit/ConstraintsKt;
 SPLandroidx/compose/ui/unit/ConstraintsKt;->Constraints$default(IIIIILjava/lang/Object;)J
-SPLandroidx/compose/ui/unit/ConstraintsKt;->Constraints(IIII)J
+HSPLandroidx/compose/ui/unit/ConstraintsKt;->Constraints(IIII)J
 SPLandroidx/compose/ui/unit/ConstraintsKt;->bitsNeedForSizeUnchecked(I)I
 SPLandroidx/compose/ui/unit/ConstraintsKt;->constrain-4WqzIAM(JJ)J
 SPLandroidx/compose/ui/unit/ConstraintsKt;->constrain-N9IONVI(JJ)J
@@ -17613,6 +17612,7 @@ Landroidx/emoji2/text/EmojiCompat$GlyphChecker;
 Landroidx/emoji2/text/EmojiCompat$InitCallback;
 SPLandroidx/emoji2/text/EmojiCompat$InitCallback;-><init>()V
 Landroidx/emoji2/text/EmojiCompat$ListenerDispatcher;
+SPLandroidx/emoji2/text/EmojiCompat$ListenerDispatcher;-><init>(Landroidx/emoji2/text/EmojiCompat$InitCallback;I)V
 SPLandroidx/emoji2/text/EmojiCompat$ListenerDispatcher;-><init>(Ljava/util/Collection;ILjava/lang/Throwable;)V
 SPLandroidx/emoji2/text/EmojiCompat$ListenerDispatcher;->run()V
 Landroidx/emoji2/text/EmojiCompat$MetadataRepoLoader;
@@ -23070,6 +23070,7 @@ SPLkotlinx/coroutines/CancellableContinuationImpl;-><init>(Lkotlin/coroutines/Co
 SPLkotlinx/coroutines/CancellableContinuationImpl;->callCancelHandler(Lkotlinx/coroutines/CancelHandler;Ljava/lang/Throwable;)V
 SPLkotlinx/coroutines/CancellableContinuationImpl;->callSegmentOnCancellation(Lkotlinx/coroutines/internal/Segment;Ljava/lang/Throwable;)V
 SPLkotlinx/coroutines/CancellableContinuationImpl;->cancel(Ljava/lang/Throwable;)Z
+SPLkotlinx/coroutines/CancellableContinuationImpl;->cancelCompletedResult$kotlinx_coroutines_core(Ljava/lang/Object;Ljava/lang/Throwable;)V
 SPLkotlinx/coroutines/CancellableContinuationImpl;->cancelLater(Ljava/lang/Throwable;)Z
 SPLkotlinx/coroutines/CancellableContinuationImpl;->completeResume(Ljava/lang/Object;)V
 SPLkotlinx/coroutines/CancellableContinuationImpl;->detachChild$kotlinx_coroutines_core()V

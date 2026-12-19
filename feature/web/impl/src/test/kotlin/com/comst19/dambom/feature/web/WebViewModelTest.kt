@@ -1,6 +1,7 @@
 package com.comst19.dambom.feature.web
 
 import androidx.lifecycle.SavedStateHandle
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
@@ -389,6 +390,43 @@ class WebViewModelTest {
                     ?.single()
                     ?.thumbnailUrl,
             )
+        }
+
+    @Test
+    fun `inline playlist reaches the result snapshot once without fetching a blob url`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            var inspections = 0
+            val repository =
+                object : MediaDetectionRepository {
+                    override suspend fun detect(url: String) = error("Unexpected network lookup")
+
+                    override suspend fun detectInlineHls(
+                        playlist: InlineHls,
+                        headers: Map<String, String>,
+                    ): MediaDetectionResult {
+                        inspections++
+                        val candidate =
+                            MediaCandidate("id", playlist.url, "", "application/x-mpegURL", null, inlineHls = playlist)
+                        return MediaDetectionResult.Success("", listOf(candidate))
+                    }
+                }
+            val navigation = SpyNavigationDispatcher()
+            val snapshots = MediaDetectionSnapshots()
+            val viewModel = WebViewModel(repository, navigation, SavedStateHandle(), snapshots)
+            val tab = viewModel.uiState.value.currentTabId
+            viewModel.onPageStarted(tab, FIRST_PAGE_URL, "Page", 7L)
+            val playlist =
+                checkNotNull(InlineHls.parse("#EXTM3U\n#EXTINF:2,\nhttps://example.org/a.jpg\n#EXT-X-ENDLIST"))
+            val request = MediaResourceRequest(playlist.url, inlineHls = playlist)
+            viewModel.onMediaRequest(tab, 6L, request)
+            repeat(2) { viewModel.onMediaRequest(tab, 7L, request) }
+            advanceUntilIdle()
+            viewModel.openDetectedMedia()
+            advanceUntilIdle()
+            val key = (navigation.dispatched.single() as NavigationEvent.Navigate).key as DetectionResultKey
+            assertEquals(1, inspections)
+            val snapshot = snapshots.get(checkNotNull(key.snapshotId), key.url)
+            assertEquals(playlist, snapshot?.candidates?.single()?.inlineHls)
         }
 
     @Test

@@ -354,17 +354,25 @@ internal class WebViewModel
                 val tab = uiState.value.tabs.firstOrNull { it.id == tabId } ?: return@launch
                 val media = mediaByTab.getOrPut(tabId, ::WebMediaCandidates)
                 if (!media.claim(request)) return@launch
-                val result =
-                    if (request.url.hasVideoFileExtension()) {
-                        directMediaResult(request, tab.title)
-                    } else {
-                        probeSlots.withPermit { mediaDetectionRepository.detectRequest(request.url, request.headers) }
-                    }
+                val result = detectMediaRequest(request, tab.title)
                 if (pageGenerations[tabId] != generation || tabId in blockedTabs) return@launch
                 applyMediaProbe(tabId, request.url, media, result)
                 if (result is MediaDetectionResult.Success) openPostMediaIfReady(tabId)
             }
         }
+
+        private suspend fun detectMediaRequest(
+            request: MediaResourceRequest,
+            title: String,
+        ): MediaDetectionResult =
+            if (request.url.hasVideoFileExtension()) {
+                directMediaResult(request, title)
+            } else {
+                probeSlots.withPermit {
+                    request.inlineHls?.let { mediaDetectionRepository.detectInlineHls(it, request.headers) }
+                        ?: mediaDetectionRepository.detectRequest(request.url, request.headers)
+                }
+            }
 
         private fun applyMediaProbe(
             tabId: Long,

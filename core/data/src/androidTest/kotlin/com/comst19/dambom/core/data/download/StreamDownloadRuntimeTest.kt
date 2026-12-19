@@ -15,6 +15,7 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.network.header.mediaRequestClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -36,6 +37,14 @@ import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(AndroidJUnit4::class)
 class StreamDownloadRuntimeTest {
+    @Test
+    fun localHlsPlaylistWithRemoteSegmentsBecomesPlayableMp4() {
+        val baseUrl = InstrumentationRegistry.getArguments().getString("inlineHlsFixtureBaseUrl")
+        assumeTrue(baseUrl != null)
+        val text = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:5,\n$baseUrl/segment.jpg\n#EXT-X-ENDLIST\n"
+        verifyStream("inline", "application/vnd.apple.mpegurl", fixtureBaseUrl = baseUrl, playlist = InlineHls.parse(text))
+    }
+
     @Test
     fun cancelledPreparationCanResumeAndCleanCache() =
         runBlocking {
@@ -249,6 +258,7 @@ class StreamDownloadRuntimeTest {
         mimeType: String,
         height: Int? = null,
         fixtureBaseUrl: String? = InstrumentationRegistry.getArguments().getString("streamFixtureBaseUrl"),
+        playlist: InlineHls? = null,
         verifyOutput: (File) -> Unit = {},
         verifyFrames: (MediaMetadataRetriever) -> Unit = {},
     ) = runBlocking {
@@ -280,11 +290,12 @@ class StreamDownloadRuntimeTest {
                 }.build()
         try {
             var receivedBytes = 0L
+            if (playlist != null) store.playlistFile(id).writeText(playlist.text)
             val startedAt = SystemClock.elapsedRealtime()
             withTimeout(90_000) {
                 StreamDownloadEngine(context, client, store).download(
                     id,
-                    "$baseUrl/$path",
+                    playlist?.url ?: "$baseUrl/$path",
                     mimeType,
                     mapOf("Cookie" to "fixture=session"),
                     output,

@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSpec
+import com.comst19.dambom.core.domain.model.InlineHls
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -20,6 +21,21 @@ import java.net.InetAddress
 @Config(sdk = [35])
 @OptIn(UnstableApi::class)
 class OkHttpMediaPreviewDataSourceFactoryTest {
+    @Test
+    fun `preview reads the local playlist without a network request`() {
+        val playlist = checkNotNull(InlineHls.parse("#EXTM3U\n#EXTINF:2,\nhttps://example.org/a.jpg\n#EXT-X-ENDLIST"))
+        val factory = OkHttpMediaPreviewDataSourceFactory(OkHttpClient())
+        val source = factory.create(playlist.url, emptyMap(), playlist.text).createDataSource()
+        try {
+            source.open(DataSpec(Uri.parse(playlist.url)))
+            val buffer = ByteArray(1024)
+            val count = source.read(buffer, 0, buffer.size)
+            assertEquals(playlist.text, buffer.decodeToString(0, count))
+        } finally {
+            source.close()
+        }
+    }
+
     @Test
     fun `cross origin redirect strips cookie and authorization while keeping user agent`() {
         MockWebServer().use { first ->

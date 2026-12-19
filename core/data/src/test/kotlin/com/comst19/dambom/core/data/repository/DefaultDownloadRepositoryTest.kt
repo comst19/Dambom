@@ -17,6 +17,7 @@ import com.comst19.dambom.core.database.download.DownloadTaskDao
 import com.comst19.dambom.core.database.download.DownloadTaskEntity
 import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadStatus
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -711,6 +712,44 @@ class DefaultDownloadRepositoryTest {
             ioDispatcher = StandardTestDispatcher(testScheduler),
             privateVideoSession = PrivateVideoSession(),
         )
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class InlinePlaylistQueueTest {
+    @Test
+    fun `inline playlist survives enqueue but is removed on duplicate and deletion`() =
+        runTest {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val store = DownloadFileStore(context)
+            val database =
+                Room
+                    .inMemoryDatabaseBuilder(context, DambomDatabase::class.java)
+                    .allowMainThreadQueries()
+                    .build()
+            val repository =
+                DefaultDownloadRepository(
+                    database.downloadTaskDao(),
+                    RecordingScheduler(),
+                    store,
+                    StandardTestDispatcher(testScheduler),
+                    PrivateVideoSession(),
+                )
+            val playlist =
+                checkNotNull(InlineHls.parse("#EXTM3U\n#EXTINF:2,\nhttps://example.org/a.jpg\n#EXT-X-ENDLIST"))
+            val request =
+                testRequest().copy(url = playlist.url, mimeType = "application/x-mpegURL", inlineHls = playlist)
+            try {
+                assertEquals(1, repository.enqueue(listOf(request)).addedCount)
+                assertEquals(1, repository.enqueue(listOf(request.copy(id = "duplicate"))).duplicateCount)
+                assertEquals(false, store.playlistFile("duplicate").exists())
+                assertEquals(playlist.text, store.playlistFile(request.id).readText())
+                repository.delete(request.id)
+                assertEquals(false, store.playlistFile(request.id).exists())
+            } finally {
+                database.close()
+            }
+        }
 }
 
 private class RecordingScheduler : DownloadWorkScheduler {

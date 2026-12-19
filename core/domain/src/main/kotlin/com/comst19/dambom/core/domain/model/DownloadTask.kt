@@ -10,6 +10,7 @@ data class DownloadRequest(
     val quality: String = ORIGINAL_QUALITY,
     val requestHeaders: Map<String, String> = emptyMap(),
     val videoHeight: Int? = null,
+    val inlineHls: InlineHls? = null,
 )
 
 data class DownloadTask(

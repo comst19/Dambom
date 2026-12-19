@@ -1,6 +1,8 @@
 package com.comst19.dambom.feature.web.webview
 
 import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,6 +22,60 @@ import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class WebMediaObserverRuntimeTest {
+    @Test
+    fun blobHlsResponsesReachNativeAndRemainReadableByThePlayer() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val found = CopyOnWriteArrayList<MediaResourceRequest>()
+        val ready = CountDownLatch(3)
+        lateinit var view: WebView
+        instrumentation.runOnMainSync {
+            view = WebView(instrumentation.targetContext)
+            view.settings.javaScriptEnabled = true
+            installWebMediaObserver(view, 1L, AtomicLong(7L)) { _, _, request ->
+                found.add(request)
+                ready.countDown()
+            }
+            val html =
+                """
+                <script>
+                const playlist = name => '#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,\nhttps://example.org/' + name + '.jpg\n#EXT-X-ENDLIST';
+                const make = name => URL.createObjectURL(new Blob([playlist(name)], {type:'application/vnd.apple.mpegurl'}));
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', make('xhr'));
+                xhr.onload = async () => {
+                  const response = await fetch(make('fetch'));
+                  if (xhr.responseText === playlist('xhr') && await response.text() === playlist('fetch')) {
+                    const video = document.createElement('video');
+                    video.src = 'https://example.org/ok.mp4';
+                    video.preload = 'none';
+                    document.body.append(video);
+                  }
+                };
+                xhr.send();
+                </script>
+                """.trimIndent()
+            view.webViewClient =
+                object : WebViewClient() {
+                    override fun shouldInterceptRequest(
+                        view: WebView,
+                        request: WebResourceRequest,
+                    ): WebResourceResponse {
+                        val body = if (request.isForMainFrame) "<body>$html</body>" else ""
+                        return WebResourceResponse("text/html", "UTF-8", body.byteInputStream())
+                    }
+                }
+            view.loadUrl("https://fixture.example/")
+        }
+        try {
+            assertTrue("Expected XHR, fetch and DOM, got " + found.size, ready.await(10, TimeUnit.SECONDS))
+            assertTrue(found.any { it.inlineHls?.text?.contains("/xhr.jpg") == true })
+            assertTrue(found.any { it.inlineHls?.text?.contains("/fetch.jpg") == true })
+            assertTrue(found.any { it.url == "https://example.org/ok.mp4" })
+        } finally {
+            instrumentation.runOnMainSync { view.destroy() }
+        }
+    }
+
     @Test
     fun encryptedMediaEventReachesNativeOnceEvenWithBlobSource() {
         val baseUrl = InstrumentationRegistry.getArguments().getString("streamFixtureBaseUrl")

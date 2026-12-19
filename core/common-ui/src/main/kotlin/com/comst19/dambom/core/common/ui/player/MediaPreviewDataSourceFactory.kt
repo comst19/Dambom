@@ -6,5 +6,6 @@ fun interface MediaPreviewDataSourceFactory {
     fun create(
         mediaUrl: String,
         requestHeaders: Map<String, String>,
+        playlistText: String?,
     ): DataSource.Factory
 }

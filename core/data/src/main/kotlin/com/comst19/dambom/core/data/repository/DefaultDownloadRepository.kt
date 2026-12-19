@@ -183,7 +183,7 @@ class DefaultDownloadRepository
                 var addedCount = 0
                 var duplicateCount = 0
                 requests.distinctBy { it.url to it.quality }.forEach { request ->
-                    val inserted = dao.insert(request.toEntity(System.currentTimeMillis()))
+                    val inserted = insertDownload(request)
                     if (inserted == INSERT_IGNORED) duplicateCount++ else addedCount++
                 }
                 if (addedCount > 0) {
@@ -193,6 +193,24 @@ class DefaultDownloadRepository
                 }
                 EnqueueDownloadsResult(addedCount, duplicateCount)
             }
+
+        private suspend fun insertDownload(request: DownloadRequest): Long {
+            val entity = request.toEntity(System.currentTimeMillis())
+            val playlist = request.inlineHls ?: return dao.insert(entity)
+            require(playlist.url == request.url)
+            val file = fileStore.playlistFile(request.id)
+            return if (file.createNewFile()) {
+                var inserted = false
+                try {
+                    file.writeText(playlist.text)
+                    dao.insert(entity).also { inserted = it != INSERT_IGNORED }
+                } finally {
+                    if (!inserted) file.delete()
+                }
+            } else {
+                INSERT_IGNORED
+            }
+        }
 
         override suspend fun pause(id: String) {
             dao.pause(id, System.currentTimeMillis())

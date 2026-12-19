@@ -21,7 +21,9 @@ internal fun createCandidatePreviewPlayer(
             if (candidate != null) {
                 previewDataSourceFactory?.let { factory ->
                     setMediaSourceFactory(
-                        DefaultMediaSourceFactory(factory.create(candidate.url, candidate.requestHeaders)),
+                        DefaultMediaSourceFactory(
+                            factory.create(candidate.url, candidate.requestHeaders, candidate.inlineHls?.text),
+                        ),
                     )
                 }
                 candidate.videoHeight?.let { height ->

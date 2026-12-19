@@ -31,6 +31,18 @@ class WebMediaMessageTest {
     }
 
     @Test
+    fun `inline playlists are bounded and scoped to the document`() {
+        val payload = "HLS\n$PAGE_URL\n#EXTM3U\n#EXTINF:2,\nhttps://example.com/segment.jpg\n#EXT-X-ENDLIST"
+        val request = checkNotNull(parseWebMediaMessage(payload, PAGE_URL, true))
+        assertEquals(payload.substringAfter("$PAGE_URL\n"), request.inlineHls?.text)
+        assertEquals(request.url, parseWebMediaMessage(payload, PAGE_URL, true)?.url)
+        assertNull(parseWebMediaMessage(payload, "$PAGE_URL/other", true))
+        assertNull(parseWebMediaMessage(payload.replace("#EXTM3U", "html"), PAGE_URL, true))
+        assertNull(parseWebMediaMessage(payload + "x".repeat(524_288), PAGE_URL, true))
+        assertNull(parseWebMediaMessage(payload.replace(PAGE_URL, "file:///local"), PAGE_URL, false))
+    }
+
+    @Test
     fun `protection messages require a boolean and still reject a stale page`() {
         val protected = JSONObject(message()).put("protected", true).toString()
         assertEquals(true, parseWebMediaMessage(protected, PAGE_URL, true)?.isProtected)

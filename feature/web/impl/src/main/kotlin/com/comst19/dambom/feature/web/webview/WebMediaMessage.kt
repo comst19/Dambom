@@ -1,11 +1,40 @@
 package com.comst19.dambom.feature.web.webview
 
 import com.comst19.dambom.core.common.net.isHttpUrl
+import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaResourceRequest
 import org.json.JSONObject
 import java.net.URI
 
 internal fun parseWebMediaMessage(
+    message: String?,
+    currentPageUrl: String?,
+    isMainFrame: Boolean,
+): MediaResourceRequest? {
+    if (message != null && message.startsWith(HLS_PREFIX)) {
+        return parseInlinePlaylist(message, currentPageUrl, isMainFrame)
+    }
+    return parseMediaMetadata(message, currentPageUrl, isMainFrame)
+}
+
+private fun parseInlinePlaylist(
+    message: String,
+    currentPageUrl: String?,
+    isMainFrame: Boolean,
+): MediaResourceRequest? {
+    val start = HLS_PREFIX.length
+    val end = message.indexOf('\n', startIndex = start)
+    if (end !in start..(MAX_MEDIA_URL_LENGTH + start) || message.length - end - 1 > InlineHls.MAX_BYTES) return null
+    val page = message.substring(start, end).validatedMediaUrl()
+    val belongsToPage = !isMainFrame || page?.substringBefore('#') == currentPageUrl?.substringBefore('#')
+    return if (page != null && belongsToPage) {
+        InlineHls.parse(message.substring(end + 1))?.let { MediaResourceRequest(it.url, inlineHls = it) }
+    } else {
+        null
+    }
+}
+
+private fun parseMediaMetadata(
     message: String?,
     currentPageUrl: String?,
     isMainFrame: Boolean,
@@ -33,6 +62,7 @@ private fun String.validatedMediaUrl(): String? =
             runCatching { URI(value).rawUserInfo == null }.getOrDefault(false)
     }
 
+private const val HLS_PREFIX = "HLS\n"
 private const val MAX_MEDIA_TITLE_LENGTH = 512
 private const val MAX_MEDIA_URL_LENGTH = 8_192
 private const val MAX_MEDIA_MESSAGE_LENGTH = 16_384

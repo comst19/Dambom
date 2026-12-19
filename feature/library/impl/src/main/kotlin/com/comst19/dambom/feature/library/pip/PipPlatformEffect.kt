@@ -112,12 +112,13 @@ internal fun PipPlatformEffect(
     )
 }
 
-private class ComponentActivityPipPlatform(
+internal class ComponentActivityPipPlatform(
     private val activity: ComponentActivity,
 ) : PipPlatform {
     override val apiLevel: Int = Build.VERSION.SDK_INT
 
     override fun setParams(params: PipPlatformParams) {
+        if (activity.isFinishing || activity.isDestroyed) return
         activity.setPictureInPictureParams(params.toCompat())
     }
 

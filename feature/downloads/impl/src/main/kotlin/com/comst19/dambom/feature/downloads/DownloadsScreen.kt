@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,6 +34,7 @@ import com.comst19.dambom.feature.downloads.component.DownloadTaskActions
 import com.comst19.dambom.feature.downloads.component.DownloadsActions
 import com.comst19.dambom.feature.downloads.component.DownloadsContent
 import com.comst19.dambom.feature.downloads.component.DownloadsNavigationActions
+import com.comst19.dambom.feature.downloads.contract.DownloadsSnapshot
 import com.comst19.dambom.feature.downloads.contract.DownloadsUiState
 import com.comst19.dambom.feature.downloads.contract.DownloadsViewMode
 import kotlinx.collections.immutable.persistentListOf
@@ -43,10 +45,8 @@ internal fun DownloadsRoute(
     viewModel: DownloadsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    DownloadsScreen(
-        uiState = uiState,
-        canDownload = networkAccess.canDownload,
-        actions =
+    val actions =
+        remember(viewModel) {
             DownloadsActions(
                 navigation =
                     DownloadsNavigationActions(
@@ -66,8 +66,9 @@ internal fun DownloadsRoute(
                         onPauseAll = viewModel::pauseAll,
                         onResumeAll = viewModel::resumeAll,
                     ),
-            ),
-    )
+            )
+        }
+    DownloadsScreen(uiState, networkAccess.canDownload, actions)
 }
 
 @Composable
@@ -78,7 +79,7 @@ internal fun DownloadsScreen(
 ) {
     AppScreen(
         topBar = {
-            DownloadsTopBar(uiState, actions)
+            DownloadsTopBar(uiState.queue.tasks.isNotEmpty(), uiState.viewMode, actions.navigation)
         },
     ) { innerPadding ->
         Box(
@@ -105,11 +106,13 @@ private fun DownloadsScreenPreview() {
         DownloadsScreen(
             uiState =
                 DownloadsUiState(
-                    tasks =
-                        persistentListOf(
-                            previewTask("1", DownloadStatus.DOWNLOADING, 0.62f),
-                            previewTask("2", DownloadStatus.QUEUED, 0f),
-                            previewTask("3", DownloadStatus.PAUSED, 0.2f),
+                    queue =
+                        DownloadsSnapshot(
+                            persistentListOf(
+                                previewTask("1", DownloadStatus.DOWNLOADING, 0.62f),
+                                previewTask("2", DownloadStatus.QUEUED, 0f),
+                                previewTask("3", DownloadStatus.PAUSED, 0.2f),
+                            ),
                         ),
                 ),
             canDownload = NetworkAccessState(NetworkConnection.UNMETERED).canDownload,
@@ -141,13 +144,14 @@ private fun DownloadsScreenPreview() {
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun DownloadsTopBar(
-    uiState: DownloadsUiState,
-    actions: DownloadsActions,
+    hasTasks: Boolean,
+    viewMode: DownloadsViewMode,
+    actions: DownloadsNavigationActions,
 ) {
     TopAppBar(
         title = { Text(stringResource(R.string.downloads_title)) },
         navigationIcon = {
-            IconButton(onClick = actions.navigation.onBack) {
+            IconButton(onClick = actions.onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = stringResource(R.string.downloads_back),
@@ -155,11 +159,12 @@ private fun DownloadsTopBar(
             }
         },
         actions = {
-            if (uiState.tasks.isNotEmpty()) {
+            if (hasTasks) {
+                val isGrid = viewMode == DownloadsViewMode.GRID
                 IconButton(
                     onClick = {
-                        actions.navigation.onViewModeChange(
-                            if (uiState.viewMode == DownloadsViewMode.GRID) {
+                        actions.onViewModeChange(
+                            if (isGrid) {
                                 DownloadsViewMode.LIST
                             } else {
                                 DownloadsViewMode.GRID
@@ -169,14 +174,14 @@ private fun DownloadsTopBar(
                 ) {
                     Icon(
                         imageVector =
-                            if (uiState.viewMode == DownloadsViewMode.GRID) {
+                            if (isGrid) {
                                 Icons.AutoMirrored.Outlined.ViewList
                             } else {
                                 Icons.Outlined.GridView
                             },
                         contentDescription =
                             stringResource(
-                                if (uiState.viewMode == DownloadsViewMode.GRID) {
+                                if (isGrid) {
                                     R.string.downloads_view_as_list
                                 } else {
                                     R.string.downloads_view_as_grid

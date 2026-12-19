@@ -264,6 +264,37 @@ class LibraryViewModelExportTest {
             )
         }
 
+    @Test
+    fun `batch export skips a video moved to private during the previous copy and ignores a second request`() =
+        runTest(dispatcherRule.dispatcher) {
+            val first = libraryTestVideo(createSourceFile(byteArrayOf(1)).path).copy(id = "first")
+            val second = libraryTestVideo(createSourceFile(byteArrayOf(2)).path).copy(id = "second")
+            val tasks = listOf(first, second)
+            val repository = LibraryTestDownloads(tasks)
+            val output =
+                object : ByteArrayOutputStream() {
+                    override fun close() {
+                        super.close()
+                        repository.downloads.value = listOf(first, second.copy(isPrivate = true))
+                    }
+                }
+            registerFakeMediaStore(Uri.parse("content://media/external/downloads/105"), output)
+            val events = AppEventBus()
+            val viewModel = createViewModel(tasks, events = events, repository = repository)
+
+            viewModel.exportSelectedToConfiguredLocation(setOf(first.id, second.id))
+            assertTrue(viewModel.isExportingSelection.value)
+            viewModel.exportSelectedToConfiguredLocation(setOf(first.id))
+            runCurrent()
+
+            assertFalse(viewModel.isExportingSelection.value)
+            assertArrayEquals(byteArrayOf(1), output.toByteArray())
+            assertEquals(
+                AppEvent.ShowSnackbar(UiText.Resource(R.string.library_export_selected_success, listOf(1))),
+                events.events.first(),
+            )
+        }
+
     private fun createSourceFile(bytes: ByteArray): File =
         File
             .createTempFile("library-export-test", ".mp4", context.cacheDir)
@@ -295,9 +326,10 @@ class LibraryViewModelExportTest {
         settings: SettingsRepository = RecordingSettingsRepository(AppSettings()),
         events: AppEventBus = AppEventBus(),
         session: PrivateVideoSession = PrivateVideoSession(),
+        repository: LibraryTestDownloads = LibraryTestDownloads(tasks),
     ): LibraryViewModel =
         LibraryViewModel(
-            repository = LibraryTestDownloads(tasks),
+            repository = repository,
             settingsRepository = settings,
             navigation = SpyNavigationDispatcher(),
             savedStateHandle = SavedStateHandle(),

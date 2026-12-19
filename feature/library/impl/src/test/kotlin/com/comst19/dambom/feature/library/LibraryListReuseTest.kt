@@ -59,10 +59,12 @@ class LibraryListReuseTest {
             runCurrent()
             assertSame(videos, viewModel.uiState.value.videos)
             assertEquals(setOf("first"), viewModel.uiState.value.selectedIds)
+            val selectedIds = viewModel.uiState.value.selectedIds
             viewModel.setViewMode(LibraryViewMode.LIST)
             runCurrent()
             assertSame(videos, viewModel.uiState.value.videos)
             assertEquals(LibraryViewMode.LIST, viewModel.uiState.value.viewMode)
+            assertSame(selectedIds, viewModel.uiState.value.selectedIds)
             viewModel.updateQuery("second")
             runCurrent()
             assertEquals(

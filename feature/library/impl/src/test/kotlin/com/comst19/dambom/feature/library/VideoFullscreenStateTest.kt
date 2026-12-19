@@ -40,6 +40,7 @@ import java.io.File
 @Config(sdk = [35])
 class VideoFullscreenStateTest {
     @get:Rule val temporary = TemporaryFolder()
+
     @get:Rule val composeRule = createComposeRule()
 
     private lateinit var player: ExoPlayer

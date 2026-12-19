@@ -36,10 +36,19 @@ class DefaultMediaDetectionRepositoryTest {
                 .addInterceptor { chain ->
                     val request = chain.request()
                     val rewrittenUrl =
-                        if (request.url.host == FXTWITTER_HOST) {
-                            server.url(request.url.encodedPath)
-                        } else {
-                            request.url
+                        when (request.url.host) {
+                            FXTWITTER_HOST -> {
+                                server.url(request.url.encodedPath)
+                            }
+
+                            "api.vxtwitter.com" -> {
+                                check(request.url.query == null)
+                                server.url("/vx${request.url.encodedPath}")
+                            }
+
+                            else -> {
+                                request.url
+                            }
                         }
                     chain.proceed(request.newBuilder().url(rewrittenUrl).build())
                 }.build()
@@ -318,6 +327,22 @@ class DefaultMediaDetectionRepositoryTest {
         }
 
     @Test
+    fun `x mp4 paths with a codec segment retain all resolutions`() =
+        runTest {
+            server.enqueue(MockResponse().setBody(X_VIDEO_RESPONSE.replace("/vid/", "/vid/avc1/")))
+
+            val result = repository.detect("https://x.com/Example/status/869318041078820864")
+
+            result as MediaDetectionResult.Success
+            val video = result.candidates.single()
+            assertEquals(
+                listOf("720×1280 · 2176 kbps", "360×640 · 832 kbps", "180×320 · 256 kbps"),
+                video.downloadVariants.map { it.quality },
+            )
+            assertEquals(1, server.requestCount)
+        }
+
+    @Test
     fun `x post is detected by author after an id lookup returns 404`() =
         runTest {
             server.enqueue(MockResponse().setResponseCode(404))
@@ -339,12 +364,52 @@ class DefaultMediaDetectionRepositoryTest {
         }
 
     @Test
-    fun `x post stays missing when both lookups return 404`() =
+    fun `missing x post uses only its id to recover the original video and its metadata`() =
         runTest {
             server.enqueue(MockResponse().setResponseCode(404))
             server.enqueue(MockResponse().setResponseCode(404))
+            server.enqueue(MockResponse().setBody(VX_VIDEO_RESPONSE))
+
+            val result = repository.detect("https://x.com/Example/status/123456789?a=share&s=19")
+
+            assertTrue(result is MediaDetectionResult.Success)
+            result as MediaDetectionResult.Success
+            assertEquals("Example (@example)", result.pageTitle)
+            val video = result.candidates.single()
+            assertEquals("Example video", video.title)
+            assertEquals("https://video.twimg.com/vid/720x1166/post.mp4?tag=1", video.url)
+            assertEquals("https://pbs.twimg.com/post.jpg", video.thumbnailUrl)
+            assertEquals("720×1166", video.quality)
+            assertEquals("video/mp4", video.mimeType)
+            assertTrue(video.requestHeaders.isEmpty())
+            assertEquals(3, server.requestCount)
+            assertEquals("/i/status/123456789", server.takeRequest().path)
+            assertEquals("/Example/status/123456789", server.takeRequest().path)
+            val fallback = server.takeRequest()
+            assertEquals("/vx/i/status/123456789", fallback.path)
+            assertEquals(null, fallback.getHeader("Cookie"))
+            assertEquals(null, fallback.getHeader("Authorization"))
+            assertEquals(null, fallback.getHeader("Referer"))
+        }
+
+    @Test
+    fun `x post stays missing when all lookups return 404`() =
+        runTest {
+            repeat(3) { server.enqueue(MockResponse().setResponseCode(404)) }
 
             val result = repository.detect("https://x.com/Example/status/123456789")
+
+            assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA), result)
+            assertEquals(3, server.requestCount)
+        }
+
+    @Test
+    fun `web page scans keep the original x lookup paths`() =
+        runTest {
+            repeat(2) { server.enqueue(MockResponse().setResponseCode(404)) }
+            server.enqueue(MockResponse().setBody(VX_VIDEO_RESPONSE))
+
+            val result = repository.detectWebPage("https://x.com/Example/status/123456789")
 
             assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA), result)
             assertEquals(2, server.requestCount)
@@ -354,11 +419,14 @@ class DefaultMediaDetectionRepositoryTest {
     fun `x post without an author does not repeat the id lookup`() =
         runTest {
             server.enqueue(MockResponse().setResponseCode(404))
+            server.enqueue(MockResponse().setResponseCode(404))
 
             val result = repository.detect("https://x.com/i/status/123456789")
 
             assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA), result)
-            assertEquals(1, server.requestCount)
+            assertEquals(2, server.requestCount)
+            assertEquals("/i/status/123456789", server.takeRequest().path)
+            assertEquals("/vx/i/status/123456789", server.takeRequest().path)
         }
 
     @Test
@@ -423,6 +491,26 @@ class DefaultMediaDetectionRepositoryTest {
 }
 
 private const val FXTWITTER_HOST = "api.fxtwitter.com"
+private val VX_VIDEO_RESPONSE =
+    """
+    {
+      "tweetID": "123456789",
+      "text": "Example  video",
+      "possibly_sensitive": true,
+      "user_name": "Example",
+      "user_screen_name": "example",
+      "media_extended": [
+        {"type": "image", "url": "https://pbs.twimg.com/picture.jpg"},
+        {
+          "type": "video",
+          "url": "https://video.twimg.com/vid/720x1166/post.mp4?tag=1",
+          "thumbnail_url": "https://pbs.twimg.com/post.jpg",
+          "size": {"width": 720, "height": 1166}
+        }
+      ],
+      "qrt": {"media_extended": [{"type": "video", "url": "https://video.twimg.com/quote.mp4"}]}
+    }
+    """.trimIndent()
 private val X_VIDEO_RESPONSE =
     """
     {

@@ -431,6 +431,45 @@ class DetectionViewModelTest {
         }
 
     @Test
+    fun `automatic X fallback preserves sharing but explicit browsing stays manual`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val url = "https://mobile.twitter.com/user/status/123/video/1?s=20"
+            val navigation = SpyNavigationDispatcher()
+            val viewModel =
+                testDetectionViewModel(
+                    UnsupportedDetectionRepository,
+                    RecordingDownloadRepository(),
+                    navigation,
+                    AppEventBus(),
+                )
+            viewModel.detect(url, sharedLink = true)
+            advanceUntilIdle()
+            assertEquals(
+                NavigationEvent.Replace(WebKey(url, sharedLink = true, autoOpenX = true)),
+                navigation.dispatched.single(),
+            )
+            viewModel.openInWeb()
+            advanceUntilIdle()
+            assertEquals(NavigationEvent.Replace(WebKey(url, sharedLink = true)), navigation.dispatched.last())
+        }
+
+    @Test
+    fun `lost X snapshot returns to existing browser when page detection fails`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val navigation = SpyNavigationDispatcher()
+            val vm =
+                testDetectionViewModel(
+                    UnsupportedDetectionRepository,
+                    RecordingDownloadRepository(),
+                    navigation,
+                    AppEventBus(),
+                )
+            vm.detect("https://x.com/user/status/42", snapshotId = "lost")
+            advanceUntilIdle()
+            assertEquals(NavigationEvent.Back, navigation.dispatched.single())
+        }
+
+    @Test
     fun `unsupported page automatically continues in web with the same URL`() =
         runTest(mainDispatcherRule.dispatcher) {
             val navigation = SpyNavigationDispatcher()

@@ -9,4 +9,5 @@ import kotlinx.serialization.Serializable
 data class WebKey(
     val url: String? = null,
     val sharedLink: Boolean = false,
+    val autoOpenX: Boolean = false,
 ) : AppNavKey

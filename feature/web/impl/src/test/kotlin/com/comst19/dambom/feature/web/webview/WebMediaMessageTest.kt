@@ -12,6 +12,25 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class WebMediaMessageTest {
     @Test
+    fun `X media must match the current status and use a Twitter video or poster host`() {
+        val url = "https://twitter.com/author/status/42"
+        val message =
+            """
+            {"post":"https://x.com/i/status/42","urls":[
+              "https://video.twimg.com/ext_tw_video/123/vid/720.mp4",
+              "https://pbs.twimg.com/amplify_video_thumb/456/img/poster.jpg",
+              "https://pbs.twimg.com.example/ext_tw_video_thumb/789/img/poster.jpg",
+              "blob:https://x.com/123"
+            ]}
+            """.trimIndent()
+        assertEquals(setOf("x:123", "x:456"), parsePostMedia(message, url)?.keys)
+        assertNull(parsePostMedia(message, "https://x.com/i/flow/login"))
+        assertNull(parsePostMedia(message, "https://x.com/author/status/43"))
+        assertNull(parsePostMedia(message, "https://x.com.example/author/status/42"))
+        assertNull(parsePostMedia("malformed", url))
+    }
+
+    @Test
     fun `protection messages require a boolean and still reject a stale page`() {
         val protected = JSONObject(message()).put("protected", true).toString()
         assertEquals(true, parseWebMediaMessage(protected, PAGE_URL, true)?.isProtected)

@@ -64,6 +64,31 @@ class AppNavigationRestorationTest {
     private val config = AppNavigationConfig.navigation(HomeKey)
 
     @Test
+    fun `X fallback restores one browser entry under the detection result`() {
+        val url = "https://x.com/user/status/42"
+        val web = WebKey(url, autoOpenX = true)
+        lateinit var state: NavigationState
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            state = rememberNavigationState(config = config, serializersModule = AppNavigationConfig.serializersModule)
+        }
+        composeRule.runOnIdle {
+            Navigator(state).apply {
+                navigate(DetectionResultKey(url))
+                replace(web)
+                navigate(DetectionResultKey(url, snapshotId = "snapshot"))
+            }
+        }
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle {
+            Navigator(state).goBack()
+            assertEquals(web, state.currentKey)
+            Navigator(state).goBack()
+            assertEquals(HomeKey, state.currentKey)
+        }
+    }
+
+    @Test
     fun `selected tab per tab history and distinct key arguments survive recreation without resetting to home`() {
         val webKey = WebKey(url = "https://web.example.com/browse?tab=1", sharedLink = false)
         val detectionKey =

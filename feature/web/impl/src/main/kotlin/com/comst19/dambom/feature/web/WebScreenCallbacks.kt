@@ -11,6 +11,7 @@ internal data class WebScreenCallbacks(
     val onPageStarted: (Long, String?, String?, Long) -> Unit = { _, _, _, _ -> },
     val onPageFinished: (Long, String?, String?, Long) -> Unit = { _, _, _, _ -> },
     val onPageChanged: (Long, String?, String?) -> Unit = { _, _, _ -> },
+    val onXPostMedia: ((Long, Long, XPostMedia) -> Unit)? = null,
     val onMediaRequest: (Long, Long, MediaResourceRequest) -> Unit = { _, _, _ -> },
     val onScan: () -> Unit = {},
     val onOpenDetectedMedia: () -> Unit = {},

@@ -17,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -165,6 +166,31 @@ class LocalVideoFileSubscriptionsTest {
             assertFalse(file.isFile)
             assertTrue(stopped)
         }
+
+    @Test
+    fun `failed observer registration does not retain a subscription or prevent retry`() {
+        var starts = 0
+        var stops = 0
+        val file = File("video.mp4")
+        val observers =
+            LocalVideoFileObservers { directory, _ ->
+                fakeObserver(
+                    directory,
+                    onStart = {
+                        starts++
+                        check(starts > 1)
+                    },
+                    onStop = { stops++ },
+                )
+            }
+
+        assertThrows(IllegalStateException::class.java) { observers.subscribe(file) {} }
+        val unsubscribe = observers.subscribe(file) {}
+        unsubscribe()
+
+        assertEquals(2, starts)
+        assertEquals(1, stops)
+    }
 
     @Suppress("DEPRECATION")
     private fun fakeObserver(

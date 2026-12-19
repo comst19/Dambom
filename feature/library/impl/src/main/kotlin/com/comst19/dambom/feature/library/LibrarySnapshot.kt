@@ -12,6 +12,6 @@ internal class LibrarySnapshot(
             .filter { it.deletePending || (it.status == DownloadStatus.COMPLETED && it.localFilePath != null) }
             .sortedByDescending(DownloadTask::updatedAtMillis)
     val ids = videos.mapTo(hashSetOf(), DownloadTask::id)
-    val totalBytes = videos.filterNot(DownloadTask::deletePending).sumOf(DownloadTask::downloadedBytes)
+    val totalBytes = videos.sumOf { if (it.deletePending) 0L else it.downloadedBytes }
     val totalVideoCount = videos.count { !it.deletePending }
 }

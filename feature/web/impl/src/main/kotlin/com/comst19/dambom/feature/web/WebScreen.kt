@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -96,7 +97,9 @@ internal fun WebScreen(
     val webViewState = remember(currentTab.id) { mutableStateOf<WebView?>(null) }
     val historyState = remember(currentTab.id) { mutableStateOf(WebHistoryState()) }
     val navigationFailureState = remember(currentTab.id) { mutableStateOf<WebNavigationFailure?>(null) }
-    var address by rememberSaveable(currentTab.id) { mutableStateOf(currentTab.url.orEmpty()) }
+    var address by rememberSaveable(currentTab.id, stateSaver = addressSaver) {
+        mutableStateOf(currentTab.url.orEmpty())
+    }
     val focusManager = LocalFocusManager.current
 
     LaunchedEffect(currentTab.url) {
@@ -192,3 +195,9 @@ private fun ColumnScope.WebTabContent(
         )
     }
 }
+
+private val addressSaver =
+    Saver<String, String>(
+        save = { it.takeIf(String::isSaveableAddress).orEmpty() },
+        restore = { it },
+    )

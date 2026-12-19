@@ -93,6 +93,17 @@ class WebMediaCandidatesTest {
         assertEquals("Updated", media.candidates.first().title)
         assertEquals("Video 0", snapshot.first().title)
     }
+
+    @Test
+    fun `long browsing retains only a bounded history while keeping recent duplicates suppressed`() {
+        val media = WebMediaCandidates()
+
+        fun request(index: Int) = MediaResourceRequest("https://example.com/$index.m3u8")
+        repeat(4_096) { assertTrue(media.claim(request(it))) }
+        assertFalse(media.claim(request(4_095)))
+        assertTrue(media.claim(request(0)))
+        assertFalse(media.claim(request(0)))
+    }
 }
 
 private fun candidate(index: Int) =

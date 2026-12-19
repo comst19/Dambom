@@ -32,6 +32,7 @@ import com.comst19.dambom.core.designsystem.DambomShapes
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.feature.downloads.R
+import com.comst19.dambom.feature.downloads.contract.DownloadsSnapshot
 import com.comst19.dambom.feature.downloads.contract.DownloadsUiState
 import com.comst19.dambom.feature.downloads.contract.DownloadsViewMode
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -71,30 +72,10 @@ internal fun DownloadsContent(
     canDownload: Boolean,
     actions: DownloadsActions,
 ) {
-    if (uiState.tasks.isEmpty()) {
-        EmptyDownloads(actions.navigation.onOpenLibrary)
-    } else if (uiState.viewMode == DownloadsViewMode.GRID) {
-        DownloadGrid(
-            uiState = uiState,
-            canDownload = canDownload,
-            onPause = actions.task.onPause,
-            onResume = actions.task.onResume,
-            onCancel = actions.task.onCancel,
-            onRetry = actions.task.onRetry,
-            onPauseAll = actions.queue.onPauseAll,
-            onResumeAll = actions.queue.onResumeAll,
-        )
-    } else {
-        DownloadList(
-            uiState = uiState,
-            canDownload = canDownload,
-            onPause = actions.task.onPause,
-            onResume = actions.task.onResume,
-            onCancel = actions.task.onCancel,
-            onRetry = actions.task.onRetry,
-            onPauseAll = actions.queue.onPauseAll,
-            onResumeAll = actions.queue.onResumeAll,
-        )
+    when {
+        uiState.queue.tasks.isEmpty() -> EmptyDownloads(actions.navigation.onOpenLibrary)
+        uiState.viewMode == DownloadsViewMode.GRID -> DownloadGrid(uiState.queue, canDownload, actions)
+        else -> DownloadList(uiState.queue, canDownload, actions)
     }
 }
 
@@ -125,14 +106,9 @@ private fun EmptyDownloads(onOpenLibrary: () -> Unit) {
 
 @Composable
 private fun DownloadGrid(
-    uiState: DownloadsUiState,
+    queue: DownloadsSnapshot,
     canDownload: Boolean,
-    onPause: (String) -> Unit,
-    onResume: (String) -> Unit,
-    onCancel: (String) -> Unit,
-    onRetry: (String) -> Unit,
-    onPauseAll: () -> Unit,
-    onResumeAll: () -> Unit,
+    actions: DownloadsActions,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(MIN_DOWNLOAD_CARD_WIDTH),
@@ -142,11 +118,11 @@ private fun DownloadGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            DownloadSummary(uiState, canDownload, onPauseAll, onResumeAll)
+            DownloadSummary(queue, canDownload, actions.queue)
             Spacer(Modifier.height(12.dp))
         }
         DOWNLOAD_GROUPS.forEach { status ->
-            val tasks = uiState.tasksByStatus[status].orEmpty()
+            val tasks = queue.tasksByStatus[status].orEmpty()
             if (tasks.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     DownloadGroupTitle(status, tasks.size)
@@ -156,19 +132,11 @@ private fun DownloadGrid(
                     key = DownloadTask::id,
                     contentType = { DOWNLOAD_ITEM_CONTENT_TYPE },
                 ) { task ->
-                    val taskId = task.id
-                    DownloadGridCard(
-                        task = task,
-                        canDownload = canDownload,
-                        onPause = { onPause(taskId) },
-                        onResume = { onResume(taskId) },
-                        onCancel = { onCancel(taskId) },
-                        onRetry = { onRetry(taskId) },
-                    )
+                    DownloadTaskCard(task, DownloadsViewMode.GRID, canDownload, actions.task)
                 }
             }
         }
-        val pendingDeletions = uiState.pendingDeletionTasks
+        val pendingDeletions = queue.pendingDeletionTasks
         if (pendingDeletions.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 PendingDeletionGroupTitle(pendingDeletions.size)
@@ -178,15 +146,7 @@ private fun DownloadGrid(
                 key = DownloadTask::id,
                 contentType = { DOWNLOAD_ITEM_CONTENT_TYPE },
             ) { task ->
-                val taskId = task.id
-                DownloadGridCard(
-                    task = task,
-                    canDownload = canDownload,
-                    onPause = { onPause(taskId) },
-                    onResume = { onResume(taskId) },
-                    onCancel = { onCancel(taskId) },
-                    onRetry = { onRetry(taskId) },
-                )
+                DownloadTaskCard(task, DownloadsViewMode.GRID, canDownload, actions.task)
             }
         }
     }
@@ -194,14 +154,9 @@ private fun DownloadGrid(
 
 @Composable
 private fun DownloadList(
-    uiState: DownloadsUiState,
+    queue: DownloadsSnapshot,
     canDownload: Boolean,
-    onPause: (String) -> Unit,
-    onResume: (String) -> Unit,
-    onCancel: (String) -> Unit,
-    onRetry: (String) -> Unit,
-    onPauseAll: () -> Unit,
-    onResumeAll: () -> Unit,
+    actions: DownloadsActions,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -209,11 +164,11 @@ private fun DownloadList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            DownloadSummary(uiState, canDownload, onPauseAll, onResumeAll)
+            DownloadSummary(queue, canDownload, actions.queue)
             Spacer(Modifier.height(12.dp))
         }
         DOWNLOAD_GROUPS.forEach { status ->
-            val tasks = uiState.tasksByStatus[status].orEmpty()
+            val tasks = queue.tasksByStatus[status].orEmpty()
             if (tasks.isNotEmpty()) {
                 item { DownloadGroupTitle(status, tasks.size) }
                 listItems(
@@ -221,19 +176,11 @@ private fun DownloadList(
                     key = DownloadTask::id,
                     contentType = { DOWNLOAD_ITEM_CONTENT_TYPE },
                 ) { task ->
-                    val taskId = task.id
-                    DownloadListCard(
-                        task = task,
-                        canDownload = canDownload,
-                        onPause = { onPause(taskId) },
-                        onResume = { onResume(taskId) },
-                        onCancel = { onCancel(taskId) },
-                        onRetry = { onRetry(taskId) },
-                    )
+                    DownloadTaskCard(task, DownloadsViewMode.LIST, canDownload, actions.task)
                 }
             }
         }
-        val pendingDeletions = uiState.pendingDeletionTasks
+        val pendingDeletions = queue.pendingDeletionTasks
         if (pendingDeletions.isNotEmpty()) {
             item { PendingDeletionGroupTitle(pendingDeletions.size) }
             listItems(
@@ -241,15 +188,7 @@ private fun DownloadList(
                 key = DownloadTask::id,
                 contentType = { DOWNLOAD_ITEM_CONTENT_TYPE },
             ) { task ->
-                val taskId = task.id
-                DownloadListCard(
-                    task = task,
-                    canDownload = canDownload,
-                    onPause = { onPause(taskId) },
-                    onResume = { onResume(taskId) },
-                    onCancel = { onCancel(taskId) },
-                    onRetry = { onRetry(taskId) },
-                )
+                DownloadTaskCard(task, DownloadsViewMode.LIST, canDownload, actions.task)
             }
         }
     }
@@ -257,10 +196,9 @@ private fun DownloadList(
 
 @Composable
 private fun DownloadSummary(
-    state: DownloadsUiState,
+    state: DownloadsSnapshot,
     canDownload: Boolean,
-    onPauseAll: () -> Unit,
-    onResumeAll: () -> Unit,
+    actions: DownloadQueueActions,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -306,10 +244,10 @@ private fun DownloadSummary(
             }
             androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.canPauseAll) {
-                    OutlinedButton(onClick = onPauseAll) { Text(stringResource(R.string.downloads_pause_all)) }
+                    OutlinedButton(onClick = actions.onPauseAll) { Text(stringResource(R.string.downloads_pause_all)) }
                 }
                 if (state.canResumeAll) {
-                    Button(onClick = onResumeAll, enabled = canDownload) {
+                    Button(onClick = actions.onResumeAll, enabled = canDownload) {
                         Text(stringResource(R.string.downloads_resume_all))
                     }
                 }
@@ -319,7 +257,7 @@ private fun DownloadSummary(
 }
 
 @Composable
-private fun DownloadsUiState.summaryTitle(): String =
+private fun DownloadsSnapshot.summaryTitle(): String =
     when {
         activeCount > 0 -> stringResource(R.string.downloads_summary, activeCount)
         !tasksByStatus[DownloadStatus.QUEUED].isNullOrEmpty() -> stringResource(R.string.downloads_summary_waiting)

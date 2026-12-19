@@ -1,6 +1,8 @@
 package com.comst19.dambom.core.data.repository
 
 import com.comst19.dambom.core.common.net.hasMediaExtension
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_CANDIDATES
+import com.comst19.dambom.core.domain.model.MAX_MEDIA_URL_LENGTH
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.UnsupportedReason
@@ -13,9 +15,33 @@ internal fun parseHtmlMedia(
     val documentBaseUrl = html.documentBaseUrl(requestUrl)
     val pageTitle = html.mediaPageTitle()
 
-    val candidates = linkedMapOf<String, MediaCandidate>()
-    videoElements(html).forEach { (attributes, body) ->
-        val thumbnailUrl = attributes.attribute(POSTER_ATTRIBUTE_REGEX)?.let { resolveUrl(documentBaseUrl, it) }
+    val candidates =
+        sequence {
+            yieldAll(videoCandidates(documentBaseUrl, html, pageTitle))
+            yieldAll(embeddedCandidates(documentBaseUrl, html))
+            yieldAll(metadataCandidates(documentBaseUrl, html))
+        }.distinctBy(MediaCandidate::url)
+            .take(MAX_MEDIA_CANDIDATES)
+            .toList()
+    return if (candidates.isEmpty()) {
+        unsupported(UnsupportedReason.NO_MEDIA)
+    } else {
+        MediaDetectionResult.Success(
+            pageTitle,
+            candidates.mapIndexed { index, candidate ->
+                candidate.withHtmlPageTitle(pageTitle, index, candidates.size)
+            },
+        )
+    }
+}
+
+private fun videoCandidates(
+    baseUrl: String,
+    html: String,
+    pageTitle: String,
+): Sequence<MediaCandidate> =
+    videoElements(html).flatMap { (attributes, body) ->
+        val thumbnailUrl = attributes.attribute(POSTER_ATTRIBUTE_REGEX)?.let { resolveUrl(baseUrl, it) }
         val title =
             sequenceOf(VIDEO_TITLE_ATTRIBUTE_REGEX, ARIA_LABEL_ATTRIBUTE_REGEX)
                 .mapNotNull { attributes.attribute(it) }
@@ -25,41 +51,28 @@ internal fun parseHtmlMedia(
         val sources =
             sequenceOf(attributes.attribute(SRC_ATTRIBUTE_REGEX)) +
                 SOURCE_TAG_REGEX.findAll(body).map { it.groupValues[1] }
-        sources
-            .filterNotNull()
-            .mapNotNull { resolveUrl(documentBaseUrl, it) }
-            .forEach { mediaUrl ->
-                val filename = mediaUrl.fileTitle()
-                val candidateTitle =
-                    title.ifBlank {
-                        if (filename.isOpaqueMediaTitle()) filename else pageTitle.ifBlank { filename }
-                    }
-                candidates.putIfAbsent(
-                    mediaUrl,
-                    mediaUrl.toCandidate(candidateTitle, null, null, thumbnailUrl),
-                )
-            }
+        sources.filterNotNull().mapNotNull { resolveUrl(baseUrl, it) }.map { mediaUrl ->
+            val candidateTitle =
+                title.ifBlank {
+                    val filename = mediaUrl.fileTitle()
+                    if (filename.isOpaqueMediaTitle()) filename else pageTitle.ifBlank { filename }
+                }
+            mediaUrl.toCandidate(candidateTitle, null, null, thumbnailUrl)
+        }
     }
+
+private fun embeddedCandidates(
+    baseUrl: String,
+    html: String,
+): Sequence<MediaCandidate> {
     val embeddedText = html.replace("\\/", "/").replace("\\u002F", "/", ignoreCase = true)
-    (
+    val sources =
         MEDIA_TAG_REGEX.findAll(html).map { it.groupValues[1] } +
             DIRECT_VIDEO_REGEX.findAll(embeddedText).map { it.value }
-    ).mapNotNull { source -> resolveUrl(documentBaseUrl, source) }
+    return sources
+        .mapNotNull { resolveUrl(baseUrl, it) }
         .filter(String::hasMediaExtension)
-        .forEach { mediaUrl ->
-            candidates.putIfAbsent(mediaUrl, mediaUrl.toCandidate(mediaUrl.fileTitle(), null, null))
-        }
-    metadataCandidates(documentBaseUrl, html).forEach { candidate -> candidates.putIfAbsent(candidate.url, candidate) }
-    return if (candidates.isEmpty()) {
-        unsupported(UnsupportedReason.NO_MEDIA)
-    } else {
-        MediaDetectionResult.Success(
-            pageTitle,
-            candidates.values.mapIndexed { index, candidate ->
-                candidate.withHtmlPageTitle(pageTitle, index, candidates.size)
-            },
-        )
-    }
+        .map { it.toCandidate(it.fileTitle(), null, null) }
 }
 
 private fun videoElements(html: String): Sequence<Pair<String, String>> =
@@ -78,7 +91,13 @@ private fun videoElements(html: String): Sequence<Pair<String, String>> =
 private fun resolveUrl(
     baseUrl: String,
     source: String,
-): String? = runCatching { URI(baseUrl).resolve(source.decodeHtmlAttribute().trim()).toHttpUrlOrNull() }.getOrNull()
+): String? =
+    runCatching {
+        URI(baseUrl)
+            .resolve(source.decodeHtmlAttribute().trim())
+            .toHttpUrlOrNull()
+            ?.takeIf { it.length <= MAX_MEDIA_URL_LENGTH }
+    }.getOrNull()
 
 internal fun String.documentBaseUrl(responseUrl: String): String =
     BASE_TAG_REGEX
@@ -150,7 +169,7 @@ private const val HTML_HEX_RADIX = 16
 private fun metadataCandidates(
     baseUrl: String,
     html: String,
-): List<MediaCandidate> =
+): Sequence<MediaCandidate> =
     META_TAG_REGEX
         .findAll(html)
         .mapNotNull { match ->
@@ -162,7 +181,7 @@ private fun metadataCandidates(
             } else {
                 null
             }
-        }.toList()
+        }
 
 private val META_TAG_REGEX = Regex("<meta\\b([^<>]*)>", RegexOption.IGNORE_CASE)
 private val META_PROPERTY_REGEX = Regex("""\b(?:property|name)\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)

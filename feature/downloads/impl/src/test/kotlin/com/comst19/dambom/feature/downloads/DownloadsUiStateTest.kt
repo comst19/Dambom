@@ -19,7 +19,7 @@ import com.comst19.dambom.core.testing.MainDispatcherRule
 import com.comst19.dambom.core.testing.SpyNavigationDispatcher
 import com.comst19.dambom.feature.downloads.api.DownloadsKey
 import com.comst19.dambom.feature.downloads.component.thumbnailSource
-import com.comst19.dambom.feature.downloads.contract.DownloadsUiState
+import com.comst19.dambom.feature.downloads.contract.DownloadsSnapshot
 import com.comst19.dambom.feature.downloads.contract.DownloadsViewMode
 import com.comst19.dambom.feature.home.api.HomeKey
 import com.comst19.dambom.feature.library.api.LibraryKey
@@ -34,6 +34,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -92,12 +93,12 @@ class DownloadsUiStateTest {
     @Test
     fun `summary counts active queue and weighted progress`() {
         val state =
-            DownloadsUiState(
+            DownloadsSnapshot(
                 tasks =
                     persistentListOf(
-                        task("active", DownloadStatus.DOWNLOADING, 50L, 100L),
-                        task("queued", DownloadStatus.QUEUED, 0L, 100L),
-                        task("done", DownloadStatus.COMPLETED, 100L, 100L),
+                        downloadTestTask("active", DownloadStatus.DOWNLOADING, 50L, 100L),
+                        downloadTestTask("queued", DownloadStatus.QUEUED, 0L, 100L),
+                        downloadTestTask("done", DownloadStatus.COMPLETED, 100L, 100L),
                     ),
             )
 
@@ -105,17 +106,16 @@ class DownloadsUiStateTest {
         assertEquals(3, state.totalCount)
         assertEquals(0.5f, state.progress)
         assertTrue(state.canPauseAll)
-        assertEquals(DownloadsViewMode.GRID, state.viewMode)
     }
 
     @Test
     fun `summary progress excludes bytes with unknown expected size`() {
         val state =
-            DownloadsUiState(
+            DownloadsSnapshot(
                 tasks =
                     persistentListOf(
-                        task("known", DownloadStatus.DOWNLOADING, 25L, 100L),
-                        task("unknown", DownloadStatus.DOWNLOADING, 1_000L, null),
+                        downloadTestTask("known", DownloadStatus.DOWNLOADING, 25L, 100L),
+                        downloadTestTask("unknown", DownloadStatus.DOWNLOADING, 1_000L, null),
                     ),
             )
 
@@ -124,10 +124,10 @@ class DownloadsUiStateTest {
 
     @Test
     fun `snapshot groups preserve task order and update when copied`() {
-        val first = task("first", DownloadStatus.QUEUED, 25L, 100L)
-        val second = task("second", DownloadStatus.QUEUED, 0L, null)
-        val failed = task("failed", DownloadStatus.FAILED, 100L, 100L)
-        val state = DownloadsUiState(tasks = persistentListOf(first, failed, second))
+        val first = downloadTestTask("first", DownloadStatus.QUEUED, 25L, 100L)
+        val second = downloadTestTask("second", DownloadStatus.QUEUED, 0L, null)
+        val failed = downloadTestTask("failed", DownloadStatus.FAILED, 100L, 100L)
+        val state = DownloadsSnapshot(tasks = persistentListOf(first, failed, second))
 
         assertEquals(listOf(first, second), state.tasksByStatus[DownloadStatus.QUEUED])
         assertEquals(listOf(failed), state.tasksByStatus[DownloadStatus.FAILED])
@@ -142,18 +142,18 @@ class DownloadsUiStateTest {
 
     @Test
     fun `completed downloads disappear from the downloads screen`() {
-        val downloading = task("downloading", DownloadStatus.DOWNLOADING, 50L, 100L)
-        val paused = task("paused", DownloadStatus.PAUSED, 25L, 100L)
+        val downloading = downloadTestTask("downloading", DownloadStatus.DOWNLOADING, 50L, 100L)
+        val paused = downloadTestTask("paused", DownloadStatus.PAUSED, 25L, 100L)
 
         val state =
-            toDownloadsUiState(
+            toDownloadsSnapshot(
                 tasks =
                     listOf(
-                        task("completed", DownloadStatus.COMPLETED, 100L, 100L),
+                        downloadTestTask("completed", DownloadStatus.COMPLETED, 100L, 100L),
                         downloading,
                         paused,
                     ),
-                viewMode = DownloadsViewMode.GRID,
+                pending = emptyList(),
             )
 
         assertEquals(listOf(downloading, paused), state.tasks)
@@ -162,16 +162,16 @@ class DownloadsUiStateTest {
 
     @Test
     fun `only non completed pending deletion uses the retry cleanup section`() {
-        val normal = task("normal", DownloadStatus.DOWNLOADING, 50L, 100L)
+        val normal = downloadTestTask("normal", DownloadStatus.DOWNLOADING, 50L, 100L)
         val completedPending =
-            task("completed-pending", DownloadStatus.COMPLETED, 100L, 100L).copy(deletePending = true)
+            downloadTestTask("completed-pending", DownloadStatus.COMPLETED, 100L, 100L).copy(deletePending = true)
         val activePending =
-            task("active-pending", DownloadStatus.DOWNLOADING, 50L, 100L).copy(deletePending = true)
+            downloadTestTask("active-pending", DownloadStatus.DOWNLOADING, 50L, 100L).copy(deletePending = true)
 
         val state =
-            toDownloadsUiState(
+            toDownloadsSnapshot(
                 tasks = listOf(normal, completedPending, activePending),
-                viewMode = DownloadsViewMode.GRID,
+                pending = listOf(completedPending, activePending),
             )
 
         assertEquals(listOf(normal), state.tasksByStatus[DownloadStatus.DOWNLOADING])
@@ -184,9 +184,9 @@ class DownloadsUiStateTest {
     @Test
     fun `overlapping repository flows show a pending deletion once`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val normal = task("normal", DownloadStatus.DOWNLOADING, 50L, 100L)
+            val normal = downloadTestTask("normal", DownloadStatus.DOWNLOADING, 50L, 100L)
             val pending =
-                task("pending", DownloadStatus.DOWNLOADING, 50L, 100L).copy(deletePending = true)
+                downloadTestTask("pending", DownloadStatus.DOWNLOADING, 50L, 100L).copy(deletePending = true)
             val repository =
                 object : DownloadRepository by EmptyDownloadRepository {
                     override val downloads = flowOf(listOf(normal, pending))
@@ -203,10 +203,16 @@ class DownloadsUiStateTest {
 
             viewModel.uiState.test {
                 awaitItem()
-                val state = awaitItem()
+                val initial = awaitItem()
+                assertEquals(DownloadsViewMode.GRID, initial.viewMode)
+                val state = initial.queue
 
                 assertEquals(listOf(normal), state.tasksByStatus[DownloadStatus.DOWNLOADING])
                 assertEquals(listOf(pending), state.pendingDeletionTasks)
+                viewModel.setViewMode(DownloadsViewMode.LIST)
+                val listState = awaitItem()
+                assertEquals(DownloadsViewMode.LIST, listState.viewMode)
+                assertSame(state, listState.queue)
             }
         }
 
@@ -235,11 +241,11 @@ class DownloadsUiStateTest {
 
     @Test
     fun `thumbnails load only from completed local files`() {
-        assertNull(task("paused", DownloadStatus.PAUSED, 0L, 100L).thumbnailSource())
-        assertNull(task("downloading", DownloadStatus.DOWNLOADING, 50L, 100L).thumbnailSource())
+        assertNull(downloadTestTask("paused", DownloadStatus.PAUSED, 0L, 100L).thumbnailSource())
+        assertNull(downloadTestTask("downloading", DownloadStatus.DOWNLOADING, 50L, 100L).thumbnailSource())
         assertEquals(
             "/videos/completed.mp4",
-            task(
+            downloadTestTask(
                 id = "completed",
                 status = DownloadStatus.COMPLETED,
                 downloadedBytes = 100L,
@@ -313,7 +319,7 @@ private object FailingDownloadRepository : DownloadRepository by EmptyDownloadRe
     override suspend fun pause(id: String): Unit = error("database unavailable")
 }
 
-private fun task(
+internal fun downloadTestTask(
     id: String,
     status: DownloadStatus,
     downloadedBytes: Long,

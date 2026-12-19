@@ -74,6 +74,38 @@ class StreamManifestDetectionTest {
         }
 
     @Test
+    fun `mixed candidates keep page order and metadata when the stream probe budget runs out`() =
+        runTest {
+            MockWebServer().use { server ->
+                server.start()
+                val html =
+                    buildString {
+                        append("<video src='/first.mp4'></video>")
+                        append("<video src='/intro.m3u8' title='Intro clip' poster='/cover.jpg'></video>")
+                        append("<video src='/middle.mp4'></video>")
+                        repeat(20) { append("<video src='/missing-$it.m3u8'></video>") }
+                        append("<video src='/last.mp4'></video>")
+                    }
+                server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody(html))
+                server.enqueue(MockResponse().setBody(VOD))
+                repeat(20) { server.enqueue(MockResponse().setResponseCode(404)) }
+
+                val client = OkHttpClient()
+                val source = FxTwitterNetworkDataSource(client, Json)
+                val repository = DefaultMediaDetectionRepository(client, source, Dispatchers.IO)
+                val result = repository.detect(server.url("/page").toString()) as MediaDetectionResult.Success
+
+                assertEquals(17, server.requestCount)
+                assertEquals(
+                    listOf("/first.mp4", "/intro.m3u8", "/middle.mp4", "/last.mp4").map { server.url(it).toString() },
+                    result.candidates.map { it.url },
+                )
+                assertEquals("Intro clip", result.candidates[1].title)
+                assertEquals(server.url("/cover.jpg").toString(), result.candidates[1].thumbnailUrl)
+            }
+        }
+
+    @Test
     fun `live HLS is rejected instead of downloading a partial broadcast`() {
         val mime = "application/x-mpegURL"
         val body = VOD.replace("#EXT-X-ENDLIST", "").toResponseBody()

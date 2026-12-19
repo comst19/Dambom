@@ -57,7 +57,7 @@ class LibraryTagFilterTest {
                 query = "Trip",
                 sourceFilter = LibrarySourceFilter.WEB,
                 favoritesOnly = true,
-                selection = LibrarySelectionState(true, setOf("first", "second", "third")),
+                selection = LibrarySelectionState().selectAll(listOf("first", "second", "third")),
             )
         val tags =
             toLibraryTagState(

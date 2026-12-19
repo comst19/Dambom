@@ -52,9 +52,11 @@ internal class LocalVideoFileObservers(
                         listeners.forEach { it() }
                     },
                     mutableMapOf(),
-                ).also { watches[directory] = it }
+                ).also { newWatch ->
+                    newWatch.observer.startWatching()
+                    watches[directory] = newWatch
+                }
             watch.listeners[token] = file.name to onChange
-            if (watch.listeners.size == 1) watch.observer.startWatching()
         }
         return {
             synchronized(watches) {

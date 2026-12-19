@@ -24,40 +24,36 @@ import com.comst19.dambom.feature.downloads.R
 internal fun DownloadTask.thumbnailSource(): String? = localFilePath
 
 @Composable
-@Suppress("LongParameterList")
 internal fun DownloadActions(
+    taskId: String,
     status: DownloadStatus,
     deletePending: Boolean,
     canDownload: Boolean,
-    onPause: () -> Unit,
-    onResume: () -> Unit,
-    onCancel: () -> Unit,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
+    actions: DownloadTaskActions,
 ) {
     FlowRow(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         when {
             deletePending -> {
-                DownloadActionButton(R.string.downloads_delete_retry, onCancel)
+                DownloadActionButton(R.string.downloads_delete_retry, { actions.onCancel(taskId) })
             }
 
             status == DownloadStatus.DOWNLOADING || status == DownloadStatus.QUEUED -> {
-                DownloadActionButton(R.string.downloads_cancel, onCancel, secondary = true)
-                DownloadActionButton(R.string.downloads_pause, onPause)
+                DownloadActionButton(R.string.downloads_cancel, { actions.onCancel(taskId) }, secondary = true)
+                DownloadActionButton(R.string.downloads_pause, { actions.onPause(taskId) })
             }
 
             status == DownloadStatus.PAUSED -> {
-                DownloadActionButton(R.string.downloads_cancel, onCancel, secondary = true)
-                DownloadActionButton(R.string.downloads_resume, onResume, enabled = canDownload)
+                DownloadActionButton(R.string.downloads_cancel, { actions.onCancel(taskId) }, secondary = true)
+                DownloadActionButton(R.string.downloads_resume, { actions.onResume(taskId) }, enabled = canDownload)
             }
 
             status == DownloadStatus.FAILED -> {
-                DownloadActionButton(R.string.downloads_remove, onCancel, secondary = true)
-                DownloadActionButton(R.string.downloads_retry, onRetry, enabled = canDownload)
+                DownloadActionButton(R.string.downloads_remove, { actions.onCancel(taskId) }, secondary = true)
+                DownloadActionButton(R.string.downloads_retry, { actions.onRetry(taskId) }, enabled = canDownload)
             }
 
             else -> {}

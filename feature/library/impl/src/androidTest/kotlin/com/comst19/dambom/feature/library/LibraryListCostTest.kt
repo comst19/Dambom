@@ -20,7 +20,7 @@ class LibraryListCostTest {
             val snapshot = LibrarySnapshot(List(size, ::video))
             val base = toLibraryUiState(snapshot, selectedId = null)
             val equalVideos = base.videos.map { it.copy() }.toPersistentList()
-            val selection = LibrarySelectionState(isActive = true, selectedIds = setOf("video-0"))
+            val selection = LibrarySelectionState().toggle("video-0")
             measure(
                 size,
                 "selection",

@@ -1,5 +1,6 @@
 package com.comst19.dambom.feature.library.trim.component
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -154,16 +156,20 @@ private fun TrimPreviewTimeline(
     duration: Long,
     enabled: Boolean,
 ) {
+    val elapsedSeconds by remember(position) {
+        derivedStateOf { position.longValue / DateUtils.SECOND_IN_MILLIS }
+    }
+    val positionText = (elapsedSeconds * DateUtils.SECOND_IN_MILLIS).toTimeText()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
-            "${position.longValue.toTimeText()} / ${duration.toTimeText()}",
+            "$positionText / ${duration.toTimeText()}",
             style = MaterialTheme.typography.labelMedium,
         )
         DambomSeekBar(
-            value = if (duration > 0L) position.longValue.toFloat() / duration else 0f,
+            value = { if (duration > 0L) position.longValue.toFloat() / duration else 0f },
             enabled = enabled && duration > 0L,
             contentDescription = stringResource(R.string.trim_seek),
-            stateDescription = position.longValue.toTimeText(),
+            stateDescription = positionText,
             onValueChange = { value ->
                 position.longValue = (duration * value).toLong()
                 player.seekTo(position.longValue)

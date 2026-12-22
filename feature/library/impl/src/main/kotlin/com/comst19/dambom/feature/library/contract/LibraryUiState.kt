@@ -2,6 +2,7 @@ package com.comst19.dambom.feature.library.contract
 
 import androidx.compose.runtime.Immutable
 import com.comst19.dambom.core.domain.model.DownloadTask
+import com.comst19.dambom.core.domain.model.LibrarySort
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentListOf
@@ -21,6 +22,8 @@ internal data class LibraryUiState(
     val sourceFilter: LibrarySourceFilter = LibrarySourceFilter.ALL,
     val favoritesOnly: Boolean = false,
     val recentlyPlayedOnly: Boolean = false,
+    val watchedOnly: Boolean = false,
+    val sort: LibrarySort = LibrarySort.RECENT,
     val hasTagFilter: Boolean = false,
     val isPrivateVault: Boolean = false,
 ) {

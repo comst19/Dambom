@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ਕ੍ਰਮਬੱਧ ਕਰੋ</string>
+    <string name="library_sort_recent">ਸਭ ਤੋਂ ਨਵੇਂ</string>
+    <string name="library_sort_largest">ਸਭ ਤੋਂ ਵੱਡੇ</string>
+    <string name="library_sort_name">ਨਾਮ</string>
+    <string name="library_watched">ਦੇਖੇ ਗਏ</string>
+    <string name="library_watched_empty_title">ਕੋਈ ਦੇਖਿਆ ਗਿਆ ਵੀਡੀਓ ਨਹੀਂ</string>
+    <string name="library_sort_failure">ਕ੍ਰਮ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।</string>
+</resources>

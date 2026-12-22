@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.comst19.dambom.core.common.ui.format.formatFileSize
 import com.comst19.dambom.core.designsystem.DambomShapes
 import com.comst19.dambom.core.domain.model.DownloadTask
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.feature.library.R
 import com.comst19.dambom.feature.library.contract.LibrarySourceFilter
 import com.comst19.dambom.feature.library.contract.LibraryUiState
@@ -39,6 +40,8 @@ internal fun LibraryPane(
     modifier: Modifier,
     tagControls: @Composable () -> Unit = {},
     onRecentlyPlayedOnlyChange: (Boolean) -> Unit = {},
+    onWatchedOnlyChange: (Boolean) -> Unit = {},
+    onSortChange: (LibrarySort) -> Unit = {},
 ) {
     val header: @Composable () -> Unit = {
         LibraryPaneHeader(
@@ -47,6 +50,8 @@ internal fun LibraryPane(
             onSourceFilterChange,
             fileActions.onFavoritesOnlyChange,
             onRecentlyPlayedOnlyChange,
+            onWatchedOnlyChange,
+            onSortChange,
             tagControls,
         )
     }
@@ -54,6 +59,7 @@ internal fun LibraryPane(
         when {
             !uiState.hasVideos -> if (showInlineEmptyState) EmptyLibrary(isPrivateVault = uiState.isPrivateVault)
             uiState.query.isNotBlank() -> EmptySearchResults(uiState.query)
+            uiState.watchedOnly -> EmptyWatched()
             uiState.recentlyPlayedOnly -> EmptyRecentlyPlayed()
             uiState.favoritesOnly -> EmptyFavorites()
             else -> EmptySourceResults(hasTagFilter = uiState.hasTagFilter)
@@ -92,6 +98,8 @@ private fun LibraryPaneHeader(
     onSourceFilterChange: (LibrarySourceFilter) -> Unit,
     onFavoritesOnlyChange: (Boolean) -> Unit,
     onRecentlyPlayedOnlyChange: (Boolean) -> Unit,
+    onWatchedOnlyChange: (Boolean) -> Unit,
+    onSortChange: (LibrarySort) -> Unit,
     tagControls: @Composable () -> Unit,
 ) {
     Column {
@@ -117,6 +125,10 @@ private fun LibraryPaneHeader(
             tagControls = tagControls,
             recentlyPlayedOnly = uiState.recentlyPlayedOnly,
             onRecentlyPlayedOnlyChange = onRecentlyPlayedOnlyChange,
+            watchedOnly = uiState.watchedOnly,
+            onWatchedOnlyChange = onWatchedOnlyChange,
+            sort = uiState.sort,
+            onSortChange = onSortChange,
         )
     }
 }

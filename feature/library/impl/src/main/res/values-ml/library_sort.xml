@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">അടുക്കുക</string>
+    <string name="library_sort_recent">ഏറ്റവും പുതിയത്</string>
+    <string name="library_sort_largest">ഏറ്റവും വലുത്</string>
+    <string name="library_sort_name">പേര്</string>
+    <string name="library_watched">കണ്ടുകഴിഞ്ഞവ</string>
+    <string name="library_watched_empty_title">കണ്ടുകഴിഞ്ഞ വീഡിയോകളില്ല</string>
+    <string name="library_sort_failure">അടുക്കൽ ക്രമം സംരക്ഷിക്കാനായില്ല.</string>
+</resources>

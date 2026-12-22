@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Tertiple</string>
+    <string name="library_sort_recent">Iň täze</string>
+    <string name="library_sort_largest">Iň uly</string>
+    <string name="library_sort_name">Ady</string>
+    <string name="library_watched">Görlen</string>
+    <string name="library_watched_empty_title">Görlen wideo ýok</string>
+    <string name="library_sort_failure">Tertipleme tertibini ýatda saklap bolmady.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Сортировка</string>
+    <string name="library_sort_recent">Сначала новые</string>
+    <string name="library_sort_largest">Сначала большие</string>
+    <string name="library_sort_name">По названию</string>
+    <string name="library_watched">Просмотренные</string>
+    <string name="library_watched_empty_title">Нет просмотренных видео</string>
+    <string name="library_sort_failure">Не удалось сохранить порядок сортировки.</string>
+</resources>

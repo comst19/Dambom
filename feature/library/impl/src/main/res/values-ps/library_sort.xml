@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ترتیبول</string>
+    <string name="library_sort_recent">تر ټولو نوي</string>
+    <string name="library_sort_largest">تر ټولو لوی</string>
+    <string name="library_sort_name">نوم</string>
+    <string name="library_watched">کتل شوي</string>
+    <string name="library_watched_empty_title">هېڅ کتل شوې ویډیو نشته</string>
+    <string name="library_sort_failure">د ترتیب بڼه خوندي نه شوه.</string>
+</resources>

@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,6 +21,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.comst19.dambom.core.designsystem.DambomTheme
+import com.comst19.dambom.core.domain.model.LibrarySort
+import com.comst19.dambom.feature.library.contract.LibrarySourceFilter
 import com.comst19.dambom.feature.library.contract.LibraryUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -38,7 +44,7 @@ class LibraryContentLayoutTest {
                 DambomTheme {
                     Box(Modifier.width(280.dp).height(800.dp)) {
                         LibrarySourceFilters(
-                            selected = com.comst19.dambom.feature.library.contract.LibrarySourceFilter.ALL,
+                            selected = LibrarySourceFilter.ALL,
                             onSelected = {},
                             favoritesOnly = false,
                             onFavoritesOnlyChange = {},
@@ -56,6 +62,32 @@ class LibraryContentLayoutTest {
             .assertIsSelected()
             .performClick()
         composeRule.runOnIdle { org.junit.Assert.assertTrue(checked) }
+    }
+
+    @Test
+    fun `sort menu reports the chosen order and is disabled for recently played`() {
+        var recentlyPlayed by mutableStateOf(false)
+        var chosen: LibrarySort? = null
+        composeRule.setContent {
+            DambomTheme {
+                LibrarySourceFilters(
+                    selected = LibrarySourceFilter.ALL,
+                    onSelected = {},
+                    favoritesOnly = false,
+                    onFavoritesOnlyChange = {},
+                    recentlyPlayedOnly = recentlyPlayed,
+                    onSortChange = { chosen = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("최신순").performClick()
+        composeRule.onNodeWithText("용량 큰 순").performClick()
+        composeRule.runOnIdle {
+            assertEquals(LibrarySort.LARGEST, chosen)
+            recentlyPlayed = true
+        }
+        composeRule.onNodeWithText("최신순").assertIsNotEnabled()
     }
 
     @Test

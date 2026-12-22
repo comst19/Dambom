@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">مرتب‌سازی</string>
+    <string name="library_sort_recent">جدیدترین</string>
+    <string name="library_sort_largest">بزرگ‌ترین</string>
+    <string name="library_sort_name">نام</string>
+    <string name="library_watched">دیده‌شده</string>
+    <string name="library_watched_empty_title">هیچ ویدیوی دیده‌شده‌ای وجود ندارد</string>
+    <string name="library_sort_failure">ترتیب مرتب‌سازی ذخیره نشد.</string>
+</resources>

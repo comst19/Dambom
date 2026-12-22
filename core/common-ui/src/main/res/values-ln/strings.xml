@@ -7,4 +7,6 @@
     <string name="playback_forward">Kokende liboso 10 secondes</string>
     <string name="playback_previous">Video ya liboso</string>
     <string name="playback_next">Video oyo elandi</string>
+    <string name="hls_key_unavailable">Tokoki kobomba video oyo te mpo serveur epesi fungola ya chiffrement te.</string>
+    <string name="web_download_unavailable">Téléchargement ezali te</string>
 </resources>

@@ -20,6 +20,7 @@ internal class WebPageDetection(
     val media = WebMediaCandidates()
     var postMedia = XPostMedia()
     var scan: Job? = null
+    private var missingHlsKey = false
     private var automaticallyScanned = false
     private val probes = mutableSetOf<Job>()
 
@@ -41,7 +42,7 @@ internal class WebPageDetection(
 
             is MediaDetectionResult.Unsupported -> {
                 if (result.reason == UnsupportedReason.DRM_PROTECTED) media.rejectProtected(url)
-                if (media.count == 0 && !media.hasProtectedMedia) {
+                if (media.count == 0 && !media.hasProtectedMedia && !missingHlsKey) {
                     return if (automatic) null else WebDetectionState.NotFound(result.reason)
                 }
             }
@@ -90,8 +91,11 @@ internal class WebPageDetection(
     ): WebDetectionState? {
         when (result) {
             is MediaDetectionResult.Unsupported -> {
-                if (result.reason != UnsupportedReason.DRM_PROTECTED) return null
-                media.rejectProtected(sourceUrl)
+                when (result.reason) {
+                    UnsupportedReason.DRM_PROTECTED -> media.rejectProtected(sourceUrl)
+                    UnsupportedReason.HLS_KEY_UNAVAILABLE -> missingHlsKey = true
+                    else -> return null
+                }
             }
 
             is MediaDetectionResult.Success -> {
@@ -108,8 +112,9 @@ internal class WebPageDetection(
 
     fun detectionState(): WebDetectionState =
         when {
-            media.count > 0 -> WebDetectionState.Found(media.count, media.hasProtectedMedia)
+            media.count > 0 -> WebDetectionState.Found(media.count, media.hasProtectedMedia, missingHlsKey)
             media.hasProtectedMedia -> WebDetectionState.NotFound(UnsupportedReason.DRM_PROTECTED)
+            missingHlsKey -> WebDetectionState.NotFound(UnsupportedReason.HLS_KEY_UNAVAILABLE)
             else -> WebDetectionState.Idle
         }
 

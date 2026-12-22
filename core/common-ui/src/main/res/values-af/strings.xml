@@ -7,4 +7,6 @@
     <string name="playback_forward">Vorentoe 10 sekondes</string>
     <string name="playback_previous">Vorige video</string>
     <string name="playback_next">Volgende video</string>
+    <string name="hls_key_unavailable">Die bediener het nie die enkripsiesleutel verskaf nie. Die video kan nie gestoor word nie.</string>
+    <string name="web_download_unavailable">Aflaai nie beskikbaar nie</string>
 </resources>

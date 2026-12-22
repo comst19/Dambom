@@ -7,4 +7,6 @@
     <string name="playback_forward">ንቕድሚት 10 ካልኢት</string>
     <string name="playback_previous">ዝሓለፈ ቪድዮ</string>
     <string name="playback_next">ዝቕጽል ቪድዮ</string>
+    <string name="hls_key_unavailable">እቲ ሰርቨር መፍትሕ ምስጢራዊ ኮድ ስለ ዘይሃበ ነቲ ቪድዮ ምቕማጥ ኣይከኣልን።</string>
+    <string name="web_download_unavailable">ምውራድ ኣይተረኽበን።</string>
 </resources>

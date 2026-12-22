@@ -7,4 +7,6 @@
     <string name="playback_forward">10 ثانیې وړاندې کړئ</string>
     <string name="playback_previous">مخکنۍ ویډیو</string>
     <string name="playback_next">راتلونکې ویډیو</string>
+    <string name="hls_key_unavailable">سرور د کوډولو کیلي نه ده ورکړې، نو ویډیو نه شي خوندي کېدای.</string>
+    <string name="web_download_unavailable">ډاونلوډ شتون نلري</string>
 </resources>

@@ -7,4 +7,6 @@
     <string name="playback_forward">আগলৈ ১০ ছেকেণ্ড</string>
     <string name="playback_previous">পূৰ্বৱৰ্তী ভিডিঅ’</string>
     <string name="playback_next">পৰৱৰ্তী ভিডিঅ’</string>
+    <string name="hls_key_unavailable">ছাৰ্ভাৰে এনক্ৰিপচন কী নিদিয়াৰ বাবে ভিডিঅ’টো ছেভ কৰিব নোৱাৰি।</string>
+    <string name="web_download_unavailable">ডাউনলোড উপলব্ধ নহয়</string>
 </resources>

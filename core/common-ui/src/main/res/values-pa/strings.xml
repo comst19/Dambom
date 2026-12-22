@@ -7,4 +7,6 @@
     <string name="playback_forward">10 ਸਕਿੰਟ ਅੱਗੇ</string>
     <string name="playback_previous">ਪਿਛਲਾ ਵੀਡੀਓ</string>
     <string name="playback_next">ਅਗਲਾ ਵੀਡੀਓ</string>
+    <string name="hls_key_unavailable">ਸਰਵਰ ਨੇ ਇਨਕ੍ਰਿਪਸ਼ਨ ਕੁੰਜੀ ਨਹੀਂ ਦਿੱਤੀ, ਇਸ ਲਈ ਵੀਡੀਓ ਸੇਵ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ।</string>
+    <string name="web_download_unavailable">ਡਾਉਨਲੋਡ ਉਪਲਬਧ ਨਹੀਂ ਹੈ</string>
 </resources>

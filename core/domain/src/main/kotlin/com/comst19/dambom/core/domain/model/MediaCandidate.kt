@@ -64,6 +64,7 @@ enum class UnsupportedReason {
     UNSUPPORTED_FORMAT,
     DRM_PROTECTED,
     UNSUPPORTED_SERVICE,
+    HLS_KEY_UNAVAILABLE,
     ;
 
     val blocksDownload: Boolean

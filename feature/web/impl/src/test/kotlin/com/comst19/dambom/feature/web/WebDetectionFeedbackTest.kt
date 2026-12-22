@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,18 @@ class WebDetectionFeedbackTest {
         composeRule.runOnIdle(change)
         composeRule.mainClock.advanceTimeBy(32)
         composeRule.waitForIdle()
+    }
+
+    @Test
+    fun missingKeyExplainsWhyDownloadIsDisabledAndOtherVideosRemainAvailable() {
+        composeRule.mainClock.autoAdvance = true
+        composeRule.runOnIdle { detection.value = WebDetectionState.NotFound(UnsupportedReason.HLS_KEY_UNAVAILABLE) }
+        composeRule.onNodeWithText("서버에서 영상 키를 받을 수 없어 저장할 수 없어요.").assertIsDisplayed()
+        composeRule.onNodeWithText("다운로드할 수 없어요").assertIsNotEnabled()
+        composeRule.onNodeWithText("감지된 영상 없음").assertDoesNotExist()
+        composeRule.runOnIdle { detection.value = WebDetectionState.Found(1, hasUnavailableKey = true) }
+        composeRule.onNodeWithText("보호된 영상은 목록에서 제외했어요.").assertIsDisplayed()
+        composeRule.onNodeWithText("영상 1개 열기").assertIsEnabled()
     }
 
     @Test

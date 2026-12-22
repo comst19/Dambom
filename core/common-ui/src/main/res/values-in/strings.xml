@@ -7,4 +7,6 @@
     <string name="playback_forward">Maju 10 detik</string>
     <string name="playback_previous">Video sebelumnya</string>
     <string name="playback_next">Video berikutnya</string>
+    <string name="hls_key_unavailable">Video tidak dapat disimpan karena server tidak menyediakan kunci enkripsi.</string>
+    <string name="web_download_unavailable">Unduhan tidak tersedia</string>
 </resources>

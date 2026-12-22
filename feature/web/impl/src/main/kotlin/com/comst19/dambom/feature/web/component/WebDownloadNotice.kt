@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.comst19.dambom.core.domain.model.UnsupportedReason
 import com.comst19.dambom.feature.web.R
 import com.comst19.dambom.feature.web.contract.WebDetectionState
+import com.comst19.dambom.core.common.ui.R as CommonR
 
 @Composable
 internal fun WebDownloadNotice(
@@ -19,9 +20,12 @@ internal fun WebDownloadNotice(
     modifier: Modifier = Modifier,
 ) {
     val reason = (detectionState as? WebDetectionState.NotFound)?.reason
+    val found = detectionState as? WebDetectionState.Found
+    val hasExcludedVideos = found != null && (found.hasProtectedMedia || found.hasUnavailableKey)
     val message =
         when {
-            detectionState is WebDetectionState.Found && detectionState.hasProtectedMedia -> R.string.web_drm_excluded
+            hasExcludedVideos -> R.string.web_drm_excluded
+            reason == UnsupportedReason.HLS_KEY_UNAVAILABLE -> CommonR.string.hls_key_unavailable
             reason == UnsupportedReason.DRM_PROTECTED -> R.string.web_drm_protected
             reason == UnsupportedReason.UNSUPPORTED_SERVICE -> R.string.web_unsupported_service
             else -> return

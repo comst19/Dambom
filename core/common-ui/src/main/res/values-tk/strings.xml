@@ -7,4 +7,6 @@
     <string name="playback_forward">10 sekunt öňe sürüň</string>
     <string name="playback_previous">Öňki wideo</string>
     <string name="playback_next">Indiki wideo</string>
+    <string name="hls_key_unavailable">Serwer şifrleme açaryny bermändigi sebäpli wideony ýatda saklap bolmaýar.</string>
+    <string name="web_download_unavailable">Göçürip alyp bolmaýar</string>
 </resources>

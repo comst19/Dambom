@@ -29,6 +29,23 @@ class WebViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
     @Test
+    fun `missing inline key survives empty scans without hiding other videos`() {
+        val page = WebPageDetection(1L)
+        val reason = UnsupportedReason.HLS_KEY_UNAVAILABLE
+        val missing = MediaDetectionResult.Unsupported(reason)
+        val empty = MediaDetectionResult.Unsupported(UnsupportedReason.NO_MEDIA)
+        val expected = WebDetectionState.NotFound(reason)
+        assertEquals(expected, page.applyProbe("inline", "", missing))
+        assertEquals(expected, page.applyScan(FIRST_PAGE_URL, empty, automatic = false))
+        val direct = directMediaResult(MediaResourceRequest("https://example.com/video.mp4"), "Video")
+        val mixed = WebDetectionState.Found(1, hasUnavailableKey = true)
+        assertEquals(mixed, page.applyScan(FIRST_PAGE_URL, direct, automatic = true))
+        assertEquals(mixed, page.applyProbe("inline", "", missing))
+        val remaining = page.media.candidates.single()
+        assertEquals("https://example.com/video.mp4", remaining.url)
+    }
+
+    @Test
     fun `mixed page preserves clear downloads and the exclusion notice`() =
         runTest(mainDispatcherRule.dispatcher) {
             val navigation = SpyNavigationDispatcher()

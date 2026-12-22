@@ -6,4 +6,6 @@
     <string name="playback_forward">Forward 10 seconds</string>
     <string name="playback_previous">Previous video</string>
     <string name="playback_next">Next video</string>
+    <string name="hls_key_unavailable">This video can’t be saved because the server didn’t provide its encryption key.</string>
+    <string name="web_download_unavailable">Download unavailable</string>
 </resources>

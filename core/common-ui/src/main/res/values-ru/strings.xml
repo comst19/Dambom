@@ -7,4 +7,6 @@
     <string name="playback_forward">Вперёд на 10 секунд</string>
     <string name="playback_previous">Предыдущее видео</string>
     <string name="playback_next">Следующее видео</string>
+    <string name="hls_key_unavailable">Не удалось сохранить видео, так как сервер не предоставил ключ шифрования.</string>
+    <string name="web_download_unavailable">Загрузка недоступна</string>
 </resources>

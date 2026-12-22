@@ -9,6 +9,7 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.offline.DownloadHelper
 import com.comst19.dambom.core.domain.model.DownloadFailureReason
+import com.comst19.dambom.core.domain.model.InlineHls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -28,6 +29,29 @@ import kotlin.time.Duration.Companion.milliseconds
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class StreamDownloadEngineTest {
+    @Test
+    fun `only a missing inline key gets the key unavailable message`() {
+        val key = "https://cdn.example/key"
+        val segment = "https://cdn.example/a.jpg"
+        val text = "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"$key\"\n#EXTINF:2,\n$segment\n#EXT-X-ENDLIST"
+        val playlist = checkNotNull(InlineHls.parse(text))
+
+        fun reason(
+            url: String,
+            code: Int,
+        ): DownloadFailureReason {
+            val spec = DataSpec.Builder().setUri(url).build()
+            val http = HttpDataSource.InvalidResponseCodeException(code, null, null, emptyMap(), spec, byteArrayOf())
+            return (classifyStreamFailure(IOException(http), playlist) as StreamDownloadException).reason
+        }
+
+        assertEquals(DownloadFailureReason.HLS_KEY_UNAVAILABLE, reason(key, 404))
+        assertEquals(DownloadFailureReason.HLS_KEY_UNAVAILABLE, reason(key, 410))
+        assertEquals(DownloadFailureReason.ACCESS_RESTRICTED, reason(key, 403))
+        assertEquals(DownloadFailureReason.SERVER, reason(segment, 404))
+        assertEquals(DownloadFailureReason.SERVER, reason(key, 503))
+    }
+
     @Test
     fun `stream type comes from MIME for signed extensionless URLs`() {
         assertEquals(

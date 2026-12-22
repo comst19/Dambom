@@ -9,6 +9,7 @@ import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
 import androidx.media3.exoplayer.hls.playlist.HlsMultivariantPlaylist
 import androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser
 import com.comst19.dambom.core.common.net.isUnsupportedVideoService
+import com.comst19.dambom.core.data.media.firstKeyForProbe
 import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaVariant
@@ -39,6 +40,7 @@ internal fun streamManifestMime(
 internal data class StreamManifestInspection(
     val result: MediaDetectionResult,
     val childPlaylistUrls: List<String> = emptyList(),
+    val firstKeyUrl: String? = null,
 )
 
 internal fun detectStreamManifest(
@@ -87,6 +89,7 @@ internal fun inspectStreamManifest(
             StreamManifestInspection(
                 MediaDetectionResult.Success(url.fileTitle(), listOf(candidate)),
                 tracks.childPlaylistUrls,
+                tracks.firstKeyUrl,
             )
         }
     } catch (_: IOException) {
@@ -105,8 +108,10 @@ private fun inspectHls(
 ): ManifestTracks =
     when (val playlist = HlsPlaylistParser().parse(url.toUri(), ByteArrayInputStream(text.toByteArray()))) {
         is HlsMediaPlaylist -> {
-            val invalidSegments = url.startsWith(InlineHls.BASE_URL) && !playlist.hasUsableSegments()
+            val inline = url.startsWith(InlineHls.BASE_URL)
+            val invalidSegments = inline && !playlist.hasUsableSegments()
             ManifestTracks(
+                firstKeyUrl = playlist.firstKeyForProbe(inline),
                 reason =
                     when {
                         playlist.protectionSchemes != null -> UnsupportedReason.DRM_PROTECTED
@@ -173,6 +178,7 @@ private fun inspectDash(
 private data class ManifestTracks(
     val heights: List<Int> = emptyList(),
     val childPlaylistUrls: List<String> = emptyList(),
+    val firstKeyUrl: String? = null,
     val reason: UnsupportedReason? = null,
 )
 

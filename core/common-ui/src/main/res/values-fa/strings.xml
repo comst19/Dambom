@@ -7,4 +7,6 @@
     <string name="playback_forward">10 ثانیه به جلو</string>
     <string name="playback_previous">ویدیوی قبلی</string>
     <string name="playback_next">ویدیوی بعدی</string>
+    <string name="hls_key_unavailable">سرور کلید رمزگذاری را ارائه نکرد، بنابراین امکان ذخیره ویدیو وجود ندارد.</string>
+    <string name="web_download_unavailable">دانلود در دسترس نیست</string>
 </resources>

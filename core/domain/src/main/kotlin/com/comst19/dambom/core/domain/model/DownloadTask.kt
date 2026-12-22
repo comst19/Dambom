@@ -56,6 +56,7 @@ enum class DownloadFailureReason {
     STORAGE,
     INSUFFICIENT_STORAGE,
     SERVER,
+    HLS_KEY_UNAVAILABLE,
     UNKNOWN,
 }
 

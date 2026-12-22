@@ -37,6 +37,28 @@ class OkHttpMediaPreviewDataSourceFactoryTest {
     }
 
     @Test
+    fun `local playlist segments keep the page origin and referer`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("segment"))
+            val segmentUrl = server.url("/a.jpg").toString()
+            val playlist = checkNotNull(InlineHls.parse("#EXTM3U\n#EXTINF:2,\n$segmentUrl\n#EXT-X-ENDLIST"))
+            val headers = mapOf("Origin" to "https://page.example", "Referer" to "https://page.example/")
+            val source =
+                OkHttpMediaPreviewDataSourceFactory(OkHttpClient())
+                    .create(playlist.url, headers, playlist.text)
+                    .createDataSource()
+            try {
+                source.open(DataSpec(Uri.parse(segmentUrl)))
+            } finally {
+                source.close()
+            }
+            val request = server.takeRequest()
+            assertEquals("https://page.example", request.getHeader("Origin"))
+            assertEquals("https://page.example/", request.getHeader("Referer"))
+        }
+    }
+
+    @Test
     fun `cross origin redirect strips cookie and authorization while keeping user agent`() {
         MockWebServer().use { first ->
             MockWebServer().use { second ->

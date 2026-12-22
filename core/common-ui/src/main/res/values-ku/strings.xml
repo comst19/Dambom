@@ -7,4 +7,6 @@
     <string name="playback_forward">Ber 10 seconds</string>
     <string name="playback_previous">Vîdyoya berê</string>
     <string name="playback_next">Vîdyoya din</string>
+    <string name="hls_key_unavailable">Ji ber ku pêşkêşkerê mifteya şîfrekirinê neda, vîdyo nayê tomarkirin.</string>
+    <string name="web_download_unavailable">Daxistin ne berdest e</string>
 </resources>

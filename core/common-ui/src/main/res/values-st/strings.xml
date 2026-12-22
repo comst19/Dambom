@@ -7,4 +7,6 @@
     <string name="playback_forward">Pele ho metsotsoana e 10</string>
     <string name="playback_previous">Video e fetileng</string>
     <string name="playback_next">Video e latelang</string>
+    <string name="hls_key_unavailable">Video e ke ke ea bolokoa hobane seva ha ea fana ka senotlolo sa ho patala boitsebiso.</string>
+    <string name="web_download_unavailable">Khoasollo ha e fumanehe</string>
 </resources>

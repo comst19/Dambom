@@ -7,4 +7,6 @@
     <string name="playback_forward">[००४] १० सेकंद फॉरवर्ड करा</string>
     <string name="playback_previous">मागील व्हिडिओ</string>
     <string name="playback_next">पुढील व्हिडिओ</string>
+    <string name="hls_key_unavailable">सर्व्हरने एन्क्रिप्शन की दिली नाही, त्यामुळे व्हिडिओ सेव्ह करता येत नाही.</string>
+    <string name="web_download_unavailable">डाउनलोड अनुपलब्ध</string>
 </resources>

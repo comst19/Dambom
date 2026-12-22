@@ -37,13 +37,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.comst19.dambom.core.designsystem.DambomTheme
 import com.comst19.dambom.core.domain.model.UnsupportedReason
 import com.comst19.dambom.feature.web.R
 import com.comst19.dambom.feature.web.contract.WebDetectionState
 import com.comst19.dambom.feature.web.contract.WebHistoryState
 import com.comst19.dambom.feature.web.webview.WebNavigationFailure
 import kotlinx.coroutines.delay
+import com.comst19.dambom.core.common.ui.R as CommonR
 
 @Composable
 internal fun WebToolbar(
@@ -192,10 +195,38 @@ internal fun WebDetectionState.rescanMessage(finishedGeneration: Long?): Int? =
 @Composable
 private fun WebDetectionState.resultLabel(): String =
     when (this) {
-        WebDetectionState.Idle, WebDetectionState.Scanning -> stringResource(R.string.web_detecting)
-        is WebDetectionState.Found -> stringResource(R.string.web_open_detected_count, count)
-        is WebDetectionState.NotFound -> stringResource(R.string.web_no_detected_video)
+        WebDetectionState.Idle, WebDetectionState.Scanning -> {
+            stringResource(R.string.web_detecting)
+        }
+
+        is WebDetectionState.Found -> {
+            stringResource(R.string.web_open_detected_count, count)
+        }
+
+        is WebDetectionState.NotFound -> {
+            if (reason == UnsupportedReason.HLS_KEY_UNAVAILABLE) {
+                stringResource(CommonR.string.web_download_unavailable)
+            } else {
+                stringResource(R.string.web_no_detected_video)
+            }
+        }
     }
 
 private const val PLAYBACK_HINT_DELAY_MILLIS = 2_000L
 private val EMPTY_SCAN_REASONS = setOf(UnsupportedReason.NO_MEDIA, UnsupportedReason.UNSUPPORTED_FORMAT)
+
+@Preview(locale = "ko", widthDp = 360, showBackground = true)
+@Composable
+private fun UnavailableDownloadPreview() {
+    DambomTheme {
+        WebToolbar(null, true, WebDetectionState.NotFound(UnsupportedReason.HLS_KEY_UNAVAILABLE), {})
+    }
+}
+
+@Preview(locale = "ko", widthDp = 360, showBackground = true)
+@Composable
+private fun MixedDownloadsPreview() {
+    DambomTheme {
+        WebToolbar(null, true, WebDetectionState.Found(1, hasUnavailableKey = true), {})
+    }
+}

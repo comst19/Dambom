@@ -11,6 +11,7 @@ dependencies {
     runtimeOnly(libs.androidx.media3.exoplayer.hls)
     runtimeOnly(libs.androidx.media3.exoplayer.dash)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3.adaptive)

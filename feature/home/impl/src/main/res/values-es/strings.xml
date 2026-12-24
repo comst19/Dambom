@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Permitir sugerencias</string>
     <string name="home_clipboard_consent_deny">Pegar manualmente</string>
     <string name="home_clipboard_save_failed">No se pudo guardar su preferencia. Por favor inténtalo de nuevo.</string>
-    <string name="home_shared_url_title">Enlace compartido recibido</string>
-    <string name="home_shared_url_description">Revise el enlace y luego comience a buscar vídeos.</string>
-    <string name="home_analyze_now">Buscar vídeos</string>
-    <string name="home_cancel">Cancelar</string>
     <string name="home_download_active">Descarga de %1$d</string>
     <string name="home_download_paused">%1$d en pausa</string>
     <string name="home_download_failed">Las descargas de %1$d necesitan atención</string>

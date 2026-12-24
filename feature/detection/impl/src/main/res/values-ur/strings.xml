@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ویڈیو ڈاؤن لوڈز تعاون یافتہ نہیں ہیں۔</string>
     <string name="detection_download_unavailable">ڈاؤن لوڈ دستیاب نہیں ہے۔</string>
     <string name="detection_drm_excluded">محفوظ ویڈیوز اس فہرست سے پوشیدہ ہیں۔</string>
+    <string name="share_save_title">ویڈیو محفوظ کریں</string>
+    <string name="share_save_open_browser">براؤزر میں تلاش کریں</string>
 </resources>

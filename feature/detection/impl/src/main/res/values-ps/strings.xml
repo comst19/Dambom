@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ویډیو ډاونلوډونه ملاتړ نه کوي.</string>
     <string name="detection_download_unavailable">ډاونلوډ شتون نلري</string>
     <string name="detection_drm_excluded">خوندي ویډیوګانې له دې لیست څخه پټې دي.</string>
+    <string name="share_save_title">ویډیو خوندي کړئ</string>
+    <string name="share_save_open_browser">په براوزر کې ومومئ</string>
 </resources>

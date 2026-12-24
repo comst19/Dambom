@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. વેબ એડ્રેસ દ્વારા શોધો</string>
     <string name="help_step_url_description">હોમ પર વિડિઓ પૃષ્ઠ સરનામું પેસ્ટ કરો, વિડિઓઝ શોધો અને શું સાચવવું તે પસંદ કરો.</string>
     <string name="help_step_share_title">2. Chrome અથવા X માંથી શેર કરો</string>
-    <string name="help_step_share_description">અન્ય એપ્લિકેશનના શેર મેનૂમાં Dambom પસંદ કરો, લિંકની પુષ્ટિ કરો અને વિડિઓઝ શોધવાનું શરૂ કરો.</string>
+    <string name="help_step_share_description">બીજી એપ્લિકેશનના શેર મેનૂમાં Dambom પસંદ કરો અને તે એપ્લિકેશન છોડ્યા વિના વિડિઓ સાચવો.</string>
     <string name="help_step_web_title">3. એપ્લિકેશનની અંદર બ્રાઉઝ કરો</string>
     <string name="help_step_web_description">બહુવિધ વેબ ટેબ ખોલો, વર્તમાન પૃષ્ઠ પર વિડિઓ ચલાવો, પછી વિડિઓ શોધો પર ટેપ કરો.</string>
     <string name="help_step_download_title">4. ડાઉનલોડ મેનેજ કરો</string>

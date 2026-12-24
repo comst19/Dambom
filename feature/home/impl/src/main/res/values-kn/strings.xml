@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">ಸಲಹೆಗಳನ್ನು ಅನುಮತಿಸಿ</string>
     <string name="home_clipboard_consent_deny">ಹಸ್ತಚಾಲಿತವಾಗಿ ಅಂಟಿಸಿ</string>
     <string name="home_clipboard_save_failed">ನಿಮ್ಮ ಆದ್ಯತೆಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
-    <string name="home_shared_url_title">ಹಂಚಿಕೊಂಡ ಲಿಂಕ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ</string>
-    <string name="home_shared_url_description">ಲಿಂಕ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ವೀಡಿಯೊಗಳನ್ನು ಹುಡುಕಲು ಪ್ರಾರಂಭಿಸಿ.</string>
-    <string name="home_analyze_now">ವೀಡಿಯೊಗಳನ್ನು ಹುಡುಕಿ</string>
-    <string name="home_cancel">ರದ್ದುಮಾಡಿ</string>
     <string name="home_download_active">%1$d ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
     <string name="home_download_paused">%1$d ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="home_download_failed">%1$d ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಗಮನ ಬೇಕು</string>

@@ -224,7 +224,7 @@ private fun webFallback(
     }
 }
 
-private val EnqueueDownloadsResult.feedbackMessage: UiText
+internal val EnqueueDownloadsResult.feedbackMessage: UiText
     get() =
         when {
             addedCount > 0 && duplicateCount > 0 -> {

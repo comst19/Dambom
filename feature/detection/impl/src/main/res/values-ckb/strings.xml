@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube داگرتنی ڤیدیۆ پشتگیری ناکرێت.</string>
     <string name="detection_download_unavailable">داگرتن بەردەست نیە</string>
     <string name="detection_drm_excluded">ڤیدیۆ پارێزراوەکان لەم لیستەدا شاردراوەتەوە.</string>
+    <string name="share_save_title">هەڵگرتنی ڤیدیۆ</string>
+    <string name="share_save_open_browser">لە وێبگەڕدا بدۆزەوە</string>
 </resources>

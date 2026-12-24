@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">सुझावों की अनुमति दें</string>
     <string name="home_clipboard_consent_deny">मैन्युअल रूप से चिपकाएँ</string>
     <string name="home_clipboard_save_failed">आपकी प्राथमिकता सहेजी नहीं जा सकी। कृपया पुन: प्रयास करें।</string>
-    <string name="home_shared_url_title">साझा लिंक प्राप्त हुआ</string>
-    <string name="home_shared_url_description">लिंक की समीक्षा करें, फिर वीडियो ढूंढना शुरू करें।</string>
-    <string name="home_analyze_now">वीडियो ढूंढें</string>
-    <string name="home_cancel">रद्द करें</string>
     <string name="home_download_active">%1$d डाउनलोड हो रहा है</string>
     <string name="home_download_paused">%1$d रुका हुआ</string>
     <string name="home_download_failed">%1$d डाउनलोड पर ध्यान देने की आवश्यकता है</string>

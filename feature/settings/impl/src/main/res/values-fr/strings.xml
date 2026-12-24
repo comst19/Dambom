@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Rechercher par adresse Web</string>
     <string name="help_step_url_description">Collez une adresse de page vidéo sur Accueil, recherchez des vidéos et choisissez ce que vous souhaitez enregistrer.</string>
     <string name="help_step_share_title">2. Partager depuis Chrome ou X</string>
-    <string name="help_step_share_description">Choisissez Dambom dans le menu de partage d\'une autre application, confirmez le lien et commencez à rechercher des vidéos.</string>
+    <string name="help_step_share_description">Choisissez Dambom dans le menu de partage d’une autre application pour enregistrer la vidéo sans la quitter.</string>
     <string name="help_step_web_title">3. Naviguez dans l\'application</string>
     <string name="help_step_web_description">Ouvrez plusieurs onglets Web, lisez la vidéo sur la page actuelle, puis appuyez sur Détecter la vidéo.</string>
     <string name="help_step_download_title">4. Gérer les téléchargements</string>

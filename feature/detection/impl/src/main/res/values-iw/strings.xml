@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">הורדות וידאו YouTube אינן נתמכות.</string>
     <string name="detection_download_unavailable">ההורדה אינה זמינה</string>
     <string name="detection_drm_excluded">סרטונים מוגנים מוסתרים מרשימה זו.</string>
+    <string name="share_save_title">שמירת הסרטון</string>
+    <string name="share_save_open_browser">חיפוש בדפדפן</string>
 </resources>

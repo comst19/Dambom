@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. በድር አድራሻ ይፈልጉ</string>
     <string name="help_step_url_description">የቪዲዮ ገፅ አድራሻን በመነሻ ለጥፍ፣ ቪዲዮዎችን ያግኙ እና ምን እንደሚያስቀምጡ ይምረጡ።</string>
     <string name="help_step_share_title">2. ከ Chrome ወይም X አጋራ</string>
-    <string name="help_step_share_description">Dambom ን በሌላ መተግበሪያ የማጋሪያ ምናሌ ውስጥ ይምረጡ፣ አገናኙን ያረጋግጡ እና ቪዲዮዎችን ማግኘት ይጀምሩ።</string>
+    <string name="help_step_share_description">ከሌላ መተግበሪያ ሳይወጡ ቪዲዮውን ለማስቀመጥ በማጋሪያ ምናሌው ውስጥ Dambom ይምረጡ።</string>
     <string name="help_step_web_title">3. በመተግበሪያው ውስጥ ያስሱ</string>
     <string name="help_step_web_description">ብዙ የድር ትሮችን ይክፈቱ፣ ቪዲዮውን አሁን ባለው ገጽ ላይ ያጫውቱ እና ቪዲዮን ፈልግ የሚለውን ይንኩ።</string>
     <string name="help_step_download_title">4. ውርዶችን ያስተዳድሩ</string>

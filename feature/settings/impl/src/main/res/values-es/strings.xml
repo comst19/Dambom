@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Buscar por dirección web</string>
     <string name="help_step_url_description">Pegue la dirección de una página de videos en Inicio, busque videos y elija qué guardar.</string>
     <string name="help_step_share_title">2. Compartir desde Chrome o X</string>
-    <string name="help_step_share_description">Elija Dambom en el menú para compartir de otra aplicación, confirme el enlace y comience a buscar videos.</string>
+    <string name="help_step_share_description">Elija Dambom en el menú para compartir de otra aplicación para guardar el vídeo sin salir de ella.</string>
     <string name="help_step_web_title">3. Navegar dentro de la aplicación</string>
     <string name="help_step_web_description">Abra varias pestañas web, reproduzca el video en la página actual y luego toque Detectar video.</string>
     <string name="help_step_download_title">4. Administrar descargas</string>

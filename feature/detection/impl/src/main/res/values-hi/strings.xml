@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube वीडियो डाउनलोड समर्थित नहीं हैं।</string>
     <string name="detection_download_unavailable">डाउनलोड अनुपलब्ध है</string>
     <string name="detection_drm_excluded">संरक्षित वीडियो इस सूची से छिपे हुए हैं।</string>
+    <string name="share_save_title">वीडियो सहेजें</string>
+    <string name="share_save_open_browser">ब्राउज़र में खोजें</string>
 </resources>

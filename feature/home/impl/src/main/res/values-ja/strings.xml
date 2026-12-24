@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">提案を許可する</string>
     <string name="home_clipboard_consent_deny">手動で貼り付ける</string>
     <string name="home_clipboard_save_failed">設定を保存できませんでした。もう一度試してください。</string>
-    <string name="home_shared_url_title">共有リンクを受信しました</string>
-    <string name="home_shared_url_description">リンクを確認し、ビデオの検索を開始する。</string>
-    <string name="home_analyze_now">ビデオを検索する</string>
-    <string name="home_cancel">キャンセル</string>
     <string name="home_download_active">%1$dダウンロード中</string>
     <string name="home_download_paused">%1$d 一時停止しました</string>
     <string name="home_download_failed">%1$d のダウンロードには注意が必要です</string>

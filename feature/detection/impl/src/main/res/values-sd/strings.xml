@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ويڊيو ڊائون لوڊ سپورٽ نه آهن.</string>
     <string name="detection_download_unavailable">ڊائون لوڊ دستياب ناهي</string>
     <string name="detection_drm_excluded">محفوظ ڪيل وڊيوز هن فهرست مان لڪيل آهن.</string>
+    <string name="share_save_title">وڊيو محفوظ ڪريو</string>
+    <string name="share_save_open_browser">برائوزر ۾ ڳوليو</string>
 </resources>

@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Veb ünvanla tapın</string>
     <string name="help_step_url_description">Ana səhifədə video səhifə ünvanını yapışdırın, videoları tapın və saxlamaq istədiklərinizi seçin.</string>
     <string name="help_step_share_title">2. Chrome və ya X paylaşmaq</string>
-    <string name="help_step_share_description">Başqa bir tətbiqin paylaşma menyusunda Dambom seçin, linki təsdiq edin və videoları tapmağa başlayın.</string>
+    <string name="help_step_share_description">Başqa tətbiqin paylaşma menyusunda Dambom seçin və həmin tətbiqdən çıxmadan videonu saxlayın.</string>
     <string name="help_step_web_title">3. Tətbiq daxilində gəzin</string>
     <string name="help_step_web_description">Birdən çox veb sekmesini açın, cari səhifədə videonu oynadın və sonra Video aşkarlayın düyməsinə toxunun.</string>
     <string name="help_step_download_title">4. Yükləmələri idarə edin</string>

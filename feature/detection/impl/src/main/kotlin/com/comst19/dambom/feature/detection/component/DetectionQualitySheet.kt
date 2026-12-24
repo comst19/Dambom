@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,86 +68,108 @@ internal fun DetectionQualitySheet(
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(16.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(width = 112.dp, height = 64.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.VideoLibrary,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    candidate.thumbnailUrl?.let { thumbnailUrl ->
-                        VideoThumbnail(
-                            data = thumbnailUrl,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
-                Text(
-                    text = title,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+            DetectionQualityOptions(candidate, selectedVariant, title, onSelect)
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+internal fun ColumnScope.DetectionQualityOptions(
+    candidate: MediaCandidate,
+    selectedVariant: MediaVariant,
+    title: String,
+    onSelect: (MediaVariant) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(width = 112.dp, height = 64.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.VideoLibrary,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            candidate.thumbnailUrl?.let { thumbnailUrl ->
+                VideoThumbnail(
+                    data = thumbnailUrl,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
-            Spacer(Modifier.height(16.dp))
-            candidate.downloadVariants.forEach { variant ->
-                val selected = variant.selectionId == selectedVariant.selectionId
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = selected,
-                                role = Role.RadioButton,
-                                onClick = { onSelect(variant) },
-                            ).padding(vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Download,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text =
-                            if (variant.quality == ORIGINAL_QUALITY) {
-                                stringResource(R.string.detection_quality_original)
-                            } else {
-                                variant.quality
-                            },
-                        modifier = Modifier.padding(start = 16.dp).weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    variant.contentLength?.let { contentLength ->
-                        Text(
-                            text = contentLength.formatFileSize(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    if (selected) {
-                        Icon(
-                            imageVector = Icons.Outlined.CheckCircle,
-                            contentDescription = stringResource(R.string.detection_quality_selected),
-                            modifier = Modifier.padding(start = 12.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
+        }
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    Spacer(Modifier.height(16.dp))
+    candidate.downloadVariants.forEach { variant ->
+        DetectionQualityOption(
+            variant = variant,
+            selected = variant.selectionId == selectedVariant.selectionId,
+            onClick = { onSelect(variant) },
+        )
+    }
+}
+
+@Composable
+private fun DetectionQualityOption(
+    variant: MediaVariant,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .selectable(
+                    selected = selected,
+                    role = Role.RadioButton,
+                    onClick = onClick,
+                ).padding(vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Download,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text =
+                if (variant.quality == ORIGINAL_QUALITY) {
+                    stringResource(R.string.detection_quality_original)
+                } else {
+                    variant.quality
+                },
+            modifier = Modifier.padding(start = 16.dp).weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        variant.contentLength?.let { contentLength ->
+            Text(
+                text = contentLength.formatFileSize(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+        if (selected) {
+            Icon(
+                imageVector = Icons.Outlined.CheckCircle,
+                contentDescription = stringResource(R.string.detection_quality_selected),
+                modifier = Modifier.padding(start = 12.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

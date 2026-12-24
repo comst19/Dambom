@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Localizar por endereço da web</string>
     <string name="help_step_url_description">Cole o endereço de uma página de vídeo na página inicial, encontre os vídeos e escolha o que salvar.</string>
     <string name="help_step_share_title">2. Compartilhar de Chrome ou X</string>
-    <string name="help_step_share_description">Escolha Dambom no menu de compartilhamento de outro aplicativo, confirme o link e comece a encontrar vídeos.</string>
+    <string name="help_step_share_description">Escolha Dambom no menu de compartilhamento de outro aplicativo para salvar o vídeo sem sair dele.</string>
     <string name="help_step_web_title">3. Navegue dentro do aplicativo</string>
     <string name="help_step_web_description">Abra várias guias da web, reproduza o vídeo na página atual e toque em Detectar vídeo.</string>
     <string name="help_step_download_title">4. Gerenciar downloads</string>

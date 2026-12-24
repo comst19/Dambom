@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Thola ngekheli lewebhu</string>
     <string name="help_step_url_description">Namathisela ikheli lekhasi levidiyo ku-Home, thola amavidiyo, bese ukhetha okufanele ukulondoloze.</string>
     <string name="help_step_share_title">2. Yabelana kusuka ku- Chrome noma ku- X</string>
-    <string name="help_step_share_description">Khetha i- Dambom kwimenyu yokwabelana kwesinye isicelo, uqinisekise isixhumanisi, bese uqala ukuthola amavidiyo.</string>
+    <string name="help_step_share_description">Khetha uDambom kumenyu yokwabelana yolunye uhlelo lokusebenza ukuze ulondoloze ividiyo ngaphandle kokuphuma kulo.</string>
     <string name="help_step_web_title">3. Sesha ngaphakathi kohlelo</string>
     <string name="help_step_web_description">Vula amathebhu amaningi ewebhu, dlala ividiyo ekhasini lamanje, bese uthinta Thola ividiyo.</string>
     <string name="help_step_download_title">4. Phatha ukulanda</string>

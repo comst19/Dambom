@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">صلاح ڏيو</string>
     <string name="home_clipboard_consent_deny">دستي طور پيسٽ ڪريو</string>
     <string name="home_clipboard_save_failed">توهان جي ترجيح محفوظ نه ٿي سگهي. مهرباني ڪري ٻيهر ڪوشش ڪريو.</string>
-    <string name="home_shared_url_title">حصيداري ڪيل لنڪ حاصل ڪئي</string>
-    <string name="home_shared_url_description">لنڪ جو جائزو وٺو، پوءِ وڊيوز ڳولڻ شروع ڪريو.</string>
-    <string name="home_analyze_now">وڊيوز ڳوليو</string>
-    <string name="home_cancel">منسوخ ڪريو</string>
     <string name="home_download_active">%1$d ڊائون لوڊ</string>
     <string name="home_download_paused">%1$d روڪيو ويو</string>
     <string name="home_download_failed">%1$d ڊائون لوڊ تي ڌيان ڏيڻ جي ضرورت آهي</string>

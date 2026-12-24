@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube వీడియో డౌన్‌లోడ్‌లకు మద్దతు లేదు.</string>
     <string name="detection_download_unavailable">డౌన్‌లోడ్ అందుబాటులో లేదు</string>
     <string name="detection_drm_excluded">రక్షిత వీడియోలు ఈ జాబితా నుండి దాచబడ్డాయి.</string>
+    <string name="share_save_title">వీడియోను సేవ్ చేయండి</string>
+    <string name="share_save_open_browser">బ్రౌజర్‌లో కనుగొనండి</string>
 </resources>

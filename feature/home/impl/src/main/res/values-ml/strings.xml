@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">നിർദ്ദേശങ്ങൾ അനുവദിക്കുക</string>
     <string name="home_clipboard_consent_deny">സ്വമേധയാ ഒട്ടിക്കുക</string>
     <string name="home_clipboard_save_failed">നിങ്ങളുടെ മുൻഗണന സംരക്ഷിക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.</string>
-    <string name="home_shared_url_title">പങ്കിട്ട ലിങ്ക് ലഭിച്ചു</string>
-    <string name="home_shared_url_description">ലിങ്ക് അവലോകനം ചെയ്യുക, തുടർന്ന് വീഡിയോകൾ കണ്ടെത്താൻ ആരംഭിക്കുക.</string>
-    <string name="home_analyze_now">വീഡിയോകൾ കണ്ടെത്തുക</string>
-    <string name="home_cancel">റദ്ദാക്കുക</string>
     <string name="home_download_active">%1$d ഡൗൺലോഡ് ചെയ്യുന്നു</string>
     <string name="home_download_paused">%1$d താൽക്കാലികമായി നിർത്തി</string>
     <string name="home_download_failed">%1$d ഡൗൺലോഡുകൾക്ക് ശ്രദ്ധ ആവശ്യമാണ്</string>

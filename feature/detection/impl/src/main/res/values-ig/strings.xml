@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Anaghị akwado nbudata vidiyo YouTube .</string>
     <string name="detection_download_unavailable">nbudata adịghị</string>
     <string name="detection_drm_excluded">Vidiyo echedoro ezoro na ndetu a.</string>
+    <string name="share_save_title">Chekwa vidiyo</string>
+    <string name="share_save_open_browser">Chọta na ihe nchọgharị</string>
 </resources>

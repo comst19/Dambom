@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Temukan berdasarkan alamat web</string>
     <string name="help_step_url_description">Tempel alamat halaman video di Beranda, temukan video, dan pilih apa yang ingin disimpan.</string>
     <string name="help_step_share_title">2. Bagikan dari Chrome atau X</string>
-    <string name="help_step_share_description">Pilih Dambom di menu berbagi aplikasi lain, konfirmasikan tautannya, dan mulailah mencari video.</string>
+    <string name="help_step_share_description">Pilih Dambom di menu berbagi aplikasi lain untuk menyimpan video tanpa keluar dari aplikasi itu.</string>
     <string name="help_step_web_title">3. Jelajahi di dalam aplikasi</string>
     <string name="help_step_web_description">Buka beberapa tab web, putar video di halaman saat ini, lalu ketuk Deteksi video.</string>
     <string name="help_step_download_title">4. Kelola unduhan</string>

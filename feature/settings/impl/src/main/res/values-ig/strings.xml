@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Chọta site na adreesị webụ</string>
     <string name="help_step_url_description">Tapawa adreesị ibe vidiyo na Ụlọ, chọta vidiyo, wee họrọ ihe ị ga-echekwa.</string>
     <string name="help_step_share_title">2. Kekọrịta site na Chrome ma ọ bụ X</string>
-    <string name="help_step_share_description">Họrọ Dambom na nchịkọta nhọrọ nke ngwa ọzọ, kwado njikọ ahụ, malite ịchọta vidiyo.</string>
+    <string name="help_step_share_description">Họrọ Dambom na menu òkè nke ngwa ọzọ iji chekwaa vidiyo ahụ na-ahapụghị ngwa ahụ.</string>
     <string name="help_step_web_title">3. Chọgharịa n\'ime ngwa</string>
     <string name="help_step_web_description">Mepee ọtụtụ taabụ webụ, kpọọ vidiyo dị na ibe dị ugbu a, wee pịa Chọpụta vidiyo.</string>
     <string name="help_step_download_title">4. Jikwaa nbudata</string>

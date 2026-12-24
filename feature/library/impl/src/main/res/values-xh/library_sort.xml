@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Hlela</string>
+    <string name="library_sort_recent">Ezintsha</string>
+    <string name="library_sort_largest">Ezinkulu</string>
+    <string name="library_sort_name">Igama</string>
+    <string name="library_watched">Ezibukelweyo</string>
+    <string name="library_watched_empty_title">Akukho vidiyo zibukelweyo</string>
+    <string name="library_sort_failure">Akukwazekanga ukugcina ulandelelwano.</string>
+</resources>

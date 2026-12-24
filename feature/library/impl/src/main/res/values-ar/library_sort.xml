@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ترتيب</string>
+    <string name="library_sort_recent">الأحدث</string>
+    <string name="library_sort_largest">الأكبر حجمًا</string>
+    <string name="library_sort_name">الاسم</string>
+    <string name="library_watched">تمت مشاهدتها</string>
+    <string name="library_watched_empty_title">لا توجد مقاطع فيديو تمت مشاهدتها</string>
+    <string name="library_sort_failure">تعذّر حفظ طريقة الترتيب.</string>
+</resources>

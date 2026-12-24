@@ -7,6 +7,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.Operation
 import com.comst19.dambom.core.domain.model.AppSettings
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.ThemeMode
 import com.comst19.dambom.core.domain.repository.SettingsRepository
 import com.google.common.util.concurrent.ListenableFuture
@@ -170,4 +171,6 @@ private object TestSettingsRepository : SettingsRepository {
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 
     override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
+
+    override suspend fun setLibrarySort(sort: LibrarySort) = Unit
 }

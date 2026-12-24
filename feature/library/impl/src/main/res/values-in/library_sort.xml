@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Urutkan</string>
+    <string name="library_sort_recent">Terbaru</string>
+    <string name="library_sort_largest">Terbesar</string>
+    <string name="library_sort_name">Nama</string>
+    <string name="library_watched">Selesai ditonton</string>
+    <string name="library_watched_empty_title">Tidak ada video yang selesai ditonton</string>
+    <string name="library_sort_failure">Tidak dapat menyimpan urutan.</string>
+</resources>

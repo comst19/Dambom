@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ವಿಂಗಡಿಸಿ</string>
+    <string name="library_sort_recent">ಹೊಸದು</string>
+    <string name="library_sort_largest">ದೊಡ್ಡದು</string>
+    <string name="library_sort_name">ಹೆಸರು</string>
+    <string name="library_watched">ವೀಕ್ಷಿಸಿದವು</string>
+    <string name="library_watched_empty_title">ವೀಕ್ಷಿಸಿದ ವೀಡಿಯೊಗಳಿಲ್ಲ</string>
+    <string name="library_sort_failure">ವಿಂಗಡಣೆಯ ಕ್ರಮವನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+</resources>

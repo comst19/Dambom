@@ -2,6 +2,7 @@ package com.comst19.dambom.core.data.repository
 
 import com.comst19.dambom.core.datastore.SettingsDataSource
 import com.comst19.dambom.core.domain.model.AppSettings
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.SUPPORTED_PLAYBACK_SPEEDS
 import com.comst19.dambom.core.domain.model.SharedLinkQuality
 import com.comst19.dambom.core.domain.model.ThemeMode
@@ -32,6 +33,7 @@ class DefaultSettingsRepository
                     autoExportCompletedDownloads = settings.autoExportCompletedDownloads,
                     playbackSpeed = settings.playbackSpeed.takeIf { it in SUPPORTED_PLAYBACK_SPEEDS } ?: 1f,
                     continuousPlayback = settings.continuousPlayback,
+                    librarySort = LibrarySort.entries.find { it.name == settings.librarySort } ?: LibrarySort.RECENT,
                 )
             }
 
@@ -66,4 +68,6 @@ class DefaultSettingsRepository
         }
 
         override suspend fun setContinuousPlayback(enabled: Boolean) = dataSource.setContinuousPlayback(enabled)
+
+        override suspend fun setLibrarySort(sort: LibrarySort) = dataSource.setLibrarySort(sort.name)
     }

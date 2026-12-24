@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">সাজান</string>
+    <string name="library_sort_recent">নতুনতম</string>
+    <string name="library_sort_largest">সবচেয়ে বড়</string>
+    <string name="library_sort_name">নাম</string>
+    <string name="library_watched">দেখা শেষ</string>
+    <string name="library_watched_empty_title">দেখা শেষ হয়েছে এমন কোনো ভিডিও নেই</string>
+    <string name="library_sort_failure">সাজানোর ক্রম সংরক্ষণ করা যায়নি।</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Saralash</string>
+    <string name="library_sort_recent">Eng yangi</string>
+    <string name="library_sort_largest">Eng katta</string>
+    <string name="library_sort_name">Nomi</string>
+    <string name="library_watched">Koʻrilgan</string>
+    <string name="library_watched_empty_title">Koʻrilgan videolar yoʻq</string>
+    <string name="library_sort_failure">Saralash tartibini saqlab boʻlmadi.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Kala sooc</string>
+    <string name="library_sort_recent">Ugu cusub</string>
+    <string name="library_sort_largest">Ugu weyn</string>
+    <string name="library_sort_name">Magac</string>
+    <string name="library_watched">La daawaday</string>
+    <string name="library_watched_empty_title">Ma jiraan fiidiyowyo la daawaday</string>
+    <string name="library_sort_failure">Lama kaydin karin habka kala soocidda.</string>
+</resources>

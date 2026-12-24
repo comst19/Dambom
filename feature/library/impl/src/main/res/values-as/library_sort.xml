@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">সজাওক</string>
+    <string name="library_sort_recent">নতুন</string>
+    <string name="library_sort_largest">ডাঙৰ</string>
+    <string name="library_sort_name">নাম</string>
+    <string name="library_watched">চাই শেষ কৰা</string>
+    <string name="library_watched_empty_title">চাই শেষ কৰা কোনো ভিডিঅ’ নাই</string>
+    <string name="library_sort_failure">সজোৱাৰ ক্ৰম ছেভ কৰিব পৰা নগ’ল।</string>
+</resources>

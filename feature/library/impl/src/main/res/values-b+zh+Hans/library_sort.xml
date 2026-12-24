@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">排序</string>
+    <string name="library_sort_recent">最新</string>
+    <string name="library_sort_largest">最大</string>
+    <string name="library_sort_name">名称</string>
+    <string name="library_watched">已看完</string>
+    <string name="library_watched_empty_title">没有已看完的视频</string>
+    <string name="library_sort_failure">无法保存排序方式。</string>
+</resources>

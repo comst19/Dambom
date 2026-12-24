@@ -13,7 +13,14 @@ data class AppSettings(
     val autoExportCompletedDownloads: Boolean = false,
     val playbackSpeed: Float = 1f,
     val continuousPlayback: Boolean = true,
+    val librarySort: LibrarySort = LibrarySort.RECENT,
 )
+
+enum class LibrarySort {
+    RECENT,
+    LARGEST,
+    NAME,
+}
 
 enum class ThemeMode {
     SYSTEM,

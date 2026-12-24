@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Sorteer</string>
+    <string name="library_sort_recent">Nuutste</string>
+    <string name="library_sort_largest">Grootste</string>
+    <string name="library_sort_name">Naam</string>
+    <string name="library_watched">Klaar gekyk</string>
+    <string name="library_watched_empty_title">Geen klaar gekykte video\'s nie</string>
+    <string name="library_sort_failure">Kon nie die sorteervolgorde stoor nie.</string>
+</resources>

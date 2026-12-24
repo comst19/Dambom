@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">क्रमवारी लावा</string>
+    <string name="library_sort_recent">सर्वात नवीन</string>
+    <string name="library_sort_largest">सर्वात मोठे</string>
+    <string name="library_sort_name">नाव</string>
+    <string name="library_watched">पाहिलेले</string>
+    <string name="library_watched_empty_title">पाहिलेले व्हिडिओ नाहीत</string>
+    <string name="library_sort_failure">क्रमवारी सेव्ह करता आली नाही.</string>
+</resources>

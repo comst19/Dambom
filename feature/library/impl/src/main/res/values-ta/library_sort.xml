@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">வரிசைப்படுத்து</string>
+    <string name="library_sort_recent">புதியவை</string>
+    <string name="library_sort_largest">பெரியவை</string>
+    <string name="library_sort_name">பெயர்</string>
+    <string name="library_watched">பார்த்து முடித்தவை</string>
+    <string name="library_watched_empty_title">பார்த்து முடித்த வீடியோக்கள் இல்லை</string>
+    <string name="library_sort_failure">வரிசை முறையைச் சேமிக்க முடியவில்லை.</string>
+</resources>

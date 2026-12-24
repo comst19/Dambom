@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">စီရန်</string>
+    <string name="library_sort_recent">အသစ်ဆုံး</string>
+    <string name="library_sort_largest">အကြီးဆုံး</string>
+    <string name="library_sort_name">အမည်</string>
+    <string name="library_watched">ကြည့်ပြီး</string>
+    <string name="library_watched_empty_title">ကြည့်ပြီးသော ဗီဒီယို မရှိပါ</string>
+    <string name="library_sort_failure">စီသည့်အစဉ်ကို သိမ်း၍မရပါ။</string>
+</resources>

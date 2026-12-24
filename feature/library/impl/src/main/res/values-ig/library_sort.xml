@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Hazie</string>
+    <string name="library_sort_recent">Kacha ọhụrụ</string>
+    <string name="library_sort_largest">Kacha ibu</string>
+    <string name="library_sort_name">Aha</string>
+    <string name="library_watched">Ekiriela</string>
+    <string name="library_watched_empty_title">Enweghị vidiyo ekirigoro</string>
+    <string name="library_sort_failure">Enweghị ike ịchekwa usoro nhazi.</string>
+</resources>

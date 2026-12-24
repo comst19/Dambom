@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Ordenar</string>
+    <string name="library_sort_recent">Mais recentes</string>
+    <string name="library_sort_largest">Maiores</string>
+    <string name="library_sort_name">Nome</string>
+    <string name="library_watched">Assistidos</string>
+    <string name="library_watched_empty_title">Nenhum vídeo assistido</string>
+    <string name="library_sort_failure">Não foi possível salvar a ordenação.</string>
+</resources>

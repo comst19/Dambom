@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.comst19.dambom.core.common.ui.AppEventBus
 import com.comst19.dambom.core.domain.model.AppSettings
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.PlaybackHistory
 import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.repository.PlaybackHistoryRepository
@@ -476,5 +477,9 @@ private class JvmSpeedSettings : SettingsRepository by LibraryTestSettings {
 
     override suspend fun setContinuousPlayback(enabled: Boolean) {
         settings.value = settings.value.copy(continuousPlayback = enabled)
+    }
+
+    override suspend fun setLibrarySort(sort: LibrarySort) {
+        settings.value = settings.value.copy(librarySort = sort)
     }
 }

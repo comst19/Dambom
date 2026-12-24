@@ -21,6 +21,7 @@ import com.comst19.dambom.core.database.download.DownloadTaskDao
 import com.comst19.dambom.core.database.download.DownloadTaskEntity
 import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadStatus
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.model.SharedLinkQuality
 import com.comst19.dambom.core.domain.model.ThemeMode
@@ -934,6 +935,8 @@ private class MutableSettingsRepository(
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 
     override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
+
+    override suspend fun setLibrarySort(sort: LibrarySort) = Unit
 }
 
 private class RecordingNetworkBinding(

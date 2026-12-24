@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ગોઠવો</string>
+    <string name="library_sort_recent">સૌથી નવા</string>
+    <string name="library_sort_largest">સૌથી મોટા</string>
+    <string name="library_sort_name">નામ</string>
+    <string name="library_watched">જોયેલા</string>
+    <string name="library_watched_empty_title">કોઈ જોયેલા વિડિઓ નથી</string>
+    <string name="library_sort_failure">ગોઠવણીનો ક્રમ સાચવી શકાયો નથી.</string>
+</resources>

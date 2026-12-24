@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">정렬</string>
+    <string name="library_sort_recent">최신순</string>
+    <string name="library_sort_largest">용량 큰 순</string>
+    <string name="library_sort_name">이름순</string>
+    <string name="library_watched">다 본 영상</string>
+    <string name="library_watched_empty_title">다 본 영상이 없어요</string>
+    <string name="library_sort_failure">정렬 방식을 저장하지 못했어요.</string>
+</resources>

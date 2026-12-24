@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Sort</string>
+    <string name="library_sort_recent">Newest</string>
+    <string name="library_sort_largest">Largest</string>
+    <string name="library_sort_name">Name</string>
+    <string name="library_watched">Watched</string>
+    <string name="library_watched_empty_title">No watched videos</string>
+    <string name="library_sort_failure">Could not save the sort order.</string>
+</resources>

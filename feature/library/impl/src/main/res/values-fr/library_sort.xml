@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Trier</string>
+    <string name="library_sort_recent">Plus récentes</string>
+    <string name="library_sort_largest">Plus volumineuses</string>
+    <string name="library_sort_name">Nom</string>
+    <string name="library_watched">Déjà vues</string>
+    <string name="library_watched_empty_title">Aucune vidéo déjà vue</string>
+    <string name="library_sort_failure">Impossible d\'enregistrer l\'ordre de tri.</string>
+</resources>

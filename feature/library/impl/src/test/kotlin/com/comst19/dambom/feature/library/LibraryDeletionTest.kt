@@ -11,6 +11,7 @@ import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.EnqueueDownloadsResult
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.model.ThemeMode
 import com.comst19.dambom.core.domain.repository.DownloadRepository
@@ -202,7 +203,12 @@ private class DeletionRepository : DownloadRepository {
     val gate = CompletableDeferred<Unit>()
     var fail = true
     var renameCount = 0
-    override val downloads = MutableStateFlow(listOf("first", "failed", "last").map(::savedVideo))
+    override val downloads =
+        MutableStateFlow(
+            listOf("first", "failed", "last").mapIndexed { index, id ->
+                savedVideo(id).copy(createdAtMillis = 100L - index)
+            },
+        )
 
     override suspend fun delete(id: String) {
         calls += id
@@ -271,6 +277,8 @@ private object DeletionSettings : SettingsRepository {
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 
     override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
+
+    override suspend fun setLibrarySort(sort: LibrarySort) = Unit
 }
 
 internal fun savedVideo(id: String) =

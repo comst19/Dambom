@@ -1,6 +1,7 @@
 package com.comst19.dambom.core.domain.repository
 
 import com.comst19.dambom.core.domain.model.AppSettings
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.SharedLinkQuality
 import com.comst19.dambom.core.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -34,4 +35,6 @@ interface SettingsRepository {
     suspend fun setAutoExportCompletedDownloads(enabled: Boolean)
 
     suspend fun setContinuousPlayback(enabled: Boolean)
+
+    suspend fun setLibrarySort(sort: LibrarySort)
 }

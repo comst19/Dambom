@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ترتيب ڏيو</string>
+    <string name="library_sort_recent">نوان ترين</string>
+    <string name="library_sort_largest">سڀ کان وڏا</string>
+    <string name="library_sort_name">نالو</string>
+    <string name="library_watched">ڏٺل</string>
+    <string name="library_watched_empty_title">ڪا به ڏٺل وڊيو ناهي</string>
+    <string name="library_sort_failure">ترتيب محفوظ نه ٿي سگهي.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ترتیب دیں</string>
+    <string name="library_sort_recent">تازہ ترین</string>
+    <string name="library_sort_largest">سب سے بڑی</string>
+    <string name="library_sort_name">نام</string>
+    <string name="library_watched">دیکھی گئی</string>
+    <string name="library_watched_empty_title">کوئی دیکھی گئی ویڈیو نہیں</string>
+    <string name="library_sort_failure">ترتیب محفوظ نہیں ہو سکی۔</string>
+</resources>

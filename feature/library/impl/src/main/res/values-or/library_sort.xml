@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ସଜାନ୍ତୁ</string>
+    <string name="library_sort_recent">ନୂତନତମ</string>
+    <string name="library_sort_largest">ସବୁଠାରୁ ବଡ଼</string>
+    <string name="library_sort_name">ନାମ</string>
+    <string name="library_watched">ଦେଖିସାରିଥିବା</string>
+    <string name="library_watched_empty_title">ଦେଖିସାରିଥିବା କୌଣସି ଭିଡିଓ ନାହିଁ</string>
+    <string name="library_sort_failure">ସଜାଇବା କ୍ରମ ସେଭ୍ କରାଯାଇପାରିଲା ନାହିଁ।</string>
+</resources>

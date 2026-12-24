@@ -58,6 +58,7 @@ class PreferencesSettingsDataSource
                     autoExportCompletedDownloads = values[AUTO_EXPORT_COMPLETED_DOWNLOADS] ?: false,
                     playbackSpeed = values[PLAYBACK_SPEED] ?: 1f,
                     continuousPlayback = values[CONTINUOUS_PLAYBACK] ?: true,
+                    librarySort = values[LIBRARY_SORT] ?: "RECENT",
                 )
             }
 
@@ -119,12 +120,17 @@ class PreferencesSettingsDataSource
             dataStore.edit { preferences -> preferences[CONTINUOUS_PLAYBACK] = enabled }
         }
 
+        override suspend fun setLibrarySort(value: String) {
+            dataStore.edit { preferences -> preferences[LIBRARY_SORT] = value }
+        }
+
         private companion object {
             val SHARED_AUTO_DOWNLOAD = booleanPreferencesKey("shared_link_auto_download")
             val SHARED_QUALITY = stringPreferencesKey("shared_link_quality")
             val SHARED_RESOLUTION = intPreferencesKey("shared_link_resolution")
             val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
             val CONTINUOUS_PLAYBACK = booleanPreferencesKey("continuous_playback")
+            val LIBRARY_SORT = stringPreferencesKey("library_sort")
             val THEME_MODE = stringPreferencesKey("theme_mode")
             val CLIPBOARD_PROMPT_SHOWN = booleanPreferencesKey("clipboard_prompt_shown")
             val CLIPBOARD_SUGGESTION_ENABLED = booleanPreferencesKey("clipboard_suggestion_enabled")

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ڕیزکردن</string>
+    <string name="library_sort_recent">نوێترین</string>
+    <string name="library_sort_largest">گەورەترین</string>
+    <string name="library_sort_name">ناو</string>
+    <string name="library_watched">تەواو بینراو</string>
+    <string name="library_watched_empty_title">هیچ ڤیدیۆیەکی تەواو بینراو نییە</string>
+    <string name="library_sort_failure">نەتوانرا شێوازی ڕیزکردن پاشەکەوت بکرێت.</string>
+</resources>

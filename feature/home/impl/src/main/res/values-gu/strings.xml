@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">સૂચનોને મંજૂરી આપો</string>
     <string name="home_clipboard_consent_deny">મેન્યુઅલી પેસ્ટ કરો</string>
     <string name="home_clipboard_save_failed">તમારી પસંદગી સાચવી શકાઈ નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
-    <string name="home_shared_url_title">શેર કરેલી લિંક પ્રાપ્ત થઈ</string>
-    <string name="home_shared_url_description">લિંકની સમીક્ષા કરો, પછી વિડિઓઝ શોધવાનું શરૂ કરો.</string>
-    <string name="home_analyze_now">વિડિઓઝ શોધો</string>
-    <string name="home_cancel">રદ કરો</string>
     <string name="home_download_active">%1$d ડાઉનલોડ કરી રહ્યું છે</string>
     <string name="home_download_paused">%1$d થોભાવ્યું</string>
     <string name="home_download_failed">%1$d ડાઉનલોડ પર ધ્યાન આપવાની જરૂર છે</string>

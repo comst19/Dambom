@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Nach Webadresse suchen</string>
     <string name="help_step_url_description">Fügen Sie eine Videoseitenadresse auf der Startseite ein, suchen Sie nach Videos und wählen Sie aus, was gespeichert werden soll.</string>
     <string name="help_step_share_title">2. Teilen von Chrome oder X</string>
-    <string name="help_step_share_description">Wählen Sie Dambom im Freigabemenü einer anderen App, bestätigen Sie den Link und beginnen Sie mit der Suche nach Videos.</string>
+    <string name="help_step_share_description">Wählen Sie Dambom im Freigabemenü einer anderen App, um das Video zu speichern, ohne die App zu verlassen.</string>
     <string name="help_step_web_title">3. Durchsuchen Sie die App</string>
     <string name="help_step_web_description">Öffnen Sie mehrere Web-Registerkarten, spielen Sie das Video auf der aktuellen Seite ab und tippen Sie dann auf Video erkennen.</string>
     <string name="help_step_download_title">4. Downloads verwalten</string>

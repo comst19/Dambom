@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">وړاندیزونو ته اجازه ورکړئ</string>
     <string name="home_clipboard_consent_deny">په لاسي ډول پیسټ کړئ</string>
     <string name="home_clipboard_save_failed">نشي کولی ستاسو غوره توب خوندي کړي. مهرباني وکړئ بیا هڅه وکړئ.</string>
-    <string name="home_shared_url_title">شریک شوی لینک ترلاسه شو</string>
-    <string name="home_shared_url_description">لینک بیاکتنه وکړئ، بیا د ویډیوګانو موندل پیل کړئ.</string>
-    <string name="home_analyze_now">ویډیوګانې ومومئ</string>
-    <string name="home_cancel">لغوه</string>
     <string name="home_download_active">%1$d ډاونلوډ کول</string>
     <string name="home_download_paused">%1$d ودرول شو</string>
     <string name="home_download_failed">%1$d ډاونلوډونه پاملرنې ته اړتیا لري</string>

@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ভিডিঅ\' ডাউনলোডসমূহ সমৰ্থিত নহয়।</string>
     <string name="detection_download_unavailable">ডাউনলোড উপলব্ধ নহয়</string>
     <string name="detection_drm_excluded">সুৰক্ষিত ভিডিঅ\'সমূহ এই তালিকাৰ পৰা লুকুৱাই ৰখা হৈছে।</string>
+    <string name="share_save_title">ভিডিঅ’ সংৰক্ষণ কৰক</string>
+    <string name="share_save_open_browser">ব্ৰাউজাৰত বিচাৰক</string>
 </resources>

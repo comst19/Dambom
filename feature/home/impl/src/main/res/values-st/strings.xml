@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Lumella likhothaletso</string>
     <string name="home_clipboard_consent_deny">Kenya ka letsoho</string>
     <string name="home_clipboard_save_failed">Ha e ka boloka khetho ea hau. Ka kopo leka hape.</string>
-    <string name="home_shared_url_title">Khokahano e aroliloeng e fumanoe</string>
-    <string name="home_shared_url_description">Hlahloba khokahano, ebe o qala ho batla livideo.</string>
-    <string name="home_analyze_now">Fumana livideo</string>
-    <string name="home_cancel">Hlola</string>
     <string name="home_download_active">%1$d e jarolla</string>
     <string name="home_download_paused">%1$d e eme</string>
     <string name="home_download_failed">%1$d ho jarolla ho hloka tlhokomelo</string>

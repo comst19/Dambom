@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. با آدرس وب پیدا کنید</string>
     <string name="help_step_url_description">آدرس صفحه ویدیو را در صفحه اصلی جای‌گذاری کنید، ویدیوها را پیدا کنید و انتخاب کنید چه چیزی ذخیره شود.</string>
     <string name="help_step_share_title">2. از Chrome یا X به اشتراک بگذارید</string>
-    <string name="help_step_share_description">Dambom را در منوی اشتراک‌گذاری برنامه دیگری انتخاب کنید، پیوند را تأیید کنید و شروع به یافتن ویدیو کنید.</string>
+    <string name="help_step_share_description">Dambom را در منوی اشتراک‌گذاری برنامه دیگری انتخاب کنید تا ویدیو بدون خروج از آن برنامه ذخیره شود.</string>
     <string name="help_step_web_title">3. داخل برنامه را مرور کنید</string>
     <string name="help_step_web_description">چندین برگه وب را باز کنید، ویدیو را در صفحه فعلی پخش کنید، سپس روی تشخیص ویدیو ضربه بزنید.</string>
     <string name="help_step_download_title">4. دانلودها را مدیریت کنید</string>

@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Izinkan saran</string>
     <string name="home_clipboard_consent_deny">Tempel secara manual</string>
     <string name="home_clipboard_save_failed">Tidak dapat menyimpan preferensi Anda. Silakan coba lagi.</string>
-    <string name="home_shared_url_title">Tautan bersama diterima</string>
-    <string name="home_shared_url_description">Tinjau tautannya, lalu mulailah mencari video.</string>
-    <string name="home_analyze_now">Temukan video</string>
-    <string name="home_cancel">Batal</string>
     <string name="home_download_active">pengunduhan %1$d</string>
     <string name="home_download_paused">%1$d dijeda</string>
     <string name="home_download_failed">Unduhan %1$d perlu diperhatikan</string>

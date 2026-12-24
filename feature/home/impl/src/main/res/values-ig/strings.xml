@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Kwe ka ntụnye</string>
     <string name="home_clipboard_consent_deny">Tapawa na aka</string>
     <string name="home_clipboard_save_failed">Enweghị ike ichekwa mmasị gị. Biko nwaa ọzọ.</string>
-    <string name="home_shared_url_title">Ekekọrịtara njikọ enwetara</string>
-    <string name="home_shared_url_description">Nyochaa njikọ ahụ wee malite ịchọta vidiyo.</string>
-    <string name="home_analyze_now">Chọta vidiyo</string>
-    <string name="home_cancel">Kagbuo</string>
     <string name="home_download_active">%1$d nbudata</string>
     <string name="home_download_paused">%1$d kwụsịtụrụ</string>
     <string name="home_download_failed">Nbudata %1$d chọrọ nlebara anya</string>

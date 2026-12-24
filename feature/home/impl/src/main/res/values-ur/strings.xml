@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">تجاویز کی اجازت دیں۔</string>
     <string name="home_clipboard_consent_deny">دستی طور پر پیسٹ کریں۔</string>
     <string name="home_clipboard_save_failed">آپ کی ترجیح کو محفوظ نہیں کیا جا سکا۔ براہ کرم دوبارہ کوشش کریں۔</string>
-    <string name="home_shared_url_title">مشترکہ لنک موصول ہوا۔</string>
-    <string name="home_shared_url_description">لنک کا جائزہ لیں، پھر ویڈیوز تلاش کرنا شروع کریں۔</string>
-    <string name="home_analyze_now">ویڈیوز تلاش کریں۔</string>
-    <string name="home_cancel">منسوخ کریں۔</string>
     <string name="home_download_active">%1$d ڈاؤن لوڈ ہو رہا ہے۔</string>
     <string name="home_download_paused">%1$d روک دیا گیا۔</string>
     <string name="home_download_failed">%1$d ڈاؤن لوڈ پر توجہ کی ضرورت ہے۔</string>

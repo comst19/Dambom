@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ቪዲዮ ማውረዶች አይደገፉም።</string>
     <string name="detection_download_unavailable">ማውረድ የለም።</string>
     <string name="detection_drm_excluded">የተጠበቁ ቪዲዮዎች ከዚህ ዝርዝር ተደብቀዋል።</string>
+    <string name="share_save_title">ቪዲዮ አስቀምጥ</string>
+    <string name="share_save_open_browser">በአሳሽ ውስጥ ፈልግ</string>
 </resources>

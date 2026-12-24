@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">సూచనలను అనుమతించండి</string>
     <string name="home_clipboard_consent_deny">మాన్యువల్‌గా అతికించండి</string>
     <string name="home_clipboard_save_failed">మీ ప్రాధాన్యతను సేవ్ చేయడం సాధ్యపడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
-    <string name="home_shared_url_title">షేర్డ్ లింక్ స్వీకరించబడింది</string>
-    <string name="home_shared_url_description">లింక్‌ని సమీక్షించి, ఆపై వీడియోలను కనుగొనడం ప్రారంభించండి.</string>
-    <string name="home_analyze_now">వీడియోలను కనుగొనండి</string>
-    <string name="home_cancel">రద్దు</string>
     <string name="home_download_active">%1$d డౌన్‌లోడ్ అవుతోంది</string>
     <string name="home_download_paused">%1$d పాజ్ చేయబడింది</string>
     <string name="home_download_failed">%1$d డౌన్‌లోడ్‌లపై శ్రద్ధ అవసరం</string>

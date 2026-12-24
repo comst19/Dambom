@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">السماح بالاقتراحات</string>
     <string name="home_clipboard_consent_deny">اللصق يدويًا</string>
     <string name="home_clipboard_save_failed">لا يمكن حفظ تفضيلاتك. يرجى المحاولة مرة أخرى.</string>
-    <string name="home_shared_url_title">تم استلام الرابط المشترك</string>
-    <string name="home_shared_url_description">قم بمراجعة الرابط، ثم ابدأ في البحث عن مقاطع الفيديو.</string>
-    <string name="home_analyze_now">البحث عن مقاطع الفيديو</string>
-    <string name="home_cancel">إلغاء</string>
     <string name="home_download_active">تنزيل %1$d</string>
     <string name="home_download_paused">توقف %1$d مؤقتًا</string>
     <string name="home_download_failed">تحتاج تنزيلات %1$d إلى الاهتمام</string>

@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Khoasollo ea livideo tsa YouTube ha e tšehetsoe.</string>
     <string name="detection_download_unavailable">Khoasollo ha e fumanehe</string>
     <string name="detection_drm_excluded">Livideo tse sirelelitsoeng li patiloe lenaneng lena.</string>
+    <string name="share_save_title">Boloka video</string>
+    <string name="share_save_open_browser">Batla ho sebatli</string>
 </resources>

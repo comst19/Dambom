@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Daxistina vîdyoya YouTube nayê piştgirî kirin.</string>
     <string name="detection_download_unavailable">Daxistin ne berdest e</string>
     <string name="detection_drm_excluded">Vîdyoyên parastî ji vê navnîşê veşartî ne.</string>
+    <string name="share_save_title">Vîdyoyê hilîne</string>
+    <string name="share_save_open_browser">Di gerokê de bibîne</string>
 </resources>

@@ -842,7 +842,7 @@ private object UnsupportedDetectionRepository : MediaDetectionRepository {
         MediaDetectionResult.Unsupported(com.comst19.dambom.core.domain.model.UnsupportedReason.NO_MEDIA)
 }
 
-private class RecordingDownloadRepository : DownloadRepository {
+internal class RecordingDownloadRepository : DownloadRepository {
     override val downloads: Flow<List<DownloadTask>> = flowOf(emptyList())
     val enqueued = mutableListOf<List<DownloadRequest>>()
 
@@ -910,7 +910,7 @@ private fun testDetectionViewModel(
         headerPolicy = headerPolicy,
     )
 
-private class DetectionSettingsRepository(
+internal class DetectionSettingsRepository(
     private val value: AppSettings,
 ) : SettingsRepository {
     override val settings = flowOf(value)

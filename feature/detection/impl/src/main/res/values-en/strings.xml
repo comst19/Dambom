@@ -45,4 +45,6 @@
     <string name="detection_unsupported_service">YouTube video downloads are not supported.</string>
     <string name="detection_download_unavailable">Download unavailable</string>
     <string name="detection_drm_excluded">Protected videos are hidden from this list.</string>
+    <string name="share_save_title">Save video</string>
+    <string name="share_save_open_browser">Find in browser</string>
 </resources>

@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. ৱেব ঠিকনাৰ দ্বাৰা সন্ধান কৰক</string>
     <string name="help_step_url_description">হোমত এটা ভিডিঅ\' পৃষ্ঠা ঠিকনা পেষ্ট কৰক, ভিডিঅ\'সমূহ সন্ধান কৰক, আৰু কি সংৰক্ষণ কৰিব তাক বাছনি কৰক।</string>
     <string name="help_step_share_title">2. Chrome বা X পৰা শ্বেয়াৰ কৰক</string>
-    <string name="help_step_share_description">অন্য এপৰ শ্বেয়াৰ মেনুত Dambom বাছনি কৰক, লিংক নিশ্চিত কৰক, আৰু ভিডিঅ\' সন্ধান কৰা আৰম্ভ কৰক।</string>
+    <string name="help_step_share_description">আন এপৰ শ্বেয়াৰ মেনুত Dambom বাছনি কৰি সেই এপ নেৰাকৈয়ে ভিডিঅ’ সংৰক্ষণ কৰক।</string>
     <string name="help_step_web_title">3. এপৰ ভিতৰত ব্ৰাউজ কৰক</string>
     <string name="help_step_web_description">বহুবিধ ৱেব টেব খোলক, বৰ্তমান পৃষ্ঠাৰ ভিডিঅ\'টো প্লে কৰক, তাৰ পাছত ভিডিঅ\' চিহ্নিত কৰকত টেপ কৰক।</string>
     <string name="help_step_download_title">4. ডাউনলোডসমূহ ব্যৱস্থাপনা কৰক</string>

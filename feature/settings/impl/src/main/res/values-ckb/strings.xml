@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. دۆزینەوە لەڕێی ناونیشانی وێب</string>
     <string name="help_step_url_description">ناونیشانی لاپەڕەی ڤیدیۆ بچەسپێنە لە ماڵەوە، ڤیدیۆکان بدۆزەوە، و هەڵبژێرە چی پاشەکەوت بکرێت.</string>
     <string name="help_step_share_title">2. بەشداری کردن لە Chrome یان X</string>
-    <string name="help_step_share_description">Dambom هەڵبژێرە لە پێرستی هاوبەشی کاربەرنامەیەکی تر، لینکەکە پشتڕاست بکەوە، و دەست بکە بە دۆزینەوەی ڤیدیۆکان.</string>
+    <string name="help_step_share_description">لە پێڕستی هاوبەشیکردنی ئەپێکی تردا Dambom هەڵبژێرە بۆ هەڵگرتنی ڤیدیۆکە بەبێ جێهێشتنی ئەو ئەپە.</string>
     <string name="help_step_web_title">3. گەڕان لەناو کاربەرنامە</string>
     <string name="help_step_web_description">چەند خشتەبەندێکی وێب بکەوە، ڤیدیۆکە لە لاپەڕەی ئێستادا پەخش بکە، پاشان نەرم لێبدە لە دۆزینەوەی ڤیدیۆ.</string>
     <string name="help_step_download_title">4. بەڕێوەبردنی داگرتنەکان</string>

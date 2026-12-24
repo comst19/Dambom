@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube video yükləmələri dəstəklənmir.</string>
     <string name="detection_download_unavailable">Yükləmə mümkün deyil</string>
     <string name="detection_drm_excluded">Qorunan videolar bu siyahıdan gizlədilib.</string>
+    <string name="share_save_title">Videonu saxla</string>
+    <string name="share_save_open_browser">Brauzerdə tap</string>
 </resources>

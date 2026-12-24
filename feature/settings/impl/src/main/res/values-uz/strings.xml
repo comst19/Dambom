@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Veb-manzil bo\'yicha toping</string>
     <string name="help_step_url_description">Bosh sahifaga video sahifa manzilini joylashtiring, videolarni toping va nimani saqlashni tanlang.</string>
     <string name="help_step_share_title">2. Chrome yoki X dan ulashing</string>
-    <string name="help_step_share_description">Boshqa ilovaning almashish menyusida Dambom ni tanlang, havolani tasdiqlang va videolarni qidirishni boshlang.</string>
+    <string name="help_step_share_description">Boshqa ilovaning ulashish menyusida Dambom ni tanlang va o‘sha ilovadan chiqmasdan videoni saqlang.</string>
     <string name="help_step_web_title">3. Ilova ichida koʻrib chiqing</string>
     <string name="help_step_web_description">Bir nechta veb-yorliqlarni oching, videoni joriy sahifada oʻynang, soʻngra Videoni aniqlash tugmasini bosing.</string>
     <string name="help_step_download_title">4. Yuklashlarni boshqarish</string>

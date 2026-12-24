@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. వెబ్ చిరునామా ద్వారా కనుగొనండి</string>
     <string name="help_step_url_description">హోమ్‌లో వీడియో పేజీ చిరునామాను అతికించండి, వీడియోలను కనుగొనండి మరియు ఏమి సేవ్ చేయాలో ఎంచుకోండి.</string>
     <string name="help_step_share_title">2. Chrome లేదా X నుండి భాగస్వామ్యం చేయండి</string>
-    <string name="help_step_share_description">మరొక యాప్ షేర్ మెనులో Dambom ని ఎంచుకోండి, లింక్‌ను నిర్ధారించండి మరియు వీడియోలను కనుగొనడం ప్రారంభించండి.</string>
+    <string name="help_step_share_description">మరొక యాప్ షేర్ మెనులో Dambom ని ఎంచుకుని, ఆ యాప్ నుండి బయటకు రాకుండానే వీడియోను సేవ్ చేయండి.</string>
     <string name="help_step_web_title">3. యాప్ లోపల బ్రౌజ్ చేయండి</string>
     <string name="help_step_web_description">బహుళ వెబ్ ట్యాబ్‌లను తెరిచి, ప్రస్తుత పేజీలో వీడియోను ప్లే చేసి, ఆపై వీడియోను గుర్తించు నొక్కండి.</string>
     <string name="help_step_download_title">4. డౌన్‌లోడ్‌లను నిర్వహించండి</string>

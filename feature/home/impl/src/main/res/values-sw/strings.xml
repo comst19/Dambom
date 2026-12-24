@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Ruhusu mapendekezo</string>
     <string name="home_clipboard_consent_deny">Bandika wewe mwenyewe</string>
     <string name="home_clipboard_save_failed">Haikuweza kuhifadhi mapendeleo yako. Tafadhali jaribu tena.</string>
-    <string name="home_shared_url_title">Kiungo kilichoshirikiwa kimepokelewa</string>
-    <string name="home_shared_url_description">Kagua kiungo, kisha anza kutafuta video.</string>
-    <string name="home_analyze_now">Tafuta video</string>
-    <string name="home_cancel">Ghairi</string>
     <string name="home_download_active">%1$d inapakua</string>
     <string name="home_download_paused">%1$d imesitishwa</string>
     <string name="home_download_failed">Vipakuliwa vya %1$d vinahitaji kuzingatiwa</string>

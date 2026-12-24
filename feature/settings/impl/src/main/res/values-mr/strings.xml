@@ -50,7 +50,7 @@
     <string name="help_step_url_title">१. वेब पत्त्याद्वारे शोधा</string>
     <string name="help_step_url_description">होम वर व्हिडिओ पृष्ठ पत्ता पेस्ट करा, व्हिडिओ शोधा आणि काय जतन करायचे ते निवडा.</string>
     <string name="help_step_share_title">२. Chrome किंवा X वरून शेअर करा</string>
-    <string name="help_step_share_description">दुसऱ्या ॲपच्या शेअर मेनूमध्ये Dambom निवडा, लिंकची पुष्टी करा आणि व्हिडिओ शोधणे सुरू करा.</string>
+    <string name="help_step_share_description">दुसऱ्या ॲपच्या शेअर मेनूमध्ये Dambom निवडा आणि ते ॲप न सोडता व्हिडिओ सेव्ह करा.</string>
     <string name="help_step_web_title">३. ॲपमध्ये ब्राउझ करा</string>
     <string name="help_step_web_description">एकाधिक वेब टॅब उघडा, वर्तमान पृष्ठावर व्हिडिओ प्ले करा, नंतर व्हिडिओ शोधा वर टॅप करा.</string>
     <string name="help_step_download_title">४. डाउनलोड व्यवस्थापित करा</string>

@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Oggolow talooyinka</string>
     <string name="home_clipboard_consent_deny">Ku dheji gacanta</string>
     <string name="home_clipboard_save_failed">Ma badbaadin karin dookhaaga. Fadlan isku day mar kale</string>
-    <string name="home_shared_url_title">Xiriirinta la wadaago ayaa la helay</string>
-    <string name="home_shared_url_description">Dib u eeg isku xirka, ka dibna billow helida muuqaalada.</string>
-    <string name="home_analyze_now">Soo hel fiidiyowyo</string>
-    <string name="home_cancel">Jooji</string>
     <string name="home_download_active">%1$d soo dejinta</string>
     <string name="home_download_paused">%1$d wuu hakiyay</string>
     <string name="home_download_failed">Soodejisyada %1$d waxay u baahan yihiin fiiro gaar ah</string>

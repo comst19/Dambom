@@ -1,6 +1,5 @@
 package com.comst19.dambom.presentation
 
-import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -14,7 +13,6 @@ import com.comst19.dambom.core.common.ui.AppEventBus
 import com.comst19.dambom.core.navigation.NavigationDispatcher
 import com.comst19.dambom.feature.library.api.InterruptedExportRecovery
 import com.comst19.dambom.presentation.contract.AppStartupState
-import com.comst19.dambom.presentation.entry.SharedTextEntryHandler
 import com.comst19.dambom.presentation.system.VideoOrientationCoordinator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -25,8 +23,6 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var navigationDispatcher: NavigationDispatcher
 
     @Inject lateinit var appEventBus: AppEventBus
-
-    @Inject internal lateinit var sharedTextEntryHandler: SharedTextEntryHandler
 
     @Inject lateinit var interruptedExportRecovery: InterruptedExportRecovery
 
@@ -45,7 +41,6 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
-        if (savedInstanceState == null) handleSharedTextIntent(intent)
         lifecycleScope.launch { interruptedExportRecovery.recoverInterruptedExports() }
         setContent {
             MainActivityContent(
@@ -68,12 +63,6 @@ class MainActivity : AppCompatActivity() {
         mainViewModel.onAppResumed()
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleSharedTextIntent(intent)
-    }
-
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         videoOrientationCoordinator.onConfigurationChanged(newConfig)
@@ -85,11 +74,5 @@ class MainActivity : AppCompatActivity() {
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         videoOrientationCoordinator.onPictureInPictureModeChanged(isInPictureInPictureMode)
-    }
-
-    private fun handleSharedTextIntent(intent: Intent) {
-        lifecycleScope.launch {
-            sharedTextEntryHandler.handle(intent)
-        }
     }
 }

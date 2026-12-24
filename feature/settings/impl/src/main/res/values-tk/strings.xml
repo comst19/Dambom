@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Web salgysyndan tapyň</string>
     <string name="help_step_url_description">Banyrt sahypasy salgysyny Baş sahypa goýuň, wideo-lary tapyň we haýsy birini saklamagy saýlaň.</string>
     <string name="help_step_share_title">2. Chrome ýa-da X -den paýlaşyň</string>
-    <string name="help_step_share_description">Başga programma paýlaşma menýusynda Dambom saýlaň, baglanyşygy tassyklamagyňyzy, we wideo tapmagy başlaň.</string>
+    <string name="help_step_share_description">Başga programmanyň paýlaşma menýusynda Dambom saýlaň we şol programmadan çykman wideony ýatda saklaň.</string>
     <string name="help_step_web_title">3. Programma içinde göz gezin</string>
     <string name="help_step_web_description">Çeşme birnäçe web sahypasyny açyň, häzirki sahypadaky wideo-lary oýnaň, soňra Wideony anykla düwmesine basyň.</string>
     <string name="help_step_download_title">4. Ýüklemeleri dolandyryň</string>

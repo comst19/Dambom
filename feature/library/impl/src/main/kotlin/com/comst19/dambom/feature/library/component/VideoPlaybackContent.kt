@@ -48,6 +48,7 @@ import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.feature.library.R
 import com.comst19.dambom.feature.library.media.rememberLocalVideoMetadata
 import com.comst19.dambom.feature.library.player.PlayerInteractionState
+import com.comst19.dambom.feature.library.player.component.PlaybackOptions
 import com.comst19.dambom.feature.library.player.component.PlaybackOptionsButton
 import com.comst19.dambom.feature.library.subtitle.playback.SubtitleCueSource
 import com.comst19.dambom.feature.library.subtitle.playback.SubtitleToggleButton
@@ -77,8 +78,7 @@ internal fun VideoPlayerPanel(
     onShareLink: () -> Unit,
     modifier: Modifier = Modifier,
     onPlayPauseRequest: (() -> Unit)? = null,
-    continuousPlayback: Boolean = true,
-    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+    options: PlaybackOptions = PlaybackOptions(),
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -136,8 +136,7 @@ internal fun VideoPlayerPanel(
         ) {
             PlaybackOptionsButton(
                 player = player,
-                continuousPlayback = continuousPlayback,
-                onContinuousPlaybackChange = onContinuousPlaybackChange,
+                options = options,
             )
             SubtitleToggleButton(interaction)
             if (queueCount > 1 && queueIndex >= 0) {

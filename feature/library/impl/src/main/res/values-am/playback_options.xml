@@ -12,4 +12,5 @@
     <string name="player_repeat_one">ይህን ቪዲዮ ይድገሙት</string>
     <string name="player_options_close">ይዝጉ</string>
     <string name="player_continuous_playback">ቀጣዩን ቪዲዮ በራስ-ሰር አጫውት</string>
+    <string name="player_background_listening">በዳራ ያዳምጡ</string>
 </resources>

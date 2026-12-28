@@ -12,4 +12,5 @@
     <string name="player_repeat_one">Ushbu videoni takrorlash</string>
     <string name="player_options_close">Yopish</string>
     <string name="player_continuous_playback">Keyingi videoni avtomatik ijro etish</string>
+    <string name="player_background_listening">Orqa fonda tinglash</string>
 </resources>

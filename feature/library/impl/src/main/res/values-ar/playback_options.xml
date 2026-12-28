@@ -12,4 +12,5 @@
     <string name="player_repeat_one">إعادة هذا الفيديو</string>
     <string name="player_options_close">إغلاق</string>
     <string name="player_continuous_playback">تشغيل الفيديو التالي تلقائيًا</string>
+    <string name="player_background_listening">الاستماع في الخلفية</string>
 </resources>

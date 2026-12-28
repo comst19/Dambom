@@ -41,8 +41,7 @@ internal fun PlayerSettingsButton(
     onContentModeToggle: () -> Unit,
     onRotate: (() -> Unit)?,
     onExpandedChange: (Boolean) -> Unit,
-    continuousPlayback: Boolean = true,
-    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+    options: PlaybackOptions = PlaybackOptions(),
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -59,11 +58,10 @@ internal fun PlayerSettingsButton(
                 Icon(Icons.Outlined.Tune, stringResource(R.string.player_settings), tint = Color.White)
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = ::close, modifier = Modifier.width(220.dp)) {
+        DropdownMenu(expanded = expanded, onDismissRequest = ::close, modifier = Modifier.width(272.dp)) {
             PlaybackOptionsMenuItems(
                 player = player,
-                continuousPlayback = continuousPlayback,
-                onContinuousPlaybackChange = onContinuousPlaybackChange,
+                options = options,
             )
             val isFit = contentMode == FullscreenContentMode.Fit
             PlaybackMenuItem(

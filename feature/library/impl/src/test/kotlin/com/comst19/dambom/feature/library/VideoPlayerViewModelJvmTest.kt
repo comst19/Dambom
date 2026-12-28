@@ -180,6 +180,74 @@ class VideoPlayerViewModelJvmTest {
         }
 
     @Test
+    fun `listening keeps audio in background and respects remote pause when returning`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val model = createViewModel(controller, scope = backgroundScope)
+            val store = bindToStore(model)
+            try {
+                model.prepare(savedVideo("clip").copy(localFilePath = "/videos/clip.mp4"))
+                runCurrent()
+                model.requestPlayPause()
+                model.onUiStopped(backgroundListening = true)
+                assertTrue(controller.playWhenReady)
+                assertTrue(controller.audioOnly)
+                controller.pause()
+                model.onUiStarted()
+                assertFalse(controller.playWhenReady)
+                assertFalse(controller.audioOnly)
+                model.requestPlayPause()
+                model.onUiStopped()
+                assertFalse(controller.playWhenReady)
+                model.onUiStarted()
+                assertTrue(controller.playWhenReady)
+            } finally {
+                store.clear()
+            }
+        }
+
+    @Test
+    fun `losing background session pauses hidden playback without scheduling a resume`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val model = createViewModel(controller, scope = backgroundScope)
+            val store = bindToStore(model)
+            try {
+                model.prepare(savedVideo("clip").copy(localFilePath = "/videos/clip.mp4"))
+                runCurrent()
+                model.requestPlayPause()
+                model.onUiStopped(backgroundListening = true)
+                model.onListeningDisconnected()
+                assertFalse(controller.audioOnly)
+                assertFalse(controller.playWhenReady)
+                model.onUiStarted()
+                assertFalse(controller.playWhenReady)
+            } finally {
+                store.clear()
+            }
+        }
+
+    @Test
+    fun `private video cannot keep playing in background even if listening is requested`() =
+        runTest(mainDispatcher.dispatcher) {
+            val controller = FakeVideoPlaybackController()
+            val session = PrivateVideoSession().apply { unlock() }
+            val model = createViewModel(controller, scope = backgroundScope, session = session)
+            val store = bindToStore(model)
+            try {
+                model.prepare(savedVideo("clip").copy(localFilePath = "/private/clip.mp4", isPrivate = true))
+                runCurrent()
+                model.requestPlayPause()
+                assertTrue(controller.playWhenReady)
+                model.onUiStopped(backgroundListening = true)
+                assertFalse(controller.playWhenReady)
+                assertFalse(controller.audioOnly)
+            } finally {
+                store.clear()
+            }
+        }
+
+    @Test
     fun `picture in picture stop keeps playing and exiting after stop pauses playback`() =
         runTest(mainDispatcher.dispatcher) {
             val controller = FakeVideoPlaybackController()
@@ -245,6 +313,16 @@ class VideoPlayerViewModelJvmTest {
                 model.prepare(savedVideo("clip-1").copy(localFilePath = "/videos/clip-1.mp4"))
                 runCurrent()
 
+                model.requestPlayPause()
+                model.onUiStopped(backgroundListening = true)
+                assertTrue(controller.audioOnly)
+                controller.emitPlaybackEnded()
+                runCurrent()
+                assertTrue(advanceEvents.isEmpty())
+                model.onListeningDisconnected()
+                model.onUiStarted()
+                assertFalse(controller.playWhenReady)
+                model.requestPlayPause()
                 controller.emitPlaybackEnded()
                 runCurrent()
                 assertEquals(listOf("clip-1"), advanceEvents)
@@ -370,6 +448,7 @@ private class FakeVideoPlaybackController(
     var positionMillis: Long = 0L
     var durationMillis: Long = 10_000L
     var currentSpeed: Float = 1.0f
+    override var audioOnly = false
     var prepareCalls: Int = 0
     var releaseCalls: Int = 0
 

@@ -12,4 +12,5 @@
     <string name="player_repeat_one">Ku celi fiidiyowgan</string>
     <string name="player_options_close">Xidh</string>
     <string name="player_continuous_playback">Si otomaatig ah u shid fiidiyowga xiga</string>
+    <string name="player_background_listening">Ka dhegayso gadaal</string>
 </resources>

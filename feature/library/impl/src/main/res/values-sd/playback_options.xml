@@ -12,4 +12,5 @@
     <string name="player_repeat_one">هي وڊيو ٻيهر دوهرائيندو</string>
     <string name="player_options_close">بند ڪريو</string>
     <string name="player_continuous_playback">اڳلي وڊيو پاڻمرادو هلايو</string>
+    <string name="player_background_listening">پس منظر ۾ ٻڌو</string>
 </resources>

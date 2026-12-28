@@ -3,6 +3,7 @@ package com.comst19.dambom.feature.library
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import com.comst19.dambom.core.designsystem.DambomTheme
+import com.comst19.dambom.feature.library.player.component.PlaybackOptions
 import com.comst19.dambom.feature.library.player.component.PlaybackOptionsMenuItems
+import com.comst19.dambom.feature.library.player.component.PlaybackToggle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -66,11 +69,44 @@ class PlaybackOptionsUiTest {
         composeRule.runOnIdle { assertEquals(Player.REPEAT_MODE_OFF, state.repeatMode) }
     }
 
-    private fun showOptions(state: OptionsPlayer) {
+    @Test
+    fun `background option is hidden when listening is unavailable`() {
+        showOptions(OptionsPlayer())
+        composeRule.onNodeWithText("한 영상 반복").assertIsDisplayed()
+        composeRule.onNodeWithText("백그라운드 듣기").assertDoesNotExist()
+    }
+
+    @Test
+    fun `background and continuous playback toggle independently with enlarged text`() {
+        val state = OptionsPlayer()
+        val background = mutableStateOf(false)
+        val continuous = mutableStateOf(true)
+        showOptions(state) {
+            PlaybackOptions(
+                continuous = PlaybackToggle(continuous.value) { continuous.value = it },
+                background = PlaybackToggle(background.value) { background.value = it },
+            )
+        }
+        val listening = composeRule.onNodeWithText("백그라운드 듣기")
+        val next = composeRule.onNodeWithText("다음 영상 연속 재생")
+        listening
+            .assertIsDisplayed()
+            .assertIsOff()
+            .performClick()
+            .assertIsOn()
+        next.assertIsOn().performClick().assertIsOff()
+        listening.assertIsOn().performClick().assertIsOff()
+        composeRule.onNodeWithText("한 영상 반복").assertIsOff()
+    }
+
+    private fun showOptions(
+        state: OptionsPlayer,
+        options: () -> PlaybackOptions = { PlaybackOptions() },
+    ) {
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, 1.3f)) {
                 DambomTheme {
-                    Column(Modifier.width(280.dp)) { PlaybackOptionsMenuItems(state.player) }
+                    Column(Modifier.width(280.dp)) { PlaybackOptionsMenuItems(state.player, options()) }
                 }
             }
         }

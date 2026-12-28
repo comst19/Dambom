@@ -63,6 +63,7 @@ import com.comst19.dambom.core.designsystem.DambomIconTooltip
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.feature.library.R
 import com.comst19.dambom.feature.library.player.PlayerInteractionState
+import com.comst19.dambom.feature.library.player.component.PlaybackOptions
 import com.comst19.dambom.feature.library.player.component.PlayerLockButton
 import com.comst19.dambom.feature.library.player.component.PlayerSettingsButton
 import com.comst19.dambom.feature.library.subtitle.playback.SubtitleCueSource
@@ -85,8 +86,7 @@ internal fun FullscreenVideoPlayer(
     isPipContentOnly: Boolean,
     onVideoBoundsChanged: (IntRect?) -> Unit,
     onPlayPauseRequest: (() -> Unit)? = null,
-    continuousPlayback: Boolean = true,
-    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+    options: PlaybackOptions = PlaybackOptions(),
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -176,8 +176,7 @@ internal fun FullscreenVideoPlayer(
                             onPlayPauseRequest ?: playPauseState::onClick,
                             controls::onInteraction,
                             controls::onInteractionChanged,
-                            continuousPlayback,
-                            onContinuousPlaybackChange,
+                            options,
                             onPrevious,
                             onNext,
                             hasPrevious,
@@ -208,8 +207,7 @@ private fun BoxScope.FullscreenOverlayControls(
     onPlayPause: () -> Unit,
     onInteraction: () -> Unit,
     onInteractionChanged: (Boolean) -> Unit,
-    continuousPlayback: Boolean = true,
-    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+    options: PlaybackOptions = PlaybackOptions(),
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -242,8 +240,7 @@ private fun BoxScope.FullscreenOverlayControls(
                 onContentModeToggle = onContentModeToggle,
                 onRotate = if (showRotationControl) onRotate else null,
                 onExpandedChange = onInteractionChanged,
-                continuousPlayback = continuousPlayback,
-                onContinuousPlaybackChange = onContinuousPlaybackChange,
+                options = options,
             )
             VideoActionsButton(task = task, actions = fileActions, showFavoriteAction = true)
         }

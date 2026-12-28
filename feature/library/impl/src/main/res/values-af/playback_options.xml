@@ -12,4 +12,5 @@
     <string name="player_repeat_one">Herhaal hierdie video</string>
     <string name="player_options_close">Sluit</string>
     <string name="player_continuous_playback">Speel volgende video outomaties</string>
+    <string name="player_background_listening">Luister in die agtergrond</string>
 </resources>

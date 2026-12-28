@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube વિડિયો ડાઉનલોડ સપોર્ટેડ નથી.</string>
     <string name="detection_download_unavailable">ડાઉનલોડ અનુપલબ્ધ</string>
     <string name="detection_drm_excluded">સંરક્ષિત વિડિયો આ સૂચિમાંથી છુપાયેલા છે.</string>
+    <string name="share_save_title">વિડિઓ સાચવો</string>
+    <string name="share_save_open_browser">બ્રાઉઝરમાં શોધો</string>
 </resources>

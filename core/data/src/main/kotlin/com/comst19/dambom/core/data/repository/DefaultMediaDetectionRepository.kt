@@ -6,6 +6,7 @@ import com.comst19.dambom.core.common.net.isUnsupportedVideoService
 import com.comst19.dambom.core.coroutine.IoDispatcher
 import com.comst19.dambom.core.data.mapper.toDomain
 import com.comst19.dambom.core.data.media.hasMp4FileTypeBox
+import com.comst19.dambom.core.data.media.isMissingHlsResource
 import com.comst19.dambom.core.domain.model.InlineHls
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
@@ -53,6 +54,10 @@ internal class DefaultMediaDetectionRepository
                     val page = MediaPageDetection(inspection.result, childPlaylistUrls = inspection.childPlaylistUrls)
                     val result = validateStreamPlaylists(page, headers, playlist.url)
                     if (result !is MediaDetectionResult.Success) return@withContext result
+                    val keyUrl = inspection.firstKeyUrl
+                    if (keyUrl != null && mediaRequestClient(client, playlist.url, headers).isMissingKey(keyUrl)) {
+                        return@withContext unsupported(UnsupportedReason.HLS_KEY_UNAVAILABLE)
+                    }
                     val candidate = result.candidates.single().copy(title = "", inlineHls = playlist)
                     result.copy(pageTitle = "", candidates = listOf(candidate)).withHeaders(headers, playlist.url)
                 } catch (_: IOException) {
@@ -285,6 +290,16 @@ internal class DefaultMediaDetectionRepository
     }
 
 private enum class DetectionSource { LINK, WEB_PAGE, RESOURCE }
+
+private suspend fun OkHttpClient.isMissingKey(keyUrl: String): Boolean {
+    val request = Request.Builder().url(keyUrl).build()
+    return try {
+        newCall(request).executeCancellable { it.code.isMissingHlsResource() }
+    } catch (_: IOException) {
+        // A failed connection does not establish that the key is unavailable.
+        false
+    }
+}
 
 private fun detectHtmlResponse(
     requestUrl: String,

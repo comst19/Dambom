@@ -12,4 +12,5 @@
     <string name="player_repeat_one">دغه ویډیو بیا تکرار کړئ</string>
     <string name="player_options_close">بندول</string>
     <string name="player_continuous_playback">راتلونکې ویډیو په خپلکار ډول پلی کړئ</string>
+    <string name="player_background_listening">په شالید کې واورئ</string>
 </resources>

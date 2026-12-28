@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. वेब पते से खोजें</string>
     <string name="help_step_url_description">होम पर एक वीडियो पेज का पता चिपकाएँ, वीडियो ढूंढें और चुनें कि क्या सहेजना है।</string>
     <string name="help_step_share_title">2. Chrome या X से शेयर करें</string>
-    <string name="help_step_share_description">दूसरे ऐप के शेयर मेनू में Dambom चुनें, लिंक की पुष्टि करें, और वीडियो ढूंढना शुरू करें।</string>
+    <string name="help_step_share_description">दूसरे ऐप के शेयर मेनू में Dambom चुनें और उस ऐप से बाहर निकले बिना वीडियो सहेजें।</string>
     <string name="help_step_web_title">3. ऐप के अंदर ब्राउज़ करें</string>
     <string name="help_step_web_description">एकाधिक वेब टैब खोलें, वर्तमान पृष्ठ पर वीडियो चलाएं, फिर वीडियो का पता लगाएं पर टैप करें।</string>
     <string name="help_step_download_title">4. डाउनलोड प्रबंधित करें</string>

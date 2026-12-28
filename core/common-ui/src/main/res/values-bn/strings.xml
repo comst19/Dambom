@@ -7,4 +7,6 @@
     <string name="playback_forward">10 সেকেন্ড ফরোয়ার্ড করুন</string>
     <string name="playback_previous">আগের ভিডিও</string>
     <string name="playback_next">পরবর্তী ভিডিও</string>
+    <string name="hls_key_unavailable">সার্ভার এনক্রিপশন কী দেয়নি, তাই ভিডিওটি সেভ করা যাচ্ছে না।</string>
+    <string name="web_download_unavailable">ডাউনলোড অনুপলব্ধ</string>
 </resources>

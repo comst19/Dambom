@@ -19,6 +19,8 @@ import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
+import androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser
 import androidx.media3.exoplayer.offline.DownloadHelper
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -31,6 +33,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import com.comst19.dambom.core.common.util.VideoExportGate
+import com.comst19.dambom.core.data.media.isMissingHlsResource
 import com.comst19.dambom.core.data.media.withInlineHls
 import com.comst19.dambom.core.domain.model.DownloadFailureReason
 import com.comst19.dambom.core.domain.model.InlineHls
@@ -72,16 +75,17 @@ internal class StreamDownloadEngine(
     ) = withContext(ioDispatcher) {
         val cache = SimpleCache(fileStore.streamDirectory(id), NoOpCacheEvictor(), fileStore.streamDatabaseProvider)
         var completed = false
+        var playlist: InlineHls? = null
         try {
             requireSpaceFor(STREAM_SPACE_CHECK_BYTES)
-            val playlist =
+            playlist =
                 if (url.startsWith(InlineHls.BASE_URL)) {
                     InlineHls.parse(fileStore.playlistFile(id).readText())?.takeIf { it.url == url }
                         ?: throw IOException("Invalid local HLS playlist")
                 } else {
                     null
                 }
-            val streamClient = mediaRequestClient(client, url, headers).withInlineHls(playlist)
+            val streamClient = mediaRequestClient(client, url, headers).withInlineHls(playlist).withStreamRetry()
             val upstream = OkHttpDataSource.Factory(streamClient.bindToNetworkCallFactory(networkSession))
             val downloadSource = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(upstream)
             val item =
@@ -112,9 +116,9 @@ internal class StreamDownloadEngine(
             requireCompletedOutput(output)
             completed = true
         } catch (failure: IOException) {
-            throw classifyStreamFailure(failure)
+            throw classifyStreamFailure(failure, playlist)
         } catch (failure: ExportException) {
-            throw classifyStreamFailure(failure)
+            throw classifyStreamFailure(failure, playlist)
         } finally {
             if (!completed) output.delete()
             cache.release()
@@ -304,7 +308,10 @@ internal fun streamMimeType(
     }
 }
 
-internal fun classifyStreamFailure(failure: Exception): Exception {
+internal fun classifyStreamFailure(
+    failure: Exception,
+    playlist: InlineHls? = null,
+): Exception {
     val causes = generateSequence<Throwable>(failure) { it.cause }.take(MAX_CAUSE_DEPTH).toList()
     val streamFailure = causes.filterIsInstance<StreamDownloadException>().firstOrNull()
     val httpFailure = causes.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
@@ -320,10 +327,10 @@ internal fun classifyStreamFailure(failure: Exception): Exception {
 
         httpFailure != null -> {
             val reason =
-                if (httpFailure.responseCode in ACCESS_RESTRICTED_HTTP_CODES) {
-                    DownloadFailureReason.ACCESS_RESTRICTED
-                } else {
-                    DownloadFailureReason.SERVER
+                when {
+                    httpFailure.responseCode in ACCESS_RESTRICTED_HTTP_CODES -> DownloadFailureReason.ACCESS_RESTRICTED
+                    httpFailure.isMissingKey(playlist) -> DownloadFailureReason.HLS_KEY_UNAVAILABLE
+                    else -> DownloadFailureReason.SERVER
                 }
             StreamDownloadException(reason, failure)
         }
@@ -344,6 +351,13 @@ internal fun classifyStreamFailure(failure: Exception): Exception {
             StreamDownloadException(DownloadFailureReason.UNSUPPORTED_FORMAT, failure)
         }
     }
+}
+
+private fun HttpDataSource.InvalidResponseCodeException.isMissingKey(playlist: InlineHls?): Boolean {
+    if (playlist == null || !responseCode.isMissingHlsResource()) return false
+    val media = HlsPlaylistParser().parse(playlist.url.toUri(), playlist.text.byteInputStream()) as? HlsMediaPlaylist
+    val uri = dataSpec.uri.toString()
+    return media?.segments?.any { it.fullSegmentEncryptionKeyUri == uri } == true
 }
 
 internal class StreamDownloadException(

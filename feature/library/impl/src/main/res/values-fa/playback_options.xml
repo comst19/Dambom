@@ -12,4 +12,5 @@
     <string name="player_repeat_one">تکرار این ویدیو</string>
     <string name="player_options_close">بستن</string>
     <string name="player_continuous_playback">پخش خودکار ویدیوی بعدی</string>
+    <string name="player_background_listening">گوش دادن در پس‌زمینه</string>
 </resources>

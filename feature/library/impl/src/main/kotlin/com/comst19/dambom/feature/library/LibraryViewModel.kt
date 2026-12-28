@@ -11,6 +11,7 @@ import com.comst19.dambom.core.coroutine.DefaultDispatcher
 import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.repository.DownloadRepository
 import com.comst19.dambom.core.domain.repository.PlaybackHistoryRepository
@@ -53,7 +54,7 @@ internal class LibraryViewModel
     @Suppress("LongParameterList")
     constructor(
         private val repository: DownloadRepository,
-        settingsRepository: SettingsRepository,
+        private val settingsRepository: SettingsRepository,
         private val navigation: NavigationDispatcher,
         private val savedStateHandle: SavedStateHandle,
         private val fileManager: LibraryFileManager,
@@ -94,6 +95,7 @@ internal class LibraryViewModel
         private val sourceFilter = savedStateHandle.getStateFlow(SOURCE_FILTER_KEY, LibrarySourceFilter.ALL.name)
         private val favoritesOnly = savedStateHandle.getStateFlow(FAVORITES_ONLY_KEY, false)
         private val recentlyPlayedOnly = savedStateHandle.getStateFlow(RECENTLY_PLAYED_ONLY_KEY, false)
+        private val watchedOnly = savedStateHandle.getStateFlow(WATCHED_ONLY_KEY, false)
         private val selection = MutableStateFlow(LibrarySelectionState())
         private val exports = LibraryExports(repository, settingsRepository, fileManager)
         private val _isExportingSelection = MutableStateFlow(false)
@@ -105,11 +107,15 @@ internal class LibraryViewModel
                 sourceFilter,
                 favoritesOnly,
                 recentlyPlayedOnly,
-            ) { sourceFilter, favoritesOnly, recentlyPlayedOnly ->
+                watchedOnly,
+                settingsRepository.settings.map { it.librarySort }.distinctUntilChanged(),
+            ) { sourceFilter, favoritesOnly, recentlyPlayedOnly, watchedOnly, sort ->
                 LibraryDisplayPreferences(
                     sourceFilter = LibrarySourceFilter.entries.firstOrNull { it.name == sourceFilter } ?: LibrarySourceFilter.ALL,
                     favoritesOnly = favoritesOnly,
                     recentlyPlayedOnly = recentlyPlayedOnly,
+                    watchedOnly = watchedOnly,
+                    sort = sort,
                 )
             }
         private val libraryDownloads =
@@ -153,7 +159,11 @@ internal class LibraryViewModel
                 scopedDownloads,
                 playbackHistoryRepository.observeHistory().distinctUntilChanged { old, new ->
                     old.size == new.size &&
-                        old.all { (id, item) -> new[id]?.lastPlayedAtMillis == item.lastPlayedAtMillis }
+                        old.all { (id, item) ->
+                            val updated = new[id]
+                            updated?.lastPlayedAtMillis == item.lastPlayedAtMillis &&
+                                updated.isWatched == item.isWatched
+                        }
                 },
             ) { tasks, history -> tasks to history }
 
@@ -168,6 +178,8 @@ internal class LibraryViewModel
                         sourceFilter = preferences.sourceFilter,
                         favoritesOnly = preferences.favoritesOnly,
                         recentlyPlayedOnly = preferences.recentlyPlayedOnly,
+                        watchedOnly = preferences.watchedOnly,
+                        sort = preferences.sort,
                     )
             }
         private val mappedUiState =
@@ -342,6 +354,17 @@ internal class LibraryViewModel
 
         fun setRecentlyPlayedOnly(enabled: Boolean) {
             savedStateHandle[RECENTLY_PLAYED_ONLY_KEY] = enabled
+        }
+
+        fun setWatchedOnly(enabled: Boolean) {
+            savedStateHandle[WATCHED_ONLY_KEY] = enabled
+        }
+
+        fun setSort(sort: LibrarySort) {
+            viewModelScope.launch {
+                suspendRunCatching { settingsRepository.setLibrarySort(sort) }
+                    .onFailure { showMessage(R.string.library_sort_failure) }
+            }
         }
 
         fun toggleFavorite(task: DownloadTask) {
@@ -547,6 +570,8 @@ private data class LibraryDisplayPreferences(
     val sourceFilter: LibrarySourceFilter,
     val favoritesOnly: Boolean,
     val recentlyPlayedOnly: Boolean,
+    val watchedOnly: Boolean,
+    val sort: LibrarySort,
 )
 
 private const val SELECTED_ID_KEY = "library-selected-video-id"
@@ -555,4 +580,5 @@ private const val VIEW_MODE_KEY = "library-view-mode"
 private const val SOURCE_FILTER_KEY = "library-source-filter"
 private const val FAVORITES_ONLY_KEY = "library-favorites-only"
 private const val RECENTLY_PLAYED_ONLY_KEY = "library-recently-played-only"
+private const val WATCHED_ONLY_KEY = "library-watched-only"
 private const val STOP_TIMEOUT_MILLIS = 5_000L

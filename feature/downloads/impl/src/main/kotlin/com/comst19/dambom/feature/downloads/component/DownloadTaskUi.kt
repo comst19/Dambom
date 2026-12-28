@@ -20,6 +20,7 @@ import com.comst19.dambom.core.domain.model.DownloadFailureReason
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.feature.downloads.R
+import com.comst19.dambom.core.common.ui.R as CommonR
 
 internal fun DownloadTask.thumbnailSource(): String? = localFilePath
 
@@ -122,6 +123,7 @@ internal fun DownloadFailureReason.failureText(): String =
     stringResource(
         when (this) {
             DownloadFailureReason.ACCESS_RESTRICTED -> R.string.downloads_error_access
+            DownloadFailureReason.HLS_KEY_UNAVAILABLE -> CommonR.string.hls_key_unavailable
             DownloadFailureReason.DRM_PROTECTED -> R.string.downloads_error_drm
             DownloadFailureReason.UNSUPPORTED_FORMAT -> R.string.downloads_error_format
             DownloadFailureReason.NETWORK -> R.string.downloads_error_network

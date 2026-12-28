@@ -12,4 +12,5 @@
     <string name="player_repeat_one">ဗီဒီယိုကို ထပ်ဖွင့်ကြည့်ပါ</string>
     <string name="player_options_close">ပိတ်မယ်</string>
     <string name="player_continuous_playback">နောက်ဗီဒီယိုကို အလိုအလျောက် ဖွင့်ရန်</string>
+    <string name="player_background_listening">နောက်ခံတွင် နားထောင်ရန်</string>
 </resources>

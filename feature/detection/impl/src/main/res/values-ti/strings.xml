@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ቪድዮ ምውራድ ኣይድገፍን እዩ።</string>
     <string name="detection_download_unavailable">ምውራድ ኣይተረኽበን።</string>
     <string name="detection_drm_excluded">ዝተሓለዉ ቪድዮታት ካብዚ ዝርዝር ተሓቢኦም ኣለዉ።</string>
+    <string name="share_save_title">ቪድዮ ዓቅብ</string>
+    <string name="share_save_open_browser">ኣብ መርበብ ሓበሬታ ድለ</string>
 </resources>

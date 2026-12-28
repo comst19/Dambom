@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Ka hel cinwaanka shabakadda</string>
     <string name="help_step_url_description">Ku dheji ciwaanka bogga fiidyowga guriga, hel fiidiyowyada, oo dooro waxa la kaydinayo.</string>
     <string name="help_step_share_title">2. La wadaag Chrome ama X</string>
-    <string name="help_step_share_description">Ka dooro Dambom liiska wadaaga abka kale, xaqiiji xidhiidhka, oo bilow inaad hesho muuqaalo.</string>
+    <string name="help_step_share_description">Ka dooro Dambom liiska wadaagga ee app kale si aad u kaydiso muuqaalka adigoon ka bixin app-kaas.</string>
     <string name="help_step_web_title">3. Ka baadho gudaha app-ka</string>
     <string name="help_step_web_description">Fur tabs shabakado badan, daar fiidyaha bogga hadda, dabadeed taabo Fiidiyowga.</string>
     <string name="help_step_download_title">4. Maamul soo dejinta</string>

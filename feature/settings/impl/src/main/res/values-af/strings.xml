@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Vind volgens webadres</string>
     <string name="help_step_url_description">Plak \'n video bladsyadres op Tuis, vind video\'s, en kies wat om te stoor.</string>
     <string name="help_step_share_title">2. Deel vanaf Chrome of X</string>
-    <string name="help_step_share_description">Kies Dambom in die deelkieslys van \'n ander app, bevestig die skakel, en begin om video\'s te vind.</string>
+    <string name="help_step_share_description">Kies Dambom in ’n ander app se deelkieslys om die video te stoor sonder om daardie app te verlaat.</string>
     <string name="help_step_web_title">3. Blaai binne die app</string>
     <string name="help_step_web_description">Maak verskeie web-oortjies oop, speel die video op die huidige bladsy, en tik dan op Detect video.</string>
     <string name="help_step_download_title">4. Bestuur aflaaie</string>

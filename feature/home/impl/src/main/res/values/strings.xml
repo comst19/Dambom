@@ -22,10 +22,6 @@
     <string name="home_clipboard_consent_allow">Allow suggestions</string>
     <string name="home_clipboard_consent_deny">Paste manually</string>
     <string name="home_clipboard_save_failed">Could not save your preference. Please try again.</string>
-    <string name="home_shared_url_title">Shared link received</string>
-    <string name="home_shared_url_description">Review the link, then start finding videos.</string>
-    <string name="home_analyze_now">Find videos</string>
-    <string name="home_cancel">Cancel</string>
     <string name="home_download_active">%1$d downloading</string>
     <string name="home_download_paused">%1$d paused</string>
     <string name="home_download_failed">%1$d downloads need attention</string>

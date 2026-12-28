@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Upakuaji wa video wa YouTube hautumiki.</string>
     <string name="detection_download_unavailable">Upakuaji haupatikani</string>
     <string name="detection_drm_excluded">Video zilizolindwa zimefichwa kutoka kwenye orodha hii.</string>
+    <string name="share_save_title">Hifadhi video</string>
+    <string name="share_save_open_browser">Tafuta kwenye kivinjari</string>
 </resources>

@@ -15,6 +15,7 @@ import com.comst19.dambom.core.common.ui.AppEvent
 import com.comst19.dambom.core.common.ui.AppEventBus
 import com.comst19.dambom.core.common.ui.UiText
 import com.comst19.dambom.core.domain.model.AppSettings
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.PrivateVideoSession
 import com.comst19.dambom.core.domain.model.SharedLinkQuality
 import com.comst19.dambom.core.domain.model.ThemeMode
@@ -392,6 +393,8 @@ private class RecordingSettingsRepository(
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 
     override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
+
+    override suspend fun setLibrarySort(sort: LibrarySort) = Unit
 }
 
 private class FakeLibraryDocumentsProvider : ContentProvider() {

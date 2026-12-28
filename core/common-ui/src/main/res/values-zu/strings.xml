@@ -7,4 +7,6 @@
     <string name="playback_forward">Phambili imizuzwana engu-10</string>
     <string name="playback_previous">Ividiyo edlule</string>
     <string name="playback_next">Ividiyo elandelayo</string>
+    <string name="hls_key_unavailable">Ividiyo ayikwazi ukulondolozwa ngoba iseva ayinikezanga ukhiye wokubethela.</string>
+    <string name="web_download_unavailable">Ukulanda akutholakali</string>
 </resources>

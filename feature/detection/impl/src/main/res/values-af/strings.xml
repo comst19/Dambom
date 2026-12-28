@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube video-aflaaie word nie ondersteun nie.</string>
     <string name="detection_download_unavailable">Aflaai nie beskikbaar nie</string>
     <string name="detection_drm_excluded">Beskermde video\'s word van hierdie lys weggesteek.</string>
+    <string name="share_save_title">Stoor video</string>
+    <string name="share_save_open_browser">Soek in blaaier</string>
 </resources>

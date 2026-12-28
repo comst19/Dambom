@@ -7,4 +7,6 @@
     <string name="playback_forward">10 સેકન્ડ ફોરવર્ડ કરો</string>
     <string name="playback_previous">અગાઉનો વિડિઓ</string>
     <string name="playback_next">આગળનો વિડિઓ</string>
+    <string name="hls_key_unavailable">સર્વરે એન્ક્રિપ્શન કી આપી નથી, તેથી વીડિયો સાચવી શકાતો નથી.</string>
+    <string name="web_download_unavailable">ડાઉનલોડ અનુપલબ્ધ</string>
 </resources>

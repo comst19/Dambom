@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Webアドレスで検索</string>
     <string name="help_step_url_description">ビデオページのアドレスをホームに貼り付け、ビデオを見つけて、何を保存するかを選択します。</string>
     <string name="help_step_share_title">2. ChromeまたはXから共有</string>
-    <string name="help_step_share_description">別のアプリの共有メニューでDambomを選択し、リンクを確認し、ビデオの検索を開始します。</string>
+    <string name="help_step_share_description">別のアプリの共有メニューでDambomを選択すると、そのアプリを離れずに動画を保存できます。</string>
     <string name="help_step_web_title">3. アプリ内を閲覧する</string>
     <string name="help_step_web_description">複数のウェブタブを開き、現在のページでビデオを再生し、次に「ビデオの検出」をタップする。</string>
     <string name="help_step_download_title">4. ダウンロードの管理</string>

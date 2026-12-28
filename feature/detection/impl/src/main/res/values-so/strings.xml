@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Soodejisyada fiidyaha YouTube lama taageero</string>
     <string name="detection_download_unavailable">Soo dejintu lama heli karo</string>
     <string name="detection_drm_excluded">Fiidiyowyo dhawrsan ayaa ka qarsoon liiskan.</string>
+    <string name="share_save_title">Kaydi muuqaalka</string>
+    <string name="share_save_open_browser">Ka raadi browserka</string>
 </resources>

@@ -7,7 +7,6 @@ import com.comst19.dambom.core.common.net.isHttpUrl
 import com.comst19.dambom.core.common.ui.AppEvent
 import com.comst19.dambom.core.common.ui.AppEventBus
 import com.comst19.dambom.core.common.ui.UiText
-import com.comst19.dambom.core.common.url.SharedUrlBus
 import com.comst19.dambom.core.common.url.extractHttpUrl
 import com.comst19.dambom.core.common.util.suspendRunCatching
 import com.comst19.dambom.core.domain.repository.DownloadRepository
@@ -40,7 +39,6 @@ internal class HomeViewModel
         private val navigation: NavigationDispatcher,
         private val settingsRepository: SettingsRepository,
         downloadRepository: DownloadRepository,
-        private val sharedUrlBus: SharedUrlBus,
         private val savedStateHandle: SavedStateHandle,
         private val appEventBus: AppEventBus,
     ) : ViewModel() {
@@ -53,18 +51,15 @@ internal class HomeViewModel
             combine(
                 url,
                 settingsRepository.settings,
-                sharedUrlBus.pendingUrl,
                 clipboardUrl,
                 downloadSummary,
-            ) { url, settings, sharedUrl, clipboardUrl, summary ->
+            ) { url, settings, clipboardUrl, summary ->
                 HomeUiState(
                     url = url,
                     isUrlValid = url.isValidHttpUrl(),
                     showClipboardConsent = !settings.clipboardPromptShown,
                     clipboardSuggestionEnabled = settings.clipboardSuggestionEnabled,
                     clipboardUrl = clipboardUrl,
-                    sharedUrl = sharedUrl,
-                    sharedLinkAutoDownload = settings.sharedLinkAutoDownload,
                     downloadSummary = summary,
                 )
             }.stateIn(
@@ -103,17 +98,6 @@ internal class HomeViewModel
                     appEventBus.send(AppEvent.ShowSnackbar(UiText.Resource(R.string.home_clipboard_save_failed)))
                 }
             }
-        }
-
-        fun analyzeSharedUrl() {
-            val sharedUrl = sharedUrlBus.pendingUrl.value ?: return
-            savedStateHandle[URL_KEY] = sharedUrl
-            sharedUrlBus.clear()
-            navigateFromHome(DetectionResultKey(sharedUrl, requestId = UUID.randomUUID().toString(), sharedLink = true))
-        }
-
-        fun dismissSharedUrl() {
-            sharedUrlBus.clear()
         }
 
         fun analyzeUrl() {

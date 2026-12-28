@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1.通过网址查找</string>
     <string name="help_step_url_description">将视频页面地址粘贴到主页上，查找视频，并选择要保存的内容。</string>
     <string name="help_step_share_title">2.来自Chrome或X的分享</string>
-    <string name="help_step_share_description">在另一个应用程序的共享菜单中选择Dambom，确认链接，并开始查找视频。</string>
+    <string name="help_step_share_description">在其他应用的共享菜单中选择Dambom，无需离开该应用即可保存视频。</string>
     <string name="help_step_web_title">3.在应用程序内浏览</string>
     <string name="help_step_web_description">打开多个网络选项卡，播放当前页面上的视频，然后点击检测视频。</string>
     <string name="help_step_download_title">4.管理下载</string>

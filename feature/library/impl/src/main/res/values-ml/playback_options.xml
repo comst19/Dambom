@@ -12,4 +12,5 @@
     <string name="player_repeat_one">ഈ വീഡിയോ ആവർത്തിക്കുക</string>
     <string name="player_options_close">അടയ്‌ക്കുക</string>
     <string name="player_continuous_playback">അടുത്ത വീഡിയോ സ്വയമേവ പ്ലേ ചെയ്യുക</string>
+    <string name="player_background_listening">പശ്ചാത്തലത്തിൽ കേൾക്കുക</string>
 </resources>

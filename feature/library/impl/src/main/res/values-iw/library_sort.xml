@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">מיון</string>
+    <string name="library_sort_recent">החדשים ביותר</string>
+    <string name="library_sort_largest">הגדולים ביותר</string>
+    <string name="library_sort_name">שם</string>
+    <string name="library_watched">נצפו</string>
+    <string name="library_watched_empty_title">אין סרטונים שנצפו</string>
+    <string name="library_sort_failure">לא ניתן לשמור את סדר המיון.</string>
+</resources>

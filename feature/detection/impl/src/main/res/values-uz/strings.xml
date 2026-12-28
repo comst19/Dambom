@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube video yuklab olish qo\'llab-quvvatlanmaydi.</string>
     <string name="detection_download_unavailable">Yuklab olish mumkin emas</string>
     <string name="detection_drm_excluded">Himoyalangan videolar bu roʻyxatdan berkitilgan.</string>
+    <string name="share_save_title">Videoni saqlash</string>
+    <string name="share_save_open_browser">Brauzerda topish</string>
 </resources>

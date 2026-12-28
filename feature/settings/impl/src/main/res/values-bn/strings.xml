@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. ওয়েব ঠিকানা দ্বারা খুঁজুন</string>
     <string name="help_step_url_description">হোমে একটি ভিডিও পৃষ্ঠার ঠিকানা আটকান, ভিডিওগুলি খুঁজুন এবং কী সংরক্ষণ করবেন তা চয়ন করুন৷</string>
     <string name="help_step_share_title">2. Chrome বা X থেকে শেয়ার করুন</string>
-    <string name="help_step_share_description">অন্য অ্যাপের শেয়ার মেনুতে Dambom বেছে নিন, লিঙ্কটি নিশ্চিত করুন এবং ভিডিও খোঁজা শুরু করুন।</string>
+    <string name="help_step_share_description">অন্য অ্যাপের শেয়ার মেনুতে Dambom বেছে নিয়ে সেই অ্যাপ না ছেড়েই ভিডিও সংরক্ষণ করুন।</string>
     <string name="help_step_web_title">৩. অ্যাপের ভিতরে ব্রাউজ করুন</string>
     <string name="help_step_web_description">একাধিক ওয়েব ট্যাব খুলুন, বর্তমান পৃষ্ঠায় ভিডিও চালান, তারপর ভিডিও সনাক্ত করুন আলতো চাপুন।</string>
     <string name="help_step_download_title">4. ডাউনলোড পরিচালনা করুন</string>

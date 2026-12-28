@@ -3,6 +3,7 @@ package com.comst19.dambom.core.data.repository
 import app.cash.turbine.test
 import com.comst19.dambom.core.datastore.SettingsDataSource
 import com.comst19.dambom.core.datastore.StoredSettings
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +63,12 @@ class DefaultSettingsRepositoryTest {
 
                 repository.setContinuousPlayback(false)
                 assertEquals(false, awaitItem().continuousPlayback)
+
+                repository.setLibrarySort(LibrarySort.LARGEST)
+                assertEquals(LibrarySort.LARGEST, awaitItem().librarySort)
+
+                dataSource.setLibrarySort("UNKNOWN")
+                assertEquals(LibrarySort.RECENT, awaitItem().librarySort)
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -119,5 +126,9 @@ private class FakeSettingsDataSource : SettingsDataSource {
 
     override suspend fun setContinuousPlayback(enabled: Boolean) {
         settingsState.value = settingsState.value.copy(continuousPlayback = enabled)
+    }
+
+    override suspend fun setLibrarySort(value: String) {
+        settingsState.value = settingsState.value.copy(librarySort = value)
     }
 }

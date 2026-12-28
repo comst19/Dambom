@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. വെബ് വിലാസം പ്രകാരം കണ്ടെത്തുക</string>
     <string name="help_step_url_description">ഹോമിൽ ഒരു വീഡിയോ പേജ് വിലാസം ഒട്ടിക്കുക, വീഡിയോകൾ കണ്ടെത്തുക, എന്താണ് സംരക്ഷിക്കേണ്ടതെന്ന് തിരഞ്ഞെടുക്കുക.</string>
     <string name="help_step_share_title">2. Chrome അല്ലെങ്കിൽ X -ൽ നിന്ന് പങ്കിടുക</string>
-    <string name="help_step_share_description">മറ്റൊരു ആപ്പിൻ്റെ ഷെയർ മെനുവിൽ Dambom തിരഞ്ഞെടുക്കുക, ലിങ്ക് സ്ഥിരീകരിക്കുക, വീഡിയോകൾ കണ്ടുപിടിക്കാൻ ആരംഭിക്കുക.</string>
+    <string name="help_step_share_description">മറ്റൊരു ആപ്പിൻ്റെ ഷെയർ മെനുവിൽ Dambom തിരഞ്ഞെടുത്ത് ആ ആപ്പ് വിടാതെ തന്നെ വീഡിയോ സംരക്ഷിക്കുക.</string>
     <string name="help_step_web_title">3. ആപ്പിനുള്ളിൽ ബ്രൗസ് ചെയ്യുക</string>
     <string name="help_step_web_description">ഒന്നിലധികം വെബ് ടാബുകൾ തുറക്കുക, നിലവിലെ പേജിൽ വീഡിയോ പ്ലേ ചെയ്യുക, തുടർന്ന് വീഡിയോ കണ്ടെത്തുക ടാപ്പ് ചെയ്യുക.</string>
     <string name="help_step_download_title">4. ഡൗൺലോഡുകൾ നിയന്ത്രിക്കുക</string>

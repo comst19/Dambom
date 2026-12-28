@@ -7,4 +7,6 @@
     <string name="playback_forward">Avance de 10 secondes</string>
     <string name="playback_previous">Vidéo précédente</string>
     <string name="playback_next">Vidéo suivante</string>
+    <string name="hls_key_unavailable">Impossible d’enregistrer la vidéo, car le serveur n’a pas fourni la clé de chiffrement.</string>
+    <string name="web_download_unavailable">Téléchargement indisponible</string>
 </resources>

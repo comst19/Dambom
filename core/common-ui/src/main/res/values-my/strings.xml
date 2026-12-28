@@ -7,4 +7,6 @@
     <string name="playback_forward">ရှေ့သို့ 10 စက္ကန့်</string>
     <string name="playback_previous">ယခင်ဗီဒီယို</string>
     <string name="playback_next">နောက်ဗီဒီယို</string>
+    <string name="hls_key_unavailable">ဆာဗာက ကုဒ်ဝှက်သော့ မပေးသဖြင့် ဗီဒီယိုကို သိမ်း၍မရပါ။</string>
+    <string name="web_download_unavailable">ဒေါင်းလုဒ်လုပ်၍မရပါ။</string>
 </resources>

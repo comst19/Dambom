@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">ڕێگە بە پێشنیارەکان بدە</string>
     <string name="home_clipboard_consent_deny">لکاندنی دەستی</string>
     <string name="home_clipboard_save_failed">نەیتوانی پەسەندکردنەکەت هەڵبگرێت. تکایە دووبارە هەوڵدەوە.</string>
-    <string name="home_shared_url_title">لینکی هاوبەش وەرگیراوە</string>
-    <string name="home_shared_url_description">پێداچوونەوە بە لینکەکە بکە، پاشان دەست بکە بە دۆزینەوەی ڤیدیۆکان.</string>
-    <string name="home_analyze_now">ڤیدیۆ بدۆزەوە</string>
-    <string name="home_cancel">هەڵوەشاندنەوە</string>
     <string name="home_download_active">%1$d دابەزاندن</string>
     <string name="home_download_paused">%1$d وەستا</string>
     <string name="home_download_failed">%1$d داگرتنەکان پێویستیان بە گرنگی هەیە</string>

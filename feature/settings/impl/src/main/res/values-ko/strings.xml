@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. 웹 주소로 찾기</string>
     <string name="help_step_url_description">홈에 영상 페이지 주소를 넣고 저장할 항목을 선택해요.</string>
     <string name="help_step_share_title">2. Chrome이나 X에서 공유하기</string>
-    <string name="help_step_share_description">Chrome이나 X에서 담봄으로 링크를 공유해 찾아요.</string>
+    <string name="help_step_share_description">Chrome이나 X에서 담봄으로 링크를 공유하면 보던 앱에서 바로 저장해요.</string>
     <string name="help_step_web_title">3. 앱 안에서 웹 찾기</string>
     <string name="help_step_web_description">여러 탭을 열고 현재 페이지의 영상을 재생해 감지해요.</string>
     <string name="help_step_download_title">4. 다운로드 관리</string>

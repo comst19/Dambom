@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Hlophisa</string>
+    <string name="library_sort_recent">Tse ncha ka ho fetisisa</string>
+    <string name="library_sort_largest">Tse kholo ka ho fetisisa</string>
+    <string name="library_sort_name">Lebitso</string>
+    <string name="library_watched">Tse shebeletsoeng</string>
+    <string name="library_watched_empty_title">Ha ho livideo tse shebeletsoeng</string>
+    <string name="library_sort_failure">Ha ea khona ho boloka tatellano.</string>
+</resources>

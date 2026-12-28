@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">並べ替え</string>
+    <string name="library_sort_recent">新しい順</string>
+    <string name="library_sort_largest">サイズが大きい順</string>
+    <string name="library_sort_name">名前順</string>
+    <string name="library_watched">視聴済み</string>
+    <string name="library_watched_empty_title">視聴済みの動画はありません</string>
+    <string name="library_sort_failure">並べ替え順を保存できませんでした。</string>
+</resources>

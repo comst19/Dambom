@@ -7,4 +7,6 @@
     <string name="playback_forward">ወደፊት 10 ሰከንዶች</string>
     <string name="playback_previous">ቀዳሚ ቪዲዮ</string>
     <string name="playback_next">ቀጣይ ቪዲዮ</string>
+    <string name="hls_key_unavailable">አገልጋዩ የምስጠራ ቁልፉን ስላልሰጠ ቪዲዮውን ማስቀመጥ አይቻልም።</string>
+    <string name="web_download_unavailable">ማውረድ የለም።</string>
 </resources>

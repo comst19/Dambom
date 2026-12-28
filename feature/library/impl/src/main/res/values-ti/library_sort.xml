@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ስራዕ</string>
+    <string name="library_sort_recent">ሓደሽቲ</string>
+    <string name="library_sort_largest">ዝዓበዩ</string>
+    <string name="library_sort_name">ስም</string>
+    <string name="library_watched">ተራእዮም ዝተወድኡ</string>
+    <string name="library_watched_empty_title">ተራእዮም ዝተወድኡ ቪድዮታት የለዉን</string>
+    <string name="library_sort_failure">ኣሰራርዓ ክዕቀብ ኣይተኻእለን።</string>
+</resources>

@@ -2,6 +2,7 @@ package com.comst19.dambom.feature.library
 
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.PlaybackHistory
 import com.comst19.dambom.feature.library.contract.LibrarySourceFilter
 import com.comst19.dambom.feature.library.contract.LibraryViewMode
@@ -30,9 +31,9 @@ class LibraryUiStateTest {
 
     @Test
     fun `recently played uses playback time and excludes downloaded but never played videos`() {
-        val oldDownload = task("old", DownloadStatus.COMPLETED, "/old.mp4").copy(updatedAtMillis = 1L)
-        val newDownload = oldDownload.copy(id = "new", updatedAtMillis = 100L)
-        val unplayed = newDownload.copy(id = "unplayed", updatedAtMillis = 200L)
+        val oldDownload = task("old", DownloadStatus.COMPLETED, "/old.mp4").copy(createdAtMillis = 1L)
+        val newDownload = oldDownload.copy(id = "new", createdAtMillis = 100L)
+        val unplayed = newDownload.copy(id = "unplayed", createdAtMillis = 200L)
         val snapshot = LibrarySnapshot(listOf(newDownload, oldDownload, unplayed))
         val history =
             mapOf(
@@ -206,13 +207,67 @@ class LibraryUiStateTest {
 
     @Test
     fun `newest completed video is shown first`() {
-        val older = task("older", DownloadStatus.COMPLETED, "/video/older.mp4").copy(updatedAtMillis = 100L)
-        val newer = task("newer", DownloadStatus.COMPLETED, "/video/newer.mp4").copy(updatedAtMillis = 300L)
-        val middle = task("middle", DownloadStatus.COMPLETED, "/video/middle.mp4").copy(updatedAtMillis = 200L)
+        val older = task("older", DownloadStatus.COMPLETED, "/video/older.mp4").copy(createdAtMillis = 100L)
+        val newer = task("newer", DownloadStatus.COMPLETED, "/video/newer.mp4").copy(createdAtMillis = 300L)
+        val middle = task("middle", DownloadStatus.COMPLETED, "/video/middle.mp4").copy(createdAtMillis = 200L)
 
         val state = toLibraryUiState(LibrarySnapshot(listOf(older, newer, middle)), selectedId = null)
 
         assertEquals(listOf(newer, middle, older), state.videos)
+    }
+
+    @Test
+    fun `renaming does not move a video in newest order`() {
+        val older = task("older", DownloadStatus.COMPLETED, "/older.mp4").copy(createdAtMillis = 100L)
+        val newer = older.copy(id = "newer", createdAtMillis = 200L)
+        val renamed = older.copy(title = "Renamed", updatedAtMillis = 900L)
+
+        assertEquals(
+            listOf(newer, renamed),
+            toLibraryUiState(LibrarySnapshot(listOf(renamed, newer)), selectedId = null).videos,
+        )
+    }
+
+    @Test
+    fun `sort options order by size or name and keep newest first for ties`() {
+        val base = task("base", DownloadStatus.COMPLETED, "/base.mp4")
+        val small = base.copy(id = "small", title = "banana", downloadedBytes = 10L, createdAtMillis = 3L)
+        val large = base.copy(id = "large", title = "Cherry", downloadedBytes = 30L, createdAtMillis = 1L)
+        val tied = base.copy(id = "tied", title = "apple", downloadedBytes = 30L, createdAtMillis = 2L)
+        val snapshot = LibrarySnapshot(listOf(small, large, tied))
+
+        fun sorted(sort: LibrarySort) = toLibraryUiState(snapshot, selectedId = null, sort = sort).videos
+
+        assertEquals(listOf(small, tied, large), sorted(LibrarySort.RECENT))
+        assertEquals(listOf(tied, large, small), sorted(LibrarySort.LARGEST))
+        assertEquals(listOf(tied, small, large), sorted(LibrarySort.NAME))
+    }
+
+    @Test
+    fun `watched filter starts at ninety five percent and intersects other filters`() {
+        val videos =
+            listOf("below", "edge", "ended", "unplayed", "unknown").map {
+                task(it, DownloadStatus.COMPLETED, "/$it.mp4").copy(isFavorite = it == "ended")
+            }
+        val history =
+            mapOf(
+                "below" to PlaybackHistory("below", 949L, 1_000L, 1L),
+                "edge" to PlaybackHistory("edge", 950L, 1_000L, 2L),
+                "ended" to PlaybackHistory("ended", 1_000L, 1_000L, 3L),
+                "unknown" to PlaybackHistory("unknown", 0L, 0L, 4L),
+            )
+
+        fun watched(favoritesOnly: Boolean) =
+            toLibraryUiState(
+                LibrarySnapshot(videos),
+                selectedId = null,
+                favoritesOnly = favoritesOnly,
+                watchedOnly = true,
+                playbackHistory = history,
+            ).videos.map(DownloadTask::id)
+
+        assertEquals(listOf("edge", "ended"), watched(favoritesOnly = false))
+        assertEquals(listOf("ended"), watched(favoritesOnly = true))
     }
 
     @Test

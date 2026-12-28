@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Найти по веб-адресу</string>
     <string name="help_step_url_description">Вставьте адрес страницы видео на Главной, найдите видео и выберите, что сохранить.</string>
     <string name="help_step_share_title">2. Поделиться из Chrome или X</string>
-    <string name="help_step_share_description">Выберите Dambom в меню общего доступа другого приложения, подтвердите ссылку и начните поиск видео.</string>
+    <string name="help_step_share_description">Выберите Dambom в меню «Поделиться» другого приложения, чтобы сохранить видео, не выходя из него.</string>
     <string name="help_step_web_title">3. Просмотр внутри приложения</string>
     <string name="help_step_web_description">Откройте несколько веб-вкладок, воспроизведите видео на текущей странице, затем нажмите Обнаружить видео.</string>
     <string name="help_step_download_title">4. Управление загрузками</string>

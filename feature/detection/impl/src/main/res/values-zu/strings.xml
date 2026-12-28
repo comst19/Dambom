@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Ukulanda amavidiyo e- YouTube akwaziswa.</string>
     <string name="detection_download_unavailable">Ukulanda akutholakali</string>
     <string name="detection_drm_excluded">Amavidiyo avikelwe afihlwe kuleli bheki.</string>
+    <string name="share_save_title">Londoloza ividiyo</string>
+    <string name="share_save_open_browser">Thola kubrowser</string>
 </resources>

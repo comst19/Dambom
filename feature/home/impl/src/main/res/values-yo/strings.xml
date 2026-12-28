@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Gba awọn imọran laaye</string>
     <string name="home_clipboard_consent_deny">Lẹẹmọ pẹlu ọwọ</string>
     <string name="home_clipboard_save_failed">Ko le fi awọn ayanfẹ rẹ pamọ. Jọwọ gbiyanju lẹẹkansi.</string>
-    <string name="home_shared_url_title">Pipin ọna asopọ ti gba</string>
-    <string name="home_shared_url_description">Ṣayẹwo ọna asopọ naa, lẹhinna bẹrẹ wiwa awọn fidio.</string>
-    <string name="home_analyze_now">Wa awọn fidio</string>
-    <string name="home_cancel">Fagilee</string>
     <string name="home_download_active">%1$d gbigba lati ayelujara</string>
     <string name="home_download_paused">%1$d da duro</string>
     <string name="home_download_failed">Awọn igbasilẹ %1$d nilo akiyesi</string>

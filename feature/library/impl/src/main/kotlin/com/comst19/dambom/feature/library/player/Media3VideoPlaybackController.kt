@@ -69,6 +69,19 @@ internal class Media3VideoPlaybackController
         override val isEnded: Boolean
             get() = player.playbackState == Player.STATE_ENDED
 
+        override var audioOnly = false
+            @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+            set(value) {
+                if (field == value) return
+                field = value
+                player.trackSelectionParameters =
+                    player.trackSelectionParameters
+                        .buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, value)
+                        .build()
+                (player as? ExoPlayer)?.setWakeMode(if (value) C.WAKE_MODE_LOCAL else C.WAKE_MODE_NONE)
+            }
+
         override val currentProgress: PlaybackProgressSnapshot?
             get() {
                 val mediaId = player.currentMediaItem?.mediaId ?: return null

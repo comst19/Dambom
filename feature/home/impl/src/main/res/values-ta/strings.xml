@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">பரிந்துரைகளை அனுமதி</string>
     <string name="home_clipboard_consent_deny">கைமுறையாக ஒட்டவும்</string>
     <string name="home_clipboard_save_failed">உங்கள் விருப்பத்தை சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
-    <string name="home_shared_url_title">பகிரப்பட்ட இணைப்பு பெறப்பட்டது</string>
-    <string name="home_shared_url_description">இணைப்பை மதிப்பாய்வு செய்து, வீடியோக்களைக் கண்டறியத் தொடங்கவும்.</string>
-    <string name="home_analyze_now">வீடியோக்களைக் கண்டறியவும்</string>
-    <string name="home_cancel">ரத்துசெய்</string>
     <string name="home_download_active">%1$d பதிவிறக்கம்</string>
     <string name="home_download_paused">%1$d இடைநிறுத்தப்பட்டது</string>
     <string name="home_download_failed">%1$d பதிவிறக்கங்களுக்கு கவனம் தேவை</string>

@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Загрузка видео YouTube не поддерживается.</string>
     <string name="detection_download_unavailable">Загрузка недоступна</string>
     <string name="detection_drm_excluded">Защищенные видео скрыты из этого списка.</string>
+    <string name="share_save_title">Сохранить видео</string>
+    <string name="share_save_open_browser">Найти в браузере</string>
 </resources>

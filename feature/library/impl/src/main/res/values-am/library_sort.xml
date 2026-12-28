@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">ደርድር</string>
+    <string name="library_sort_recent">አዲስ</string>
+    <string name="library_sort_largest">ትልቅ</string>
+    <string name="library_sort_name">ስም</string>
+    <string name="library_watched">ታይተው ያለቁ</string>
+    <string name="library_watched_empty_title">ታይተው ያለቁ ቪዲዮዎች የሉም</string>
+    <string name="library_sort_failure">የአደራደር ቅደም ተከተሉን ማስቀመጥ አልተቻለም።</string>
+</resources>

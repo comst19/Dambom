@@ -7,4 +7,6 @@
     <string name="playback_forward">前进 10 秒</string>
     <string name="playback_previous">上一个视频</string>
     <string name="playback_next">下一个视频</string>
+    <string name="hls_key_unavailable">服务器未提供加密密钥，无法保存此视频。</string>
+    <string name="web_download_unavailable">下载不可用</string>
 </resources>

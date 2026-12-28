@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Laat voorstelle toe</string>
     <string name="home_clipboard_consent_deny">Plak handmatig</string>
     <string name="home_clipboard_save_failed">Kon nie jou voorkeur stoor nie. Probeer asseblief weer.</string>
-    <string name="home_shared_url_title">Gedeelde skakel ontvang</string>
-    <string name="home_shared_url_description">Hersien die skakel, en begin dan om video\'s te vind.</string>
-    <string name="home_analyze_now">Vind video\'s</string>
-    <string name="home_cancel">Kanselleer</string>
     <string name="home_download_active">%1$d aflaai</string>
     <string name="home_download_paused">%1$d gepouseer</string>
     <string name="home_download_failed">%1$d aflaaie benodig aandag</string>

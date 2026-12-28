@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube wideo göçürip almak goldanylmaýar.</string>
     <string name="detection_download_unavailable">Göçürip alyp bolmaýar</string>
     <string name="detection_drm_excluded">Goragly wideolar bu sanawdan gizlenendir.</string>
+    <string name="share_save_title">Wideony ýatda sakla</string>
+    <string name="share_save_open_browser">Brauzerde tap</string>
 </resources>

@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. இணைய முகவரி மூலம் கண்டறியவும்</string>
     <string name="help_step_url_description">முகப்பில் வீடியோ பக்க முகவரியை ஒட்டவும், வீடியோக்களைக் கண்டறிந்து, எதைச் சேமிக்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="help_step_share_title">2. Chrome அல்லது X இலிருந்து பகிரவும்</string>
-    <string name="help_step_share_description">மற்றொரு பயன்பாட்டின் பகிர்வு மெனுவில் Dambom ஐத் தேர்வுசெய்து, இணைப்பை உறுதிசெய்து, வீடியோக்களைக் கண்டறியத் தொடங்கவும்.</string>
+    <string name="help_step_share_description">மற்றொரு பயன்பாட்டின் பகிர்வு மெனுவில் Dambom ஐத் தேர்வுசெய்து, அந்தப் பயன்பாட்டை விட்டு வெளியேறாமல் வீடியோவைச் சேமிக்கவும்.</string>
     <string name="help_step_web_title">3. பயன்பாட்டின் உள்ளே உலாவவும்</string>
     <string name="help_step_web_description">பல இணைய தாவல்களைத் திறந்து, தற்போதைய பக்கத்தில் வீடியோவை இயக்கவும், பின்னர் வீடியோவைக் கண்டறி என்பதைத் தட்டவும்.</string>
     <string name="help_step_download_title">4. பதிவிறக்கங்களை நிர்வகிக்கவும்</string>

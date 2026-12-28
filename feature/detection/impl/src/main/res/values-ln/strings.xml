@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Ba téléchargements ya ba vidéos ya YouTube esimbami te.</string>
     <string name="detection_download_unavailable">Téléchargement ezali te</string>
     <string name="detection_drm_excluded">Ba vidéos oyo ebatelami ebombami na liste oyo.</string>
+    <string name="share_save_title">Bomba vidéo</string>
+    <string name="share_save_open_browser">Luka na navigateur</string>
 </resources>

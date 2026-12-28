@@ -52,6 +52,8 @@ import com.comst19.dambom.feature.library.pip.PipPlatformEffect
 import com.comst19.dambom.feature.library.player.PlaybackQueuePosition
 import com.comst19.dambom.feature.library.player.PlayerInteractionState
 import com.comst19.dambom.feature.library.player.VideoPlayerHost
+import com.comst19.dambom.feature.library.player.component.PlaybackOptions
+import com.comst19.dambom.feature.library.player.component.PlaybackToggle
 import com.comst19.dambom.feature.library.subtitle.playback.SubtitleCueSource
 import com.comst19.dambom.feature.library.subtitle.playback.rememberSubtitleCues
 import com.comst19.dambom.feature.library.vault.PrivateVideoWindowProtection
@@ -79,12 +81,27 @@ internal fun VideoPlayerRoute(
             libraryViewModel.observeVideo(id)
         }.collectAsStateWithLifecycle(initialValue = VideoDetailState.Loading).value
     val task = (detailState as? VideoDetailState.Ready)?.task
-    if (shouldProtectVideoWindow(isPrivateHint = isPrivate, task = task)) {
+    val protectedVideo = shouldProtectVideoWindow(isPrivateHint = isPrivate, task = task)
+    if (protectedVideo) {
         PrivateVideoWindowProtection()
     }
     var fileCheckRevision by remember { mutableIntStateOf(0) }
     val fileAvailability = rememberVideoAvailability(task, fileCheckRevision).value
     val isLocalVideoAvailable = fileAvailability == true
+    val playableTask = task?.takeIf { isLocalVideoAvailable }
+    val publicVideoAvailable =
+        when {
+            protectedVideo -> false
+            detailState == VideoDetailState.Loading -> null
+            task == null -> false
+            else -> fileAvailability
+        }
+    val session =
+        rememberVideoPlayerMediaSession(
+            player = playerHost.player,
+            publicVideoAvailable = publicVideoAvailable,
+            onListeningDisconnected = playerViewModel::onListeningDisconnected,
+        )
 
     fun refreshLocalVideoAvailability() {
         fileCheckRevision++
@@ -109,7 +126,9 @@ internal fun VideoPlayerRoute(
         playerViewModel.onUiResumed()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { playerViewModel.onUiPaused() }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { playerViewModel.onUiStopped() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        playerViewModel.onUiStopped(backgroundListening = session?.canPlayInBackground == true)
+    }
     val resumePromptPosition by playerViewModel.resumePromptPosition.collectAsStateWithLifecycle()
     resumePromptPosition?.let { position ->
         AlertDialog(
@@ -128,22 +147,19 @@ internal fun VideoPlayerRoute(
             },
         )
     }
-    if (task != null && !task.isPrivate) VideoPlayerMediaSessionEffect(playerHost.player)
     LaunchedEffect(detailState, isVideoFullscreen, task, fileAvailability) {
-        if (detailState == VideoDetailState.Loading) return@LaunchedEffect
-        val available = fileAvailability ?: return@LaunchedEffect
-        if (available) {
-            task?.let(playerViewModel::prepare)
+        if (detailState == VideoDetailState.Loading || fileAvailability == null) return@LaunchedEffect
+        if (playableTask != null) {
+            playerViewModel.prepare(playableTask)
         } else {
             playerViewModel.stopUnavailableVideo()
         }
         refreshLocalVideoAvailability()
-        if (shouldClearVideoFullscreen(isVideoFullscreen, available)) {
+        if (shouldClearVideoFullscreen(isVideoFullscreen, playableTask != null)) {
             onVideoFullscreenChange(false)
         }
     }
 
-    val playableTask = task?.takeIf { isLocalVideoAvailable }
     val scopeIsPrivate = task?.isPrivate ?: isPrivate
     val queuePosition by
         remember(libraryViewModel, id, scopeIsPrivate) {
@@ -176,7 +192,7 @@ internal fun VideoPlayerRoute(
 
     PipPlatformEffect(
         player = playerHost.player,
-        task = playableTask?.takeUnless(DownloadTask::isPrivate),
+        task = playableTask?.takeUnless { protectedVideo || session?.listening == true },
         isFullscreen = isVideoFullscreen,
         onPictureInPictureModeChanged = { inPictureInPictureMode ->
             if (inPictureInPictureMode) {
@@ -199,8 +215,14 @@ internal fun VideoPlayerRoute(
             onPlayPauseRequest = playerViewModel::requestPlayPause,
             isPipContentOnly = pipContentOnly,
             onVideoBoundsChanged = onVideoBoundsChanged,
-            continuousPlayback = continuousPlayback,
-            onContinuousPlaybackChange = playerViewModel::setContinuousPlayback,
+            options =
+                PlaybackOptions(
+                    continuous = PlaybackToggle(continuousPlayback, playerViewModel::setContinuousPlayback),
+                    background =
+                        session?.takeIf { it.hasAudio }?.let {
+                            PlaybackToggle(it.listening, it::changeListening)
+                        },
+                ),
             onPrevious =
                 if (queuePosition.hasQueue) {
                     {
@@ -245,8 +267,7 @@ internal fun VideoPlayerScreen(
     onVideoBoundsChanged: (androidx.compose.ui.unit.IntRect?) -> Unit = {},
     detailState: VideoDetailState = VideoDetailState.NotFound,
     onPlayPauseRequest: (() -> Unit)? = null,
-    continuousPlayback: Boolean = true,
-    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+    options: PlaybackOptions = PlaybackOptions(),
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     hasPrevious: Boolean = false,
@@ -280,8 +301,7 @@ internal fun VideoPlayerScreen(
             isPipContentOnly = isPipContentOnly,
             onVideoBoundsChanged = onVideoBoundsChanged,
             onPlayPauseRequest = onPlayPauseRequest,
-            continuousPlayback = continuousPlayback,
-            onContinuousPlaybackChange = onContinuousPlaybackChange,
+            options = options,
             onPrevious = onPrevious,
             onNext = onNext,
             hasPrevious = hasPrevious,
@@ -356,8 +376,7 @@ internal fun VideoPlayerScreen(
                     onOpenOriginal = { fileActions.onOpenOriginal(task) },
                     onCopyLink = { fileActions.onCopyLink(task) },
                     onShareLink = { fileActions.onShareLink(task) },
-                    continuousPlayback = continuousPlayback,
-                    onContinuousPlaybackChange = onContinuousPlaybackChange,
+                    options = options,
                     onPrevious = onPrevious,
                     onNext = onNext,
                     hasPrevious = hasPrevious,

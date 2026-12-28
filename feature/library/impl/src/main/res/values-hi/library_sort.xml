@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">क्रम से लगाएं</string>
+    <string name="library_sort_recent">सबसे नए</string>
+    <string name="library_sort_largest">सबसे बड़े</string>
+    <string name="library_sort_name">नाम</string>
+    <string name="library_watched">देखे गए</string>
+    <string name="library_watched_empty_title">कोई देखा गया वीडियो नहीं है</string>
+    <string name="library_sort_failure">क्रम सेव नहीं किया जा सका.</string>
+</resources>

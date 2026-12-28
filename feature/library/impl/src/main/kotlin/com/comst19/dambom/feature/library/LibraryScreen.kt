@@ -32,6 +32,7 @@ import com.comst19.dambom.core.designsystem.FormFactorPreviews
 import com.comst19.dambom.core.designsystem.previewNoOp
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.feature.library.component.DeleteSelectedVideosDialog
 import com.comst19.dambom.feature.library.component.EmptyLibrary
 import com.comst19.dambom.feature.library.component.EmptyLibraryDetail
@@ -137,6 +138,8 @@ internal fun LibraryRoute(
         onViewModeChange = viewModel::setViewMode,
         onSourceFilterChange = viewModel::setSourceFilter,
         onRecentlyPlayedOnlyChange = viewModel::setRecentlyPlayedOnly,
+        onWatchedOnlyChange = viewModel::setWatchedOnly,
+        onSortChange = viewModel::setSort,
         onStartSelection = viewModel::startSelection,
         onToggleSelection = viewModel::toggleSelection,
         onSelectAll = { viewModel.selectAllVisible(visibleVideos.map(DownloadTask::id)) },
@@ -175,6 +178,8 @@ internal fun LibraryScreen(
     onViewModeChange: (LibraryViewMode) -> Unit,
     onSourceFilterChange: (LibrarySourceFilter) -> Unit = {},
     onRecentlyPlayedOnlyChange: (Boolean) -> Unit = {},
+    onWatchedOnlyChange: (Boolean) -> Unit = {},
+    onSortChange: (LibrarySort) -> Unit = {},
     onVideoClick: (DownloadTask) -> Unit,
     onStartSelection: () -> Unit = {},
     onToggleSelection: (String) -> Unit = {},
@@ -225,6 +230,8 @@ internal fun LibraryScreen(
             onQueryChange = onQueryChange,
             onSourceFilterChange = onSourceFilterChange,
             onRecentlyPlayedOnlyChange = onRecentlyPlayedOnlyChange,
+            onWatchedOnlyChange = onWatchedOnlyChange,
+            onSortChange = onSortChange,
             onVideoClick = onVideoClick,
             onToggleSelection = onToggleSelection,
             showInlineEmptyState = showInlineEmptyState,

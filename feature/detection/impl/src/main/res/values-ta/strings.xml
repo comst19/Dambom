@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube வீடியோ பதிவிறக்கங்கள் ஆதரிக்கப்படவில்லை.</string>
     <string name="detection_download_unavailable">பதிவிறக்கம் இல்லை</string>
     <string name="detection_drm_excluded">பாதுகாக்கப்பட்ட வீடியோக்கள் இந்தப் பட்டியலில் இருந்து மறைக்கப்பட்டுள்ளன.</string>
+    <string name="share_save_title">வீடியோவைச் சேமி</string>
+    <string name="share_save_open_browser">உலாவியில் தேடு</string>
 </resources>

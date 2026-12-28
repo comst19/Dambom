@@ -15,15 +15,21 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.comst19.dambom.core.data.repository.DefaultMediaDetectionRepository
 import com.comst19.dambom.core.domain.model.InlineHls
+import com.comst19.dambom.core.domain.model.MediaDetectionResult
+import com.comst19.dambom.core.network.fxtwitter.FxTwitterNetworkDataSource
 import com.comst19.dambom.core.network.header.mediaRequestClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -43,6 +49,27 @@ class StreamDownloadRuntimeTest {
         assumeTrue(baseUrl != null)
         val text = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:5,\n$baseUrl/segment.jpg\n#EXT-X-ENDLIST\n"
         verifyStream("inline", "application/vnd.apple.mpegurl", fixtureBaseUrl = baseUrl, playlist = InlineHls.parse(text))
+    }
+
+    @Test
+    fun inlineAes128HlsWithAvailableKeyIsDetectedAndSaved() {
+        val baseUrl = InstrumentationRegistry.getArguments().getString("inlineEncryptedHlsFixtureBaseUrl")
+        assumeTrue(baseUrl != null)
+        val client = OkHttpClient()
+        val request = Request.Builder().url("$baseUrl/playlist.m3u8").build()
+        val text =
+            client.newCall(request).execute().use { response ->
+                check(response.isSuccessful)
+                response.body
+                    .string()
+                    .replace("key.bin", "$baseUrl/key.bin")
+                    .replace("\nplaylist", "\n$baseUrl/playlist")
+            }
+        val playlist = checkNotNull(InlineHls.parse(text))
+        val repository = DefaultMediaDetectionRepository(client, FxTwitterNetworkDataSource(client, Json), Dispatchers.IO)
+        val result = runBlocking { repository.detectInlineHls(playlist, emptyMap()) }
+        val detected = (result as MediaDetectionResult.Success).candidates.single()
+        verifyStream("inline", "application/vnd.apple.mpegurl", fixtureBaseUrl = baseUrl, playlist = detected.inlineHls)
     }
 
     @Test

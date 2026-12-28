@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Tafuta kwa anwani ya wavuti</string>
     <string name="help_step_url_description">Bandika anwani ya ukurasa wa video kwenye Nyumbani, tafuta video na uchague cha kuhifadhi.</string>
     <string name="help_step_share_title">2. Shiriki kutoka Chrome au X</string>
-    <string name="help_step_share_description">Chagua Dambom katika menyu ya kushiriki ya programu nyingine, thibitisha kiungo, na uanze kutafuta video.</string>
+    <string name="help_step_share_description">Chagua Dambom katika menyu ya kushiriki ya programu nyingine ili kuhifadhi video bila kutoka kwenye programu hiyo.</string>
     <string name="help_step_web_title">3. Vinjari ndani ya programu</string>
     <string name="help_step_web_description">Fungua vichupo vingi vya wavuti, cheza video kwenye ukurasa wa sasa, kisha uguse Gundua video.</string>
     <string name="help_step_download_title">4. Dhibiti vipakuliwa</string>

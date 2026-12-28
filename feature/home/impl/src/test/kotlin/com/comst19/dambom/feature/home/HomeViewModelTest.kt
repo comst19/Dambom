@@ -5,12 +5,12 @@ import app.cash.turbine.test
 import com.comst19.dambom.core.common.ui.AppEvent
 import com.comst19.dambom.core.common.ui.AppEventBus
 import com.comst19.dambom.core.common.ui.UiText
-import com.comst19.dambom.core.common.url.SharedUrlBus
 import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadStatus
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.EnqueueDownloadsResult
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.ThemeMode
 import com.comst19.dambom.core.domain.model.toDownloadOverview
 import com.comst19.dambom.core.domain.repository.DownloadRepository
@@ -40,57 +40,6 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
-
-    @Test
-    fun `automatic shared analysis requires opt in a pending link and internet`() {
-        val state =
-            com.comst19.dambom.feature.home.contract.HomeUiState(
-                sharedUrl = FIRST_URL,
-                sharedLinkAutoDownload = true,
-            )
-        assertEquals(true, state.shouldAutomaticallyAnalyzeSharedUrl(canUseInternet = true))
-        assertEquals(false, state.shouldAutomaticallyAnalyzeSharedUrl(canUseInternet = false))
-        assertEquals(false, state.copy(sharedLinkAutoDownload = false).shouldAutomaticallyAnalyzeSharedUrl(true))
-        assertEquals(false, state.copy(sharedUrl = null).shouldAutomaticallyAnalyzeSharedUrl(true))
-    }
-
-    @Test
-    fun `shared auto setting reaches home and analyzing consumes the pending link`() =
-        runTest(mainDispatcherRule.dispatcher) {
-            val settings =
-                object : SettingsRepository by EnabledClipboardSettingsRepository {
-                    override val settings = flowOf(AppSettings(sharedLinkAutoDownload = true))
-                }
-            val bus = SharedUrlBus()
-            val navigation = SpyNavigationDispatcher()
-            val viewModel =
-                HomeViewModel(
-                    navigation,
-                    settings,
-                    EmptyDownloadRepository,
-                    bus,
-                    SavedStateHandle(),
-                    AppEventBus(),
-                )
-            viewModel.uiState.test {
-                awaitItem()
-                awaitItem()
-                bus.offer(FIRST_URL)
-                val pending = awaitItem()
-                assertEquals(true, pending.shouldAutomaticallyAnalyzeSharedUrl(true))
-
-                viewModel.analyzeSharedUrl()
-                runCurrent()
-                cancelAndIgnoreRemainingEvents()
-            }
-            assertEquals(null, bus.pendingUrl.value)
-            val key = (navigation.dispatched.last() as NavigationEvent.Navigate).key as DetectionResultKey
-            assertEquals(FIRST_URL, key.url)
-            assertEquals(true, key.sharedLink)
-            viewModel.analyzeSharedUrl()
-            runCurrent()
-            assertEquals(2, navigation.dispatched.size)
-        }
 
     @Test
     fun `home requires an explicit http scheme and accepts scheme case variants`() =
@@ -333,7 +282,6 @@ private fun createViewModel(
     navigation = navigation,
     settingsRepository = settingsRepository,
     downloadRepository = downloadRepository,
-    sharedUrlBus = SharedUrlBus(),
     savedStateHandle = SavedStateHandle(),
     appEventBus = appEventBus,
 )
@@ -373,6 +321,8 @@ private object EnabledClipboardSettingsRepository : SettingsRepository {
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 
     override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
+
+    override suspend fun setLibrarySort(sort: LibrarySort) = Unit
 }
 
 private object EmptyDownloadRepository : DownloadRepository {

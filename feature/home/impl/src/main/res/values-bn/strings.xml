@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">পরামর্শের অনুমতি দিন</string>
     <string name="home_clipboard_consent_deny">ম্যানুয়ালি পেস্ট করুন</string>
     <string name="home_clipboard_save_failed">আপনার পছন্দ সংরক্ষণ করা যায়নি. আবার চেষ্টা করুন.</string>
-    <string name="home_shared_url_title">শেয়ার করা লিঙ্ক প্রাপ্ত</string>
-    <string name="home_shared_url_description">লিঙ্ক পর্যালোচনা করুন, তারপর ভিডিও খুঁজে শুরু করুন.</string>
-    <string name="home_analyze_now">ভিডিও খুঁজুন</string>
-    <string name="home_cancel">বাতিল</string>
     <string name="home_download_active">%1$d ডাউনলোড হচ্ছে</string>
     <string name="home_download_paused">%1$d বিরতি দেওয়া হয়েছে৷</string>
     <string name="home_download_failed">%1$d ডাউনলোড মনোযোগ প্রয়োজন</string>

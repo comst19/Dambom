@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Bada shawarwari</string>
     <string name="home_clipboard_consent_deny">Manna da hannu</string>
     <string name="home_clipboard_save_failed">Ba za a iya ajiye abin da kuke so ba. Da fatan za a sake gwadawa.</string>
-    <string name="home_shared_url_title">An sami hanyar haɗin haɗin gwiwa</string>
-    <string name="home_shared_url_description">Duba hanyar haɗin yanar gizon, sannan fara nemo bidiyo.</string>
-    <string name="home_analyze_now">Nemo bidiyoyi</string>
-    <string name="home_cancel">Soke</string>
     <string name="home_download_active">Zazzagewar %1$d</string>
     <string name="home_download_paused">An dakatad da %1$d</string>
     <string name="home_download_failed">Zazzagewar %1$d na buƙatar kulawa</string>

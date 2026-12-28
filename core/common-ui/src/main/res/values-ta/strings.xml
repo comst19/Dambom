@@ -7,4 +7,6 @@
     <string name="playback_forward">முன்னோக்கி 10 வினாடிகள்</string>
     <string name="playback_previous">முந்தைய வீடியோ</string>
     <string name="playback_next">அடுத்த வீடியோ</string>
+    <string name="hls_key_unavailable">சேவையகம் மறையாக்க விசையை வழங்காததால் வீடியோவைச் சேமிக்க முடியவில்லை.</string>
+    <string name="web_download_unavailable">பதிவிறக்கம் இல்லை</string>
 </resources>

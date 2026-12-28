@@ -7,4 +7,6 @@
     <string name="playback_forward">10 സെക്കൻഡ് മുന്നോട്ട്</string>
     <string name="playback_previous">മുമ്പത്തെ വീഡിയോ</string>
     <string name="playback_next">അടുത്ത വീഡിയോ</string>
+    <string name="hls_key_unavailable">സെർവർ എൻക്രിപ്ഷൻ കീ നൽകാത്തതിനാൽ വീഡിയോ സംരക്ഷിക്കാനാവില്ല.</string>
+    <string name="web_download_unavailable">ഡൗൺലോഡ് ലഭ്യമല്ല</string>
 </resources>

@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Fumana ka aterese ea webo</string>
     <string name="help_step_url_description">Kopa aterese ea leqephe la video ho Home, batla livideo, \'me u khethe seo u batlang ho se boloka.</string>
     <string name="help_step_share_title">2. Arolelana ho tsoa ho Chrome kapa X</string>
-    <string name="help_step_share_description">Khetha Dambom lenaneng la ho arolelana la app e \'ngoe, netefatsa sehokelo, \'me u qale ho batla livideo.</string>
+    <string name="help_step_share_description">Khetha Dambom lenaneng la ho arolelana la app e ’ngoe ho boloka video ntle le ho tsoa ho eona.</string>
     <string name="help_step_web_title">3. Batla ka hare ho app</string>
     <string name="help_step_web_description">Bula matheba a marang-rang a mangata, bapala video ho leqephe le teng hajoale, ebe u tobetsa Detect video.</string>
     <string name="help_step_download_title">4. Laola likhoasolla</string>

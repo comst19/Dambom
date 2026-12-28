@@ -163,3 +163,13 @@ internal fun EmptyRecentlyPlayed() {
         )
     }
 }
+
+@Composable
+internal fun EmptyWatched() {
+    Text(
+        text = stringResource(R.string.library_watched_empty_title),
+        modifier = Modifier.fillMaxWidth().padding(24.dp),
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.titleMedium,
+    )
+}

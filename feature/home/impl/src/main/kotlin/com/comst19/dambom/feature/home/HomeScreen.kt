@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,7 +32,6 @@ import com.comst19.dambom.feature.home.component.ClipboardConsentDialog
 import com.comst19.dambom.feature.home.component.HomeHeader
 import com.comst19.dambom.feature.home.component.HomePrimarySection
 import com.comst19.dambom.feature.home.component.HomeSupportingSection
-import com.comst19.dambom.feature.home.component.SharedUrlDialog
 import com.comst19.dambom.feature.home.contract.HomeUiState
 
 @Composable
@@ -47,14 +45,6 @@ internal fun HomeRoute(
     val clipboardUrl = uiState.clipboardUrl
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-
-    LaunchedEffect(uiState.sharedUrl, uiState.sharedLinkAutoDownload, networkAccess.canUseInternet) {
-        if (uiState.shouldAutomaticallyAnalyzeSharedUrl(networkAccess.canUseInternet)) {
-            focusManager.clearFocus()
-            onResultPaneVisibilityChange(true)
-            viewModel.analyzeSharedUrl()
-        }
-    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (uiState.clipboardSuggestionEnabled) {
@@ -78,12 +68,6 @@ internal fun HomeRoute(
         onClipboardConsent = viewModel::setClipboardSuggestionEnabled,
         onUseClipboardSuggestion = { viewModel.useClipboardText(clipboardUrl) },
         onDismissClipboardSuggestion = viewModel::dismissClipboardSuggestion,
-        onAnalyzeSharedUrl = {
-            focusManager.clearFocus()
-            onResultPaneVisibilityChange(true)
-            viewModel.analyzeSharedUrl()
-        },
-        onDismissSharedUrl = viewModel::dismissSharedUrl,
         isResultPaneVisible = isResultPaneVisible,
         onResultPaneVisibilityChange = onResultPaneVisibilityChange,
     )
@@ -103,8 +87,6 @@ internal fun HomeScreen(
     onClipboardConsent: (Boolean) -> Unit,
     onUseClipboardSuggestion: () -> Unit,
     onDismissClipboardSuggestion: () -> Unit,
-    onAnalyzeSharedUrl: () -> Unit,
-    onDismissSharedUrl: () -> Unit,
     isResultPaneVisible: Boolean = true,
     onResultPaneVisibilityChange: (Boolean) -> Unit = {},
 ) {
@@ -152,14 +134,6 @@ internal fun HomeScreen(
     if (uiState.showClipboardConsent) {
         ClipboardConsentDialog(onClipboardConsent)
     }
-    uiState.sharedUrl?.takeUnless { uiState.sharedLinkAutoDownload }?.let {
-        SharedUrlDialog(
-            url = it,
-            onAnalyze = onAnalyzeSharedUrl,
-            onDismiss = onDismissSharedUrl,
-            canUseInternet = canUseInternet,
-        )
-    }
 }
 
 private fun Context.clipboardText(): String? =
@@ -186,8 +160,6 @@ private fun HomeScreenPreview() {
             onClipboardConsent = ::previewNoOp,
             onUseClipboardSuggestion = ::previewNoOp,
             onDismissClipboardSuggestion = ::previewNoOp,
-            onAnalyzeSharedUrl = ::previewNoOp,
-            onDismissSharedUrl = ::previewNoOp,
         )
     }
 }

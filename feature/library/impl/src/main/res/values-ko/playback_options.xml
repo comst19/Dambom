@@ -11,4 +11,5 @@
     <string name="player_repeat_one">한 영상 반복</string>
     <string name="player_options_close">닫기</string>
     <string name="player_continuous_playback">다음 영상 연속 재생</string>
+    <string name="player_background_listening">백그라운드 듣기</string>
 </resources>

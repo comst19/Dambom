@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Panga</string>
+    <string name="library_sort_recent">Mpya zaidi</string>
+    <string name="library_sort_largest">Kubwa zaidi</string>
+    <string name="library_sort_name">Jina</string>
+    <string name="library_watched">Zilizotazamwa</string>
+    <string name="library_watched_empty_title">Hakuna video zilizotazamwa</string>
+    <string name="library_sort_failure">Imeshindwa kuhifadhi mpangilio.</string>
+</resources>

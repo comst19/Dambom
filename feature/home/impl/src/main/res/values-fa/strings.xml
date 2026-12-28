@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">پیشنهادات را مجاز کنید</string>
     <string name="home_clipboard_consent_deny">چسباندن دستی</string>
     <string name="home_clipboard_save_failed">تنظیمات برگزیده شما ذخیره نشد. لطفا دوباره امتحان کنید.</string>
-    <string name="home_shared_url_title">پیوند مشترک دریافت شد</string>
-    <string name="home_shared_url_description">پیوند را مرور کنید، سپس شروع به یافتن ویدیو کنید.</string>
-    <string name="home_analyze_now">ویدیوها را پیدا کنید</string>
-    <string name="home_cancel">لغو</string>
     <string name="home_download_active">دانلود %1$d</string>
     <string name="home_download_paused">%1$d مکث شد</string>
     <string name="home_download_failed">دانلودهای %1$d نیاز به توجه دارند</string>

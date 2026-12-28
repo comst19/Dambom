@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Find by web address</string>
     <string name="help_step_url_description">Paste a video page address on Home, find videos, and choose what to save.</string>
     <string name="help_step_share_title">2. Share from Chrome or X</string>
-    <string name="help_step_share_description">Choose Dambom in another app’s share menu, confirm the link, and start finding videos.</string>
+    <string name="help_step_share_description">Choose Dambom in another app’s share menu to save the video without leaving that app.</string>
     <string name="help_step_web_title">3. Browse inside the app</string>
     <string name="help_step_web_description">Open multiple web tabs, play the video on the current page, then tap Detect video.</string>
     <string name="help_step_download_title">4. Manage downloads</string>

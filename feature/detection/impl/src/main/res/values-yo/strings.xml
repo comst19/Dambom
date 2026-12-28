@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Awọn igbasilẹ fidio YouTube ko ni atilẹyin.</string>
     <string name="detection_download_unavailable">Gbigba lati ayelujara ko si</string>
     <string name="detection_drm_excluded">Awọn fidio ti o ni aabo ti wa ni pamọ lati atokọ yii.</string>
+    <string name="share_save_title">Fi fidio pamọ</string>
+    <string name="share_save_open_browser">Wa ninu ẹrọ aṣawakiri</string>
 </resources>

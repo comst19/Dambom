@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Luka na nzela ya adresse web</string>
     <string name="help_step_url_description">Kola adresse ya lokasa ya video na Ndako, luka ba vidéos, mpe pona nini okobomba.</string>
     <string name="help_step_share_title">2. Kabola uta na Chrome to X</string>
-    <string name="help_step_share_description">Pona Dambom na menu ya partage ya app mosusu, confirmer lien, pe banda koluka ba vidéos.</string>
+    <string name="help_step_share_description">Pona Dambom na menu ya partage ya app mosusu mpo na kobomba vidéo kozanga kobima na app wana.</string>
     <string name="help_step_web_title">3. Tala na kati ya app</string>
     <string name="help_step_web_description">Fungola ba onglets web ebele, beta video na lokasa ya lelo, sima finá Détecter vidéo.</string>
     <string name="help_step_download_title">4. Kokamba ba téléchargements</string>

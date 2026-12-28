@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Разрешить предложения</string>
     <string name="home_clipboard_consent_deny">Вставить вручную</string>
     <string name="home_clipboard_save_failed">Не удалось сохранить ваши предпочтения. Пожалуйста, попробуйте снова.</string>
-    <string name="home_shared_url_title">Получена общая ссылка</string>
-    <string name="home_shared_url_description">Проверьте ссылку, затем начните поиск видео.</string>
-    <string name="home_analyze_now">Найти видео</string>
-    <string name="home_cancel">Отменить</string>
     <string name="home_download_active">%1$d загружается</string>
     <string name="home_download_paused">%1$d приостановлен</string>
     <string name="home_download_failed">Загрузка %1$d требует внимания</string>

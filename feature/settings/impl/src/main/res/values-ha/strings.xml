@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Nemo ta adireshin yanar gizo</string>
     <string name="help_step_url_description">Manna adireshin shafin bidiyo a Gida, nemo bidiyo, kuma zaɓi abin da za a adana.</string>
     <string name="help_step_share_title">2. Raba daga Chrome ko X</string>
-    <string name="help_step_share_description">Zaɓi Dambom a cikin wani menu na rabon app, tabbatar da hanyar haɗin yanar gizo, sannan fara nemo bidiyoyi.</string>
+    <string name="help_step_share_description">Zaɓi Dambom a menu na rabawa na wani app don ajiye bidiyon ba tare da barin app ɗin ba.</string>
     <string name="help_step_web_title">3. Shiga cikin app</string>
     <string name="help_step_web_description">Bude shafukan yanar gizo da yawa, kunna bidiyo akan shafin na yanzu, sannan danna Gane bidiyo.</string>
     <string name="help_step_download_title">4. Sarrafa zazzagewa</string>

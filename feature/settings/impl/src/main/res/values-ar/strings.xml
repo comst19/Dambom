@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. ابحث عن طريق عنوان الويب</string>
     <string name="help_step_url_description">الصق عنوان صفحة الفيديو على الصفحة الرئيسية، وابحث عن مقاطع الفيديو، واختر ما تريد حفظه.</string>
     <string name="help_step_share_title">2. المشاركة من Chrome أو X</string>
-    <string name="help_step_share_description">اختر Dambom في قائمة مشاركة تطبيق آخر، وقم بتأكيد الرابط، وابدأ في البحث عن مقاطع الفيديو.</string>
+    <string name="help_step_share_description">اختر Dambom من قائمة المشاركة في تطبيق آخر لحفظ الفيديو دون مغادرة ذلك التطبيق.</string>
     <string name="help_step_web_title">3. تصفح داخل التطبيق</string>
     <string name="help_step_web_description">افتح علامات تبويب ويب متعددة، وقم بتشغيل الفيديو على الصفحة الحالية، ثم اضغط على كشف الفيديو.</string>
     <string name="help_step_download_title">4. إدارة التنزيلات</string>

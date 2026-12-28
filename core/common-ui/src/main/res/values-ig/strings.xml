@@ -7,4 +7,6 @@
     <string name="playback_forward">Gaba 10 sekọnd</string>
     <string name="playback_previous">Vidio gara aga</string>
     <string name="playback_next">Vidio ọzọ</string>
+    <string name="hls_key_unavailable">Enweghị ike ichekwa vidio a n’ihi na sava enyeghị igodo nzuzo.</string>
+    <string name="web_download_unavailable">nbudata adịghị</string>
 </resources>

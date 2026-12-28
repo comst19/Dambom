@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Rêz bike</string>
+    <string name="library_sort_recent">Herî nû</string>
+    <string name="library_sort_largest">Herî mezin</string>
+    <string name="library_sort_name">Nav</string>
+    <string name="library_watched">Temaşekirî</string>
+    <string name="library_watched_empty_title">Vîdyoyên temaşekirî tune ne</string>
+    <string name="library_sort_failure">Rêza rêzkirinê nehat tomarkirin.</string>
+</resources>

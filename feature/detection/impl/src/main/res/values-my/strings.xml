@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ဗီဒီယိုဒေါင်းလုဒ်များကို ပံ့ပိုးမထားပါ။</string>
     <string name="detection_download_unavailable">ဒေါင်းလုဒ်လုပ်၍မရပါ။</string>
     <string name="detection_drm_excluded">ကာကွယ်ထားသော ဗီဒီယိုများကို ဤစာရင်းမှ ဝှက်ထားသည်။</string>
+    <string name="share_save_title">ဗီဒီယို သိမ်းဆည်းပါ</string>
+    <string name="share_save_open_browser">ဘရောက်ဆာတွင် ရှာပါ</string>
 </resources>

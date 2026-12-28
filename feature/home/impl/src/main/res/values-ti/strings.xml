@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">ሓሳባት ፍቐዱ</string>
     <string name="home_clipboard_consent_deny">ብኢድካ ምልጣፍ</string>
     <string name="home_clipboard_save_failed">ምርጫኻ ክዕቅብ ኣይከኣለን። በጃኹም ደጊምኩም ፈትኑ።</string>
-    <string name="home_shared_url_title">ዝተኻፈለ መላግቦ ተቐቢሉ።</string>
-    <string name="home_shared_url_description">ነቲ ሊንክ ርአ፣ ድሕሪኡ ቪድዮታት ምርካብ ጀምር።</string>
-    <string name="home_analyze_now">ቪድዮታት ርኸብ</string>
-    <string name="home_cancel">ስርዝ ድልዝ</string>
     <string name="home_download_active">%1$d ምውራድ</string>
     <string name="home_download_paused">%1$d ደው ኢሉ</string>
     <string name="home_download_failed">%1$d ምውራድ ቆላሕታ የድልዮ</string>

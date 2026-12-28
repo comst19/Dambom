@@ -10,6 +10,7 @@ import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.EnqueueDownloadsResult
 import com.comst19.dambom.core.domain.model.InlineHls
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.MediaCandidate
 import com.comst19.dambom.core.domain.model.MediaDetectionResult
 import com.comst19.dambom.core.domain.model.MediaVariant
@@ -842,7 +843,7 @@ private object UnsupportedDetectionRepository : MediaDetectionRepository {
         MediaDetectionResult.Unsupported(com.comst19.dambom.core.domain.model.UnsupportedReason.NO_MEDIA)
 }
 
-private class RecordingDownloadRepository : DownloadRepository {
+internal class RecordingDownloadRepository : DownloadRepository {
     override val downloads: Flow<List<DownloadTask>> = flowOf(emptyList())
     val enqueued = mutableListOf<List<DownloadRequest>>()
 
@@ -910,7 +911,7 @@ private fun testDetectionViewModel(
         headerPolicy = headerPolicy,
     )
 
-private class DetectionSettingsRepository(
+internal class DetectionSettingsRepository(
     private val value: AppSettings,
 ) : SettingsRepository {
     override val settings = flowOf(value)
@@ -941,4 +942,6 @@ private class DetectionSettingsRepository(
     override suspend fun setAutoExportCompletedDownloads(enabled: Boolean) = Unit
 
     override suspend fun setContinuousPlayback(enabled: Boolean) = Unit
+
+    override suspend fun setLibrarySort(sort: LibrarySort) = Unit
 }

@@ -7,4 +7,6 @@
     <string name="playback_forward">10 सेकंड आगे</string>
     <string name="playback_previous">पिछला वीडियो</string>
     <string name="playback_next">अगला वीडियो</string>
+    <string name="hls_key_unavailable">सर्वर ने एन्क्रिप्शन कुंजी नहीं दी, इसलिए वीडियो सेव नहीं किया जा सकता.</string>
+    <string name="web_download_unavailable">डाउनलोड अनुपलब्ध है</string>
 </resources>

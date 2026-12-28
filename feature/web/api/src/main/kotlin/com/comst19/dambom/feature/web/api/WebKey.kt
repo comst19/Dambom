@@ -10,4 +10,5 @@ data class WebKey(
     val url: String? = null,
     val sharedLink: Boolean = false,
     val autoOpenX: Boolean = false,
+    val requestId: String? = null,
 ) : AppNavKey

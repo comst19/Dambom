@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Kobongisa</string>
+    <string name="library_sort_recent">Ya sika</string>
+    <string name="library_sort_largest">Ya minene</string>
+    <string name="library_sort_name">Nkombo</string>
+    <string name="library_watched">Etalamá</string>
+    <string name="library_watched_empty_title">Bavidéo etalamá ezali te</string>
+    <string name="library_sort_failure">Ekokaki te kobomba molongo.</string>
+</resources>

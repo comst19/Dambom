@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube -Video-Downloads werden nicht unterstützt.</string>
     <string name="detection_download_unavailable">Download nicht verfügbar</string>
     <string name="detection_drm_excluded">Geschützte Videos werden aus dieser Liste ausgeblendet.</string>
+    <string name="share_save_title">Video speichern</string>
+    <string name="share_save_open_browser">Im Browser suchen</string>
 </resources>

@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. ဝဘ်လိပ်စာဖြင့် ရှာပါ။</string>
     <string name="help_step_url_description">ပင်မစာမျက်နှာပေါ်တွင် ဗီဒီယိုစာမျက်နှာလိပ်စာကို ကူးထည့်ပါ၊ ဗီဒီယိုများကို ရှာဖွေပြီး သိမ်းဆည်းရမည့်အရာကို ရွေးချယ်ပါ။</string>
     <string name="help_step_share_title">2. Chrome သို့မဟုတ် X မှ မျှဝေပါ။</string>
-    <string name="help_step_share_description">အခြားအက်ပ်၏မျှဝေမှုမီနူးတွင် Dambom ကိုရွေးချယ်ပါ၊ လင့်ခ်ကိုအတည်ပြုပြီး ဗီဒီယိုများကိုစတင်ရှာဖွေပါ။</string>
+    <string name="help_step_share_description">အခြားအက်ပ်၏ မျှဝေမှုမီနူးတွင် Dambom ကိုရွေးပြီး ထိုအက်ပ်မှ မထွက်ဘဲ ဗီဒီယိုကို သိမ်းဆည်းပါ။</string>
     <string name="help_step_web_title">3. အက်ပ်အတွင်း ဝင်ရောက်ကြည့်ရှုပါ။</string>
     <string name="help_step_web_description">ဝဘ်တက်ဘ်များစွာကို ဖွင့်ပါ၊ လက်ရှိစာမျက်နှာရှိ ဗီဒီယိုကို ဖွင့်ပါ၊ ထို့နောက် ဗီဒီယိုကို ရှာဖွေပါ ကိုနှိပ်ပါ။</string>
     <string name="help_step_download_title">4. ဒေါင်းလုဒ်များကို စီမံပါ။</string>

@@ -8,6 +8,7 @@ import com.comst19.dambom.core.domain.model.AppSettings
 import com.comst19.dambom.core.domain.model.DownloadRequest
 import com.comst19.dambom.core.domain.model.DownloadTask
 import com.comst19.dambom.core.domain.model.EnqueueDownloadsResult
+import com.comst19.dambom.core.domain.model.LibrarySort
 import com.comst19.dambom.core.domain.model.ThemeMode
 import com.comst19.dambom.core.domain.repository.DownloadRepository
 import com.comst19.dambom.core.domain.repository.SettingsRepository
@@ -661,6 +662,10 @@ private class RecordingSettingsRepository(
 
     override suspend fun setContinuousPlayback(enabled: Boolean) {
         mutableSettings.value = mutableSettings.value.copy(continuousPlayback = enabled)
+    }
+
+    override suspend fun setLibrarySort(sort: LibrarySort) {
+        mutableSettings.value = mutableSettings.value.copy(librarySort = sort)
     }
 }
 

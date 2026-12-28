@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. ವೆಬ್ ವಿಳಾಸದ ಮೂಲಕ ಹುಡುಕಿ</string>
     <string name="help_step_url_description">ಮುಖಪುಟದಲ್ಲಿ ವೀಡಿಯೊ ಪುಟದ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ, ವೀಡಿಯೊಗಳನ್ನು ಹುಡುಕಿ ಮತ್ತು ಏನನ್ನು ಉಳಿಸಬೇಕೆಂದು ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="help_step_share_title">2. Chrome ಅಥವಾ X ನಿಂದ ಹಂಚಿಕೊಳ್ಳಿ</string>
-    <string name="help_step_share_description">ಮತ್ತೊಂದು ಅಪ್ಲಿಕೇಶನ್‌ನ ಹಂಚಿಕೆ ಮೆನುವಿನಲ್ಲಿ Dambom ಆಯ್ಕೆಮಾಡಿ, ಲಿಂಕ್ ಅನ್ನು ದೃಢೀಕರಿಸಿ ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಹುಡುಕಲು ಪ್ರಾರಂಭಿಸಿ.</string>
+    <string name="help_step_share_description">ಮತ್ತೊಂದು ಅಪ್ಲಿಕೇಶನ್‌ನ ಹಂಚಿಕೆ ಮೆನುವಿನಲ್ಲಿ Dambom ಆಯ್ಕೆಮಾಡಿ, ಆ ಅಪ್ಲಿಕೇಶನ್‌ನಿಂದ ಹೊರಬರದೆ ವೀಡಿಯೊ ಉಳಿಸಿ.</string>
     <string name="help_step_web_title">3. ಅಪ್ಲಿಕೇಶನ್ ಒಳಗೆ ಬ್ರೌಸ್ ಮಾಡಿ</string>
     <string name="help_step_web_description">ಬಹು ವೆಬ್ ಟ್ಯಾಬ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ಪ್ರಸ್ತುತ ಪುಟದಲ್ಲಿ ವೀಡಿಯೊವನ್ನು ಪ್ಲೇ ಮಾಡಿ, ನಂತರ ವೀಡಿಯೊ ಪತ್ತೆ ಮಾಡಿ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
     <string name="help_step_download_title">4. ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ</string>

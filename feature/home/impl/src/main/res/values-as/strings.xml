@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">পৰামৰ্শৰ অনুমতি দিয়ক</string>
     <string name="home_clipboard_consent_deny">হাতেৰে পেষ্ট কৰক</string>
     <string name="home_clipboard_save_failed">আপোনাৰ পছন্দ সংৰক্ষণ কৰিব পৰা নগ\'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।</string>
-    <string name="home_shared_url_title">শ্বেয়াৰ কৰা লিংক লাভ কৰা হৈছে</string>
-    <string name="home_shared_url_description">লিংকটো পৰ্যালোচনা কৰক, তাৰ পিছত ভিডিঅ\' বিচাৰিবলৈ আৰম্ভ কৰক।</string>
-    <string name="home_analyze_now">ভিডিঅ\' বিচাৰি উলিয়াওক</string>
-    <string name="home_cancel">বাতিল কৰক</string>
     <string name="home_download_active">%1$d ডাউনলোড কৰা হৈছে</string>
     <string name="home_download_paused">%1$d ৰৈ গ\'ল</string>
     <string name="home_download_failed">%1$d ডাউনলোডসমূহৰ বাবে মনোযোগৰ প্ৰয়োজন</string>

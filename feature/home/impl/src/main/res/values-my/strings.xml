@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">အကြံပြုချက်များကို ခွင့်ပြုပါ။</string>
     <string name="home_clipboard_consent_deny">ကိုယ်တိုင်ကူးထည့်ပါ။</string>
     <string name="home_clipboard_save_failed">သင့်စိတ်ကြိုက်ရွေးချယ်မှုကို မသိမ်းဆည်းနိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။</string>
-    <string name="home_shared_url_title">မျှဝေထားသောလင့်ခ်ကို လက်ခံရရှိခဲ့သည်။</string>
-    <string name="home_shared_url_description">လင့်ခ်ကို ပြန်သုံးသပ်ပါ၊ ထို့နောက် ဗီဒီယိုများကို စတင်ရှာဖွေပါ။</string>
-    <string name="home_analyze_now">ဗီဒီယိုများကို ရှာပါ။</string>
-    <string name="home_cancel">မလုပ်တော့</string>
     <string name="home_download_active">%1$d ဒေါင်းလုဒ်လုပ်နေသည်</string>
     <string name="home_download_paused">%1$d ခဏရပ်ထားသည်။</string>
     <string name="home_download_failed">%1$d ဒေါင်းလုဒ်များကို ဂရုပြုရန် လိုအပ်သည်။</string>

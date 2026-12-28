@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Autoriser les suggestions</string>
     <string name="home_clipboard_consent_deny">Coller manuellement</string>
     <string name="home_clipboard_save_failed">Impossible d\'enregistrer votre préférence. Veuillez réessayer.</string>
-    <string name="home_shared_url_title">Lien partagé reçu</string>
-    <string name="home_shared_url_description">Vérifiez le lien, puis commencez à rechercher des vidéos.</string>
-    <string name="home_analyze_now">Rechercher des vidéos</string>
-    <string name="home_cancel">Annuler</string>
     <string name="home_download_active">Téléchargement %1$d</string>
     <string name="home_download_paused">%1$d en pause</string>
     <string name="home_download_failed">Les téléchargements %1$d nécessitent une attention particulière</string>

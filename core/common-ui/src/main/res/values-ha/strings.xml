@@ -7,4 +7,6 @@
     <string name="playback_forward">Gaba 10 seconds</string>
     <string name="playback_previous">Bidiyon baya</string>
     <string name="playback_next">Bidiyo na gaba</string>
+    <string name="hls_key_unavailable">Ba za a iya adana bidiyon ba domin sabar ba ta bayar da maɓallin ɓoyewa ba.</string>
+    <string name="web_download_unavailable">Babu zazzagewa</string>
 </resources>

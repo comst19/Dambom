@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">不支持YouTube视频下载。</string>
     <string name="detection_download_unavailable">下载不可用</string>
     <string name="detection_drm_excluded">受保护的视频从此列表中隐藏。</string>
+    <string name="share_save_title">保存视频</string>
+    <string name="share_save_open_browser">在浏览器中查找</string>
 </resources>

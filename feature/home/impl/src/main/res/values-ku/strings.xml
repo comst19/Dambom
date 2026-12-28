@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Destûrê bide pêşniyaran</string>
     <string name="home_clipboard_consent_deny">Bi destan bixin</string>
     <string name="home_clipboard_save_failed">Nekarî tercîha te biparêze. Ji kerema xwe dîsa biceribîne.</string>
-    <string name="home_shared_url_title">Girêdana parvekirî hat wergirtin</string>
-    <string name="home_shared_url_description">Zencîreyê binihêrin, dûv re dest bi dîtina vîdyoyan bikin.</string>
-    <string name="home_analyze_now">Vîdyoyan bibînin</string>
-    <string name="home_cancel">Betal bike</string>
     <string name="home_download_active">%1$d dakêşin</string>
     <string name="home_download_paused">%1$d sekinî</string>
     <string name="home_download_failed">Daxistinên %1$d hewceyê balê ne</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Hlunga</string>
+    <string name="library_sort_recent">Okusha kakhulu</string>
+    <string name="library_sort_largest">Okukhulu kakhulu</string>
+    <string name="library_sort_name">Igama</string>
+    <string name="library_watched">Okubukiwe</string>
+    <string name="library_watched_empty_title">Awekho amavidiyo abukiwe</string>
+    <string name="library_sort_failure">Ayikwazanga ukulondoloza indlela yokuhlunga.</string>
+</resources>

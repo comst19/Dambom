@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube ukhuphelo lwevidiyo aluxhaswanga.</string>
     <string name="detection_download_unavailable">Khuphela ayifumaneki</string>
     <string name="detection_drm_excluded">Iividiyo ezikhuselweyo zifihliwe kolu luhlu.</string>
+    <string name="share_save_title">Gcina ividiyo</string>
+    <string name="share_save_open_browser">Khangela kwisikhangeli</string>
 </resources>

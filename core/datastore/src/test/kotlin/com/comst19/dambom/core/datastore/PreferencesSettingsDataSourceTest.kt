@@ -95,6 +95,7 @@ class PreferencesSettingsDataSourceTest {
             source.setSharedLinkQuality("PREFERRED_RESOLUTION", 720)
             source.setAutoExportCompletedDownloads(true)
             source.setContinuousPlayback(false)
+            source.setLibrarySort("NAME")
             firstScope.cancel()
             testScheduler.advanceUntilIdle()
             val reopenedScope = CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob())
@@ -108,6 +109,7 @@ class PreferencesSettingsDataSourceTest {
                 assertEquals(720, settings.sharedLinkResolution)
                 assertEquals(true, settings.autoExportCompletedDownloads)
                 assertEquals(false, settings.continuousPlayback)
+                assertEquals("NAME", settings.librarySort)
                 cancelAndIgnoreRemainingEvents()
             }
             reopenedScope.cancel()

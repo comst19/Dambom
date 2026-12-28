@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">YouTube व्हिडिओ डाउनलोड समर्थित नाहीत.</string>
     <string name="detection_download_unavailable">डाउनलोड अनुपलब्ध</string>
     <string name="detection_drm_excluded">संरक्षित व्हिडिओ या सूचीमधून लपवलेले आहेत.</string>
+    <string name="share_save_title">व्हिडिओ सेव्ह करा</string>
+    <string name="share_save_open_browser">ब्राउझरमध्ये शोधा</string>
 </resources>

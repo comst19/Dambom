@@ -12,4 +12,5 @@
     <string name="player_repeat_one">ಈ ವಿಡಿಯೋವನ್ನು ಪುನರಾವರ್ತಿಸು</string>
     <string name="player_options_close">ಮುಚ್ಚು</string>
     <string name="player_continuous_playback">ಮುಂದಿನ ವೀಡಿಯೊವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="player_background_listening">ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಆಲಿಸಿ</string>
 </resources>

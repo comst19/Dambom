@@ -7,4 +7,6 @@
     <string name="playback_forward">Siwaju 10 aaya</string>
     <string name="playback_previous">Fidio ti tẹlẹ</string>
     <string name="playback_next">Fidio atẹle</string>
+    <string name="hls_key_unavailable">A kò lè fi fídíò náà pamọ́ nítorí pé ẹ̀rọ ìpèsè kò pèsè kọ́kọ́rọ́ ìṣàpamọ́.</string>
+    <string name="web_download_unavailable">Gbigba lati ayelujara ko si</string>
 </resources>

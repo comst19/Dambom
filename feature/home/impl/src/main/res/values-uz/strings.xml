@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Takliflarga ruxsat bering</string>
     <string name="home_clipboard_consent_deny">Qo\'lda joylashtirish</string>
     <string name="home_clipboard_save_failed">Sizning afzalliklaringizni saqlab bo\'lmadi. Iltimos, qayta urinib koʻring.</string>
-    <string name="home_shared_url_title">Umumiy havola qabul qilindi</string>
-    <string name="home_shared_url_description">Havolani koʻrib chiqing, soʻng videolarni topishni boshlang.</string>
-    <string name="home_analyze_now">Videolarni toping</string>
-    <string name="home_cancel">Bekor qilish</string>
     <string name="home_download_active">%1$d yuklanmoqda</string>
     <string name="home_download_paused">%1$d pauza qilindi</string>
     <string name="home_download_failed">%1$d yuklab olishlarga e\'tibor kerak</string>

@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. د ویب پتې له لارې ومومئ</string>
     <string name="help_step_url_description">په کور کې د ویډیو پاڼې پته پیسټ کړئ، ویډیوګانې ومومئ، او غوره کړئ چې څه خوندي کړئ.</string>
     <string name="help_step_share_title">2. د Chrome یا X څخه شریک کړئ</string>
-    <string name="help_step_share_description">د بل اپلیکیشن شریکولو مینو کې Dambom غوره کړئ، لینک تایید کړئ، او د ویډیوګانو موندل پیل کړئ.</string>
+    <string name="help_step_share_description">د بل اپلیکیشن د شریکولو په مینو کې Dambom غوره کړئ ترڅو ویډیو له هغه اپلیکیشن څخه له وتلو پرته خوندي کړئ.</string>
     <string name="help_step_web_title">3. د اپلیکیشن دننه لټون وکړئ</string>
     <string name="help_step_web_description">ډیری ویب ټبونه پرانیزئ، ویډیو په اوسني پاڼه کې پلی کړئ، بیا د ویډیو کشف کړئ.</string>
     <string name="help_step_download_title">4. ډاونلوډونه اداره کړئ</string>

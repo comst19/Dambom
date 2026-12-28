@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Tika makanisi</string>
     <string name="home_clipboard_consent_deny">Kokangama na maboko</string>
     <string name="home_clipboard_save_failed">Ekoki te kobomba bolingi na yo. Svp meka lisusu.</string>
-    <string name="home_shared_url_title">Lien ya kokabola ezwami</string>
-    <string name="home_shared_url_description">Tala lisusu lien, sima banda koluka ba vidéos.</string>
-    <string name="home_analyze_now">Luka ba vidéos</string>
-    <string name="home_cancel">Kolongola</string>
     <string name="home_download_active">%1$d ko télécharger</string>
     <string name="home_download_paused">%1$d apemaki mwa moke</string>
     <string name="home_download_failed">Ba téléchargements ya %1$d esengeli na attention</string>

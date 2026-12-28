@@ -7,4 +7,6 @@
     <string name="playback_forward">Horey 10 ilbiriqsi</string>
     <string name="playback_previous">Fiidiyowgii hore</string>
     <string name="playback_next">Fiidiyowga xiga</string>
+    <string name="hls_key_unavailable">Fiidiyowga lama kaydin karo sababtoo ah seerfarku ma bixin furaha sirgelinta.</string>
+    <string name="web_download_unavailable">Soo dejintu lama heli karo</string>
 </resources>

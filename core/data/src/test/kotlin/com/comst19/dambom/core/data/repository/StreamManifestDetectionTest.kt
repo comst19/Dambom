@@ -22,6 +22,38 @@ import org.robolectric.annotation.Config
 @Config(sdk = [28])
 class StreamManifestDetectionTest {
     @Test
+    fun `inline HLS excludes a missing key but keeps available or temporarily unreachable keys`() =
+        runTest {
+            MockWebServer().use { server ->
+                val key = server.url("/key")
+                val segment = server.url("/video.jpg")
+                val text =
+                    VOD
+                        .replace("#EXTINF", "#EXT-X-KEY:METHOD=AES-128,URI=\"$key\"\n#EXTINF")
+                        .replace("segment.ts", segment.toString())
+                val playlist = checkNotNull(InlineHls.parse(text))
+                val client = OkHttpClient()
+                val repository =
+                    DefaultMediaDetectionRepository(client, FxTwitterNetworkDataSource(client, Json), Dispatchers.IO)
+                val headers = mapOf("Origin" to "https://page.example", "Cookie" to "private")
+                for (code in listOf(404, 410, 503, 200)) {
+                    server.enqueue(MockResponse().setResponseCode(code).setBody("0123456789abcdef"))
+                    val result = repository.detectInlineHls(playlist, headers)
+                    if (code == 404 || code == 410) {
+                        assertEquals(MediaDetectionResult.Unsupported(UnsupportedReason.HLS_KEY_UNAVAILABLE), result)
+                    } else {
+                        assertEquals(playlist, (result as MediaDetectionResult.Success).candidates.single().inlineHls)
+                    }
+                    val request = server.takeRequest()
+                    assertEquals("/key", request.path)
+                    assertEquals("https://page.example", request.getHeader("Origin"))
+                    assertEquals(null, request.getHeader("Cookie"))
+                }
+                assertEquals(4, server.requestCount)
+            }
+        }
+
+    @Test
     fun `inline HLS keeps the playlist and rejects live protected or unusable sources`() =
         runTest {
             val client = OkHttpClient()

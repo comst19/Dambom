@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. Fumana ngedilesi yewebhu</string>
     <string name="help_step_url_description">Namathisela idilesi yeqonga levidiyo kwi-Home, fumana iividiyo, kwaye ukhethe oko ufuna ukusigcina.</string>
     <string name="help_step_share_title">2. Yabelana ukusuka kwi- Chrome okanye X</string>
-    <string name="help_step_share_description">Khetha i- Dambom kwimenyu yokwabelana yesinye isicelo, qinisekisa ikhonkco, kwaye uqale ukufumana iividiyo.</string>
+    <string name="help_step_share_description">Khetha uDambom kwimenyu yokwabelana yesinye isicelo ukuze ugcine ividiyo ngaphandle kokuphuma kuso.</string>
     <string name="help_step_web_title">3. Khangela ngaphakathi kwesicelo</string>
     <string name="help_step_web_description">Vula iithebhu ezininzi zewebhu, dlala ividiyo ekhoyo kwiphepha lamanje, emva koko cofa ku-Detect video.</string>
     <string name="help_step_download_title">4. Lawula ukukhutshelwa</string>

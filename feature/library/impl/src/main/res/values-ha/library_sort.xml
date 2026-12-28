@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Jera</string>
+    <string name="library_sort_recent">Sabbi</string>
+    <string name="library_sort_largest">Mafi girma</string>
+    <string name="library_sort_name">Suna</string>
+    <string name="library_watched">An gama kallo</string>
+    <string name="library_watched_empty_title">Babu bidiyon da aka gama kallo</string>
+    <string name="library_sort_failure">An kasa adana tsarin jerawa.</string>
+</resources>

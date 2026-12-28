@@ -30,7 +30,8 @@ internal fun installWebMediaObserver(
                 if (request.inlineHls != null) {
                     val origin = sourceOrigin.toString().trimEnd('/')
                     if (origin.isUnsupportedVideoService()) return@addWebMessageListener
-                    onMediaRequest(tabId, generation.get(), request.copy(headers = mapOf("Referer" to "$origin/")))
+                    val headers = mapOf("Referer" to "$origin/", "Origin" to origin)
+                    onMediaRequest(tabId, generation.get(), request.copy(headers = headers))
                 } else {
                     onMediaRequest(tabId, generation.get(), request)
                 }

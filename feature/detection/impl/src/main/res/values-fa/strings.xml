@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">دانلودهای ویدیوی YouTube پشتیبانی نمی‌شوند.</string>
     <string name="detection_download_unavailable">دانلود در دسترس نیست</string>
     <string name="detection_drm_excluded">ویدیوهای محافظت شده از این لیست پنهان هستند.</string>
+    <string name="share_save_title">ذخیره ویدیو</string>
+    <string name="share_save_open_browser">یافتن در مرورگر</string>
 </resources>

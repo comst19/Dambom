@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">सूचनांना अनुमती द्या</string>
     <string name="home_clipboard_consent_deny">व्यक्तिचलितपणे पेस्ट करा</string>
     <string name="home_clipboard_save_failed">तुमचे प्राधान्य जतन करू शकलो नाही. कृपया पुन्हा प्रयत्न करा.</string>
-    <string name="home_shared_url_title">शेअर केलेला दुवा प्राप्त झाला</string>
-    <string name="home_shared_url_description">दुव्याचे पुनरावलोकन करा, नंतर व्हिडिओ शोधणे सुरू करा.</string>
-    <string name="home_analyze_now">व्हिडिओ शोधा</string>
-    <string name="home_cancel">रद्द करा</string>
     <string name="home_download_active">%1$d डाउनलोड करत आहे</string>
     <string name="home_download_paused">%1$d विराम दिला</string>
     <string name="home_download_failed">%1$d डाउनलोडकडे लक्ष देणे आवश्यक आहे</string>

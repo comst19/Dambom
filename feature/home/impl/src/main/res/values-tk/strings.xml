@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Tekliplere rugsat beriň</string>
     <string name="home_clipboard_consent_deny">El bilen goýuň</string>
     <string name="home_clipboard_save_failed">Saýlawyňyzy saklap bilmedim. Gaýtadan synanyşmagyňyzy haýyş edýäris.</string>
-    <string name="home_shared_url_title">Paýlaşylan baglanyşyk alyndy</string>
-    <string name="home_shared_url_description">Baglanyşygy gözden geçiriň, soňra wideo tapyp başlaň.</string>
-    <string name="home_analyze_now">Wideo tapyň</string>
-    <string name="home_cancel">elatyr</string>
     <string name="home_download_active">%1$d göçürip almak</string>
     <string name="home_download_paused">%1$d saklandy</string>
     <string name="home_download_failed">%1$d ýüklemeler ünsi talap edýär</string>

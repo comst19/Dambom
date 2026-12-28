@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. ብኣድራሻ መርበብ ሓበሬታ ርኸብ</string>
     <string name="help_step_url_description">ኣብ ገዛ ናይ ቪድዮ ገጽ ኣድራሻ ምልጣፍ፣ ቪድዮታት ርኸብ፣ እንታይ ክትዕቅብ ከም ዘለካ ድማ ምረጽ።</string>
     <string name="help_step_share_title">2. ካብ Chrome ወይ X ሼር ምግባር</string>
-    <string name="help_step_share_description">ኣብ ካልእ app’s share menu Dambom ምረጽ፣ ነቲ ሊንክ ኣረጋግጽ፣ ቪድዮታት ምርካብ ድማ ጀምር።</string>
+    <string name="help_step_share_description">ካብቲ ካልእ መተግበሪ ከይወጻእካ ነቲ ቪድዮ ንምዕቃብ ኣብ ናይ ምክፋል ዝርዝሩ Dambom ምረጽ።</string>
     <string name="help_step_web_title">3. ኣብ ውሽጢ እቲ ኣፕ ድህሰስ</string>
     <string name="help_step_web_description">ብዙሓት ናይ መርበብ ትቦታት ክፈት፣ ነቲ ቪድዮ ኣብቲ ሕጂ ዘሎ ገጽ ኣጻወቶ፣ ድሕሪኡ ቪድዮ ምልላይ ጠውቕ።</string>
     <string name="help_step_download_title">4. ምውራድ ምምሕዳር</string>

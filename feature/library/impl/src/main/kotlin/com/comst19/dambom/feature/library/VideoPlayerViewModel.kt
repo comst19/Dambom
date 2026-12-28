@@ -170,6 +170,7 @@ internal class VideoPlayerViewModel
             if (isAlreadyPreparedOrPending(task.id, path)) {
                 return
             }
+            playback.audioOnly = false
             preparation?.cancel()
             requestedId = task.id
             requestedPath = path
@@ -261,6 +262,7 @@ internal class VideoPlayerViewModel
 
         fun onUiStarted() {
             uiVisible = true
+            playback.audioOnly = false
             applyPlaybackCommand(visibilityState.onStarted())
         }
 
@@ -271,11 +273,22 @@ internal class VideoPlayerViewModel
 
         fun onUiPaused() = applyPlaybackCommand(visibilityState.onPaused())
 
-        fun onUiStopped() {
+        fun onUiStopped(backgroundListening: Boolean = false) {
             uiVisible = false
             playRequestedWhilePreparing = false
             history.save(playback.currentProgress)
+            val playable = playback.currentMediaId != null && !playback.isEnded
+            if (backgroundListening && !privatePlayback && playable) {
+                playback.audioOnly = true
+                return
+            }
             applyPlaybackCommand(visibilityState.onStopped(playback.playWhenReady))
+        }
+
+        fun onListeningDisconnected() {
+            if (!playback.audioOnly) return
+            playback.pause()
+            playback.audioOnly = false
         }
 
         fun onPictureInPictureEntered() = applyPlaybackCommand(visibilityState.onPictureInPictureEntered())
@@ -300,6 +313,7 @@ internal class VideoPlayerViewModel
         }
 
         private fun clearPlaybackState() {
+            playback.audioOnly = false
             preparation?.cancel()
             requestedId = null
             requestedPath = null

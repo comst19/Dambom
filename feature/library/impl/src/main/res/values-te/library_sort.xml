@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">క్రమబద్ధీకరించు</string>
+    <string name="library_sort_recent">సరికొత్తవి</string>
+    <string name="library_sort_largest">అతిపెద్దవి</string>
+    <string name="library_sort_name">పేరు</string>
+    <string name="library_watched">చూసినవి</string>
+    <string name="library_watched_empty_title">చూసిన వీడియోలు లేవు</string>
+    <string name="library_sort_failure">క్రమాన్ని సేవ్ చేయడం సాధ్యపడలేదు.</string>
+</resources>

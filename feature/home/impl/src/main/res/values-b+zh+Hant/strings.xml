@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">允許建議</string>
     <string name="home_clipboard_consent_deny">手動貼上</string>
     <string name="home_clipboard_save_failed">無法儲存您的偏好。請再試一次。</string>
-    <string name="home_shared_url_title">接收到共享鏈接</string>
-    <string name="home_shared_url_description">查看鏈接，然後開始查找視頻。</string>
-    <string name="home_analyze_now">尋找視頻</string>
-    <string name="home_cancel">取消</string>
     <string name="home_download_active">%1$d下載</string>
     <string name="home_download_paused">%1$d 暫停</string>
     <string name="home_download_failed">%1$d下載需要注意</string>

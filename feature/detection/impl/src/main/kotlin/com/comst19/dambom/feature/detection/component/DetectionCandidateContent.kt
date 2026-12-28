@@ -52,13 +52,14 @@ internal fun DetectionCandidateContent(
     onDownload: () -> Unit,
     previewDataSourceFactory: MediaPreviewDataSourceFactory? = null,
     headerPolicy: MediaHeaderPolicy = DefaultMediaHeaderPolicy,
+    fillHeight: Boolean = true,
 ) {
     var previewCandidate by remember { mutableStateOf<MediaCandidate?>(null) }
     var pendingDownloadQualityIds by remember { mutableStateOf(emptyList<String>()) }
-    Column(Modifier.fillMaxSize()) {
+    Column(if (fillHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
         DetectionCandidateGrid(
             state = state,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f, fill = fillHeight),
             onToggleCandidate = onToggleCandidate,
             onSelectVariant = onSelectVariant,
             headerPolicy = headerPolicy,
@@ -200,7 +201,7 @@ private fun DetectionPendingQualitySheet(
     )
 }
 
-private fun DetectionUiState.Content.selectedVariantFor(candidate: MediaCandidate) =
+internal fun DetectionUiState.Content.selectedVariantFor(candidate: MediaCandidate) =
     candidate.downloadVariants.firstOrNull {
         it.selectionId == selectedVariantUrls[candidate.id]
     } ?: candidate.downloadVariants.first()
@@ -245,7 +246,7 @@ private fun DetectionSelectAll(
 }
 
 @Composable
-private fun DetectionActions(
+internal fun DetectionActions(
     state: DetectionUiState.Content,
     networkAccess: NetworkAccessState,
     onDownload: () -> Unit,

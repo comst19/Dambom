@@ -46,4 +46,6 @@
     <string name="detection_unsupported_service">Zazzagewar bidiyo na YouTube ba ta da tallafi.</string>
     <string name="detection_download_unavailable">Babu zazzagewa</string>
     <string name="detection_drm_excluded">Bidiyo masu kariya suna ɓoye daga wannan jeri.</string>
+    <string name="share_save_title">Ajiye bidiyo</string>
+    <string name="share_save_open_browser">Nemo a mai bincike</string>
 </resources>

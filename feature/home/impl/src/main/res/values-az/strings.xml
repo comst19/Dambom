@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Təkliflərə icazə verin</string>
     <string name="home_clipboard_consent_deny">Əl ilə yapışdırın</string>
     <string name="home_clipboard_save_failed">Tercihinizi saxlamaq mümkün olmadı. Yenidən cəhd edin.</string>
-    <string name="home_shared_url_title">Paylaşılan keçid alındı</string>
-    <string name="home_shared_url_description">Linki nəzərdən keçirin, sonra video tapmağa başlayın.</string>
-    <string name="home_analyze_now">Videoları tapın</string>
-    <string name="home_cancel">Ləğv et</string>
     <string name="home_download_active">%1$d endirilir</string>
     <string name="home_download_paused">%1$d dayandırıldı</string>
     <string name="home_download_failed">%1$d yükləmələri diqqət tələb edir</string>

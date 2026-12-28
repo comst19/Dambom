@@ -50,7 +50,7 @@
     <string name="help_step_url_title">1. מצא לפי כתובת אינטרנט</string>
     <string name="help_step_url_description">הדבק כתובת של דף וידאו בדף הבית, מצא סרטונים ובחר מה לשמור.</string>
     <string name="help_step_share_title">2. שתף מ- Chrome או X</string>
-    <string name="help_step_share_description">בחר Dambom בתפריט השיתוף של אפליקציה אחרת, אשר את הקישור והתחל למצוא סרטונים.</string>
+    <string name="help_step_share_description">בחר Dambom בתפריט השיתוף של אפליקציה אחרת כדי לשמור את הסרטון בלי לצאת ממנה.</string>
     <string name="help_step_web_title">3. דפדף בתוך האפליקציה</string>
     <string name="help_step_web_description">פתחו מספר כרטיסיות אינטרנט, הפעל את הסרטון בדף הנוכחי ולאחר מכן הקש על זיהוי וידאו.</string>
     <string name="help_step_download_title">4. נהל הורדות</string>

@@ -7,4 +7,6 @@
     <string name="playback_forward">10 Sekunden vorwärts</string>
     <string name="playback_previous">Vorheriges Video</string>
     <string name="playback_next">Nächstes Video</string>
+    <string name="hls_key_unavailable">Das Video kann nicht gespeichert werden, weil der Server keinen Verschlüsselungsschlüssel bereitgestellt hat.</string>
+    <string name="web_download_unavailable">Download nicht verfügbar</string>
 </resources>

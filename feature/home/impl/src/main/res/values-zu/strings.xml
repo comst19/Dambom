@@ -23,10 +23,6 @@
     <string name="home_clipboard_consent_allow">Vumela iziphakamiso</string>
     <string name="home_clipboard_consent_deny">Namathisela ngokwakho</string>
     <string name="home_clipboard_save_failed">Akuzenzekanga ukonga okuthandayo. Sicela uzame futhi.</string>
-    <string name="home_shared_url_title">Isixhumanisi esabelwe sitholakele</string>
-    <string name="home_shared_url_description">Bheka isixhumanisi, bese uqala ukuthola amavidiyo.</string>
-    <string name="home_analyze_now">Thola amavidiyo</string>
-    <string name="home_cancel">Khansela</string>
     <string name="home_download_active">%1$d kusayinelwa</string>
     <string name="home_download_paused">U- %1$d ume</string>
     <string name="home_download_failed">Ukulanda kuka- %1$d kudinga ukunakwa</string>

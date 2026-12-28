@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Sırala</string>
+    <string name="library_sort_recent">Ən yeni</string>
+    <string name="library_sort_largest">Ən böyük</string>
+    <string name="library_sort_name">Ad</string>
+    <string name="library_watched">Baxılmış</string>
+    <string name="library_watched_empty_title">Baxılmış video yoxdur</string>
+    <string name="library_sort_failure">Sıralama qaydasını saxlamaq olmadı.</string>
+</resources>

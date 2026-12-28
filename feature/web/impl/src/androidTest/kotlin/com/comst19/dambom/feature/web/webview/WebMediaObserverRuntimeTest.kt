@@ -70,6 +70,7 @@ class WebMediaObserverRuntimeTest {
             assertTrue("Expected XHR, fetch and DOM, got " + found.size, ready.await(10, TimeUnit.SECONDS))
             assertTrue(found.any { it.inlineHls?.text?.contains("/xhr.jpg") == true })
             assertTrue(found.any { it.inlineHls?.text?.contains("/fetch.jpg") == true })
+            assertTrue(found.filter { it.inlineHls != null }.all { it.headers["Origin"] == "https://fixture.example" })
             assertTrue(found.any { it.url == "https://example.org/ok.mp4" })
         } finally {
             instrumentation.runOnMainSync { view.destroy() }

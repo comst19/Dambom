@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sort">Tò</string>
+    <string name="library_sort_recent">Tuntun jùlọ</string>
+    <string name="library_sort_largest">Tó tóbi jùlọ</string>
+    <string name="library_sort_name">Orúkọ</string>
+    <string name="library_watched">Tí a ti wò</string>
+    <string name="library_watched_empty_title">Kò sí fídíò tí a ti wò</string>
+    <string name="library_sort_failure">Kò ṣeé ṣe láti fi ètò títò pamọ́.</string>
+</resources>

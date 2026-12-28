@@ -12,4 +12,5 @@
     <string name="player_repeat_one">重复该视频</string>
     <string name="player_options_close">关闭</string>
     <string name="player_continuous_playback">自动播放下一个视频</string>
+    <string name="player_background_listening">后台播放音频</string>
 </resources>

@@ -12,4 +12,5 @@
     <string name="player_repeat_one">Repetir este vídeo</string>
     <string name="player_options_close">Fechar</string>
     <string name="player_continuous_playback">Reproduzir próximo vídeo automaticamente</string>
+    <string name="player_background_listening">Ouvir em segundo plano</string>
 </resources>

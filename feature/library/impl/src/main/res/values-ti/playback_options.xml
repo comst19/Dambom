@@ -12,4 +12,5 @@
     <string name="player_repeat_one">ነዛ ቪድዮ እዚኣ ድገማ</string>
     <string name="player_options_close">ምዕጻው</string>
     <string name="player_continuous_playback">ዝቕጽል ቪድዮ ብኣውቶማቲክ ኣጻውት</string>
+    <string name="player_background_listening">ብድሕረ ባይታ ስማዕ</string>
 </resources>

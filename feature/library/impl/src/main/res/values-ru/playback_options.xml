@@ -12,4 +12,5 @@
     <string name="player_repeat_one">Повторить это видео</string>
     <string name="player_options_close">Закрыть</string>
     <string name="player_continuous_playback">Автовоспроизведение следующего видео</string>
+    <string name="player_background_listening">Слушать в фоне</string>
 </resources>

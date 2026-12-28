@@ -12,4 +12,5 @@
     <string name="player_repeat_one">اس ویڈیو کو دہرائیں</string>
     <string name="player_options_close">بند کریں</string>
     <string name="player_continuous_playback">اگلی ویڈیو خودکار طور پر چلائیں</string>
+    <string name="player_background_listening">پس منظر میں سنیں</string>
 </resources>

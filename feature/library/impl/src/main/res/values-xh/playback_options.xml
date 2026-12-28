@@ -12,4 +12,5 @@
     <string name="player_repeat_one">Phinda le vidiyo</string>
     <string name="player_options_close">Vala</string>
     <string name="player_continuous_playback">Dlala ividiyo elandelayo ngokuzenzekelayo</string>
+    <string name="player_background_listening">Mamela ngasemva</string>
 </resources>

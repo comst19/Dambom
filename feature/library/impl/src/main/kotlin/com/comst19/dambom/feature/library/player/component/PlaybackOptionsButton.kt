@@ -19,8 +19,7 @@ import com.comst19.dambom.feature.library.R
 @Composable
 internal fun PlaybackOptionsButton(
     player: Player,
-    continuousPlayback: Boolean = true,
-    onContinuousPlaybackChange: ((Boolean) -> Unit)? = null,
+    options: PlaybackOptions = PlaybackOptions(),
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -31,8 +30,7 @@ internal fun PlaybackOptionsButton(
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             PlaybackOptionsMenuItems(
                 player = player,
-                continuousPlayback = continuousPlayback,
-                onContinuousPlaybackChange = onContinuousPlaybackChange,
+                options = options,
             )
         }
     }

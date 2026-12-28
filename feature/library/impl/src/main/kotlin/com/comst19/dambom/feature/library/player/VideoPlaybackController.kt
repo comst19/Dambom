@@ -22,6 +22,7 @@ internal interface VideoPlaybackController {
     val playWhenReady: Boolean
     val isPlaying: Boolean
     val isEnded: Boolean
+    var audioOnly: Boolean
     val currentProgress: PlaybackProgressSnapshot?
 
     fun setListener(listener: VideoPlaybackListener?)
